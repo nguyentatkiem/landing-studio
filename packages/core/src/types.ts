@@ -340,20 +340,4 @@ export interface SavedBlock {
   createdAt: string;
 }
 
-export type TemplateId =
-  | 'blank'
-  | 'saas-launch'
-  | 'ecommerce-sale'
-  | 'skincare-beauty'
-  | 'dental-clinic'
-  | 'spa-aesthetic'
-  | 'fashion-brand'
-  | 'health-supplement'
-  | 'smart-home'
-  | 'course-webinar'
-  | 'ielts-academy'
-  | 'real-estate'
-  | 'auto-testdrive'
-  | 'interior-design'
-  | 'agency-portfolio'
-  | 'event-summit';
+export type TemplateId = string;

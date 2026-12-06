@@ -42,7 +42,17 @@ Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engin
   - **Video Reels dọc 9:16** (TikTok/Shorts)
   - **Comparison Table ✓ / ✕**, **Timeline Lộ trình**, **Scarcity Progress Bar** & **Tab Switcher**.
 - **Multi-Popup Builder & Button Click Actions**: Tạo không giới hạn Popup (kèm Form thu Lead trực tiếp) và gắn vào bất kỳ nút bấm nào (`Mở Popup` / `Cuộn mượt` / `Gọi điện` / `Chat Zalo` / `Link`).
-- **Thư viện 16 Template Ngành Việt Nam** (Mỹ phẩm Skincare, Nha khoa, Spa, Thời trang, Thực phẩm chức năng, Gia dụng, IELTS, Khóa học, BĐS, Ô tô, Nội thất, SaaS, Agency, Sự kiện...) kèm bộ lọc ngành & **Xem trước tương tác trực tiếp Desktop/Mobile**.
+- **Kho 54 Template Đa Ngành Việt Nam (10 lĩnh vực chuyên sâu)** kèm thẻ ảnh mẫu, bộ lọc ngành, bộ lọc bố cục Hero (`Free-Form`, `Split 2 Cột`, `Editorial`, `Dark Pro`) & **Xem trước tương tác trực tiếp Desktop/Mobile**:
+  - **TMĐT & Bán lẻ (8)**: Mỹ phẩm Skincare, Flash Sale Tai nghe, Thời trang Local Brand, Nước hoa Niche, Gia dụng Robot AI, Sneaker Drop, Mẹ & Bé, Thú cưng Pet Shop.
+  - **Làm đẹp & Y tế (7)**: Nha khoa Dán sứ, Spa Trẻ hóa, Hair Salon, Đông trùng hạ thảo, Gym & PT, Yoga & Pilates, Phòng khám Đa khoa.
+  - **Giáo dục & Coaching (6)**: Workshop AI, Trung tâm IELTS, Coding Bootcamp, Tiếng Anh trẻ em, Coaching CEO, Tư vấn Du học.
+  - **BĐS & Nội thất (6)**: Chung cư Cao cấp, Biệt thự Nghỉ dưỡng, Đất nền Đầu tư, Thiết kế Nội thất, Xây nhà Trọn gói, Điện mặt trời.
+  - **Ẩm thực & F&B (5)**: Nhà hàng Fine Dining, Nhượng quyền Cà phê, Eat Clean Meal Prep, Tiệm bánh Kem, Buffet Nướng BBQ.
+  - **Du lịch & Resort (4)**: Khách sạn & Resort 5★, Tour Du lịch Châu Âu/Nhật, Du thuyền Hạ Long, Glamping Cắm trại.
+  - **Ô tô & Công nghệ (4)**: Lái thử SUV Điện, Chăm sóc Detailing Ô tô, Xe máy điện, Ra mắt Smartphone Flagship.
+  - **SaaS & Doanh nghiệp (6)**: Ra mắt SaaS, Creative Agency, CRM Zalo Automation, Kế toán & Thuế, Bảo hiểm Nhân thọ, Văn phòng Luật sư.
+  - **Sự kiện & Cưới hỏi (4)**: Hội thảo Kinh doanh, Thiệp cưới Online, Studio Chụp ảnh cưới, Concert Âm nhạc.
+  - **Cá nhân & Tuyển dụng (4)**: Chuyên gia Personal Brand, Bio-Link KOL/Creator, Tuyển dụng Nhân sự, Trang Trắng (Blank).
 
 ## Lệnh phát triển & Triển khai
 

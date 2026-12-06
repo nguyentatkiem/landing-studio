@@ -176,11 +176,11 @@ export const DashboardPage: React.FC = () => {
                   LandingStudio
                 </span>
                 <span className="hidden rounded-full bg-gradient-to-r from-indigo-500/25 to-rose-500/25 px-2 py-0.5 text-[10px] font-bold text-indigo-100 ring-1 ring-indigo-400/30 sm:inline-flex">
-                  ALL-IN-ONE SAAS • PHASE 6 LADIPAGE ARSENAL
+                  ALL-IN-ONE SAAS • 54 TEMPLATE 10 NGÀNH
                 </span>
               </div>
               <p className="hidden text-[11px] text-slate-400 md:block">
-                16 Template VN • 30 Block & 30 Section • Vòng quay • Before/After • Free-Form • AI
+                54 Template 10 Ngành • 30 Block & 30 Section • Vòng quay • Before/After • Free-Form • AI
               </p>
             </div>
           </div>
@@ -480,7 +480,7 @@ export const DashboardPage: React.FC = () => {
                 <FilePlus2 className="h-6 w-6" />
               </div>
               <span className="text-sm font-bold">Tạo Landing Page mới</span>
-              <span className="text-xs text-slate-500">Chọn từ 16 Template ngành VN có xem trước</span>
+              <span className="text-xs text-slate-500">Chọn từ 54 Template đa ngành có ảnh mẫu & xem trước</span>
             </button>
           </div>
         )}

@@ -34,7 +34,7 @@ export const onRequestGet = async ({ env }: PagesContext) => {
       'scroll-animations',
       'shape-dividers',
       '30-blocks',
-      '16-industry-templates',
+      '54-industry-templates',
       'multi-popup',
       'lucky-spin',
       'before-after',
