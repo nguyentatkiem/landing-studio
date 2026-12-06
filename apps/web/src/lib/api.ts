@@ -1,5 +1,7 @@
 import {
   useWorkspaceStore,
+  type AbTestRecord,
+  type AiGeneratedCopy,
   type AuthUser,
   type BlockNode,
   type MediaAsset,
@@ -71,17 +73,76 @@ export const saasApi = {
       body: JSON.stringify(payload),
     }),
 
+  // A/B Testing (Phase 4)
+  listAbTests: () => apiFetch<{ tests: AbTestRecord[] }>('/api/ab-tests'),
+
+  getAbTest: (pageId: string) =>
+    apiFetch<{ test: AbTestRecord | null }>(`/api/pages/${encodeURIComponent(pageId)}/ab-test`),
+
+  saveAbTest: (
+    pageId: string,
+    payload: {
+      name?: string;
+      status?: 'running' | 'paused' | 'completed';
+      splitRatio?: number;
+      variantB?: PageDocument;
+      winner?: 'A' | 'B' | null;
+      resetStats?: boolean;
+      promoteWinnerB?: boolean;
+    }
+  ) =>
+    apiFetch<{ test: AbTestRecord }>(`/api/pages/${encodeURIComponent(pageId)}/ab-test`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteAbTest: (pageId: string) =>
+    apiFetch<{ ok: boolean }>(`/api/pages/${encodeURIComponent(pageId)}/ab-test`, {
+      method: 'DELETE',
+    }),
+
+  // Cloudflare Workers AI (Phase 4)
+  aiGeneratePage: (payload: {
+    prompt: string;
+    industry: string;
+    tone: string;
+    language: 'vi' | 'en';
+  }) =>
+    apiFetch<{ copy: AiGeneratedCopy; engine: string }>('/api/ai/generate-page', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  aiRewrite: (payload: {
+    text: string;
+    mode: 'persuasive' | 'concise' | 'luxury' | 'urgent' | 'translate_en' | 'translate_vi';
+  }) =>
+    apiFetch<{ result: string; engine: string }>('/api/ai/rewrite', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
   // Public live page & lead capture
-  getPublicPage: (slug: string) =>
-    apiFetch<{ page: PageDocument }>(`/api/public/${encodeURIComponent(slug)}`),
+  getPublicPage: (slug: string, variantQuery?: string | null) => {
+    const qs = variantQuery ? `?variant=${encodeURIComponent(variantQuery)}` : '';
+    return apiFetch<{
+      page: PageDocument;
+      abTestId?: string | null;
+      variant?: 'A' | 'B' | null;
+    }>(`/api/public/${encodeURIComponent(slug)}${qs}`);
+  },
 
   getPublicPageByDomain: (host: string) =>
     apiFetch<{ page: PageDocument }>(`/api/public/by-domain?host=${encodeURIComponent(host)}`),
 
-  submitPublicLead: (slug: string, data: Record<string, string>) =>
+  submitPublicLead: (
+    slug: string,
+    data: Record<string, string>,
+    ab?: { abTestId?: string | null; variant?: 'A' | 'B' | null }
+  ) =>
     apiFetch<{ ok: boolean; id: string }>(`/api/public/${encodeURIComponent(slug)}/leads`, {
       method: 'POST',
-      body: JSON.stringify({ data }),
+      body: JSON.stringify({ data, abTestId: ab?.abTestId ?? null, variant: ab?.variant ?? null }),
     }),
 
   // Leads

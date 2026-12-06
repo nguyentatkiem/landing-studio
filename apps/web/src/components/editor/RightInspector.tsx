@@ -8,10 +8,12 @@ import {
   Eye,
   EyeOff,
   Image as ImageIcon,
+  Loader2,
   Lock,
   Paintbrush,
   Plus,
   Sliders,
+  Sparkles,
   Trash2,
   Unlock,
 } from 'lucide-react';
@@ -22,6 +24,7 @@ import {
   type BlockNode,
   type StyleProperties,
 } from '@landing-studio/core';
+import { saasApi } from '../../lib/api';
 
 const GRADIENT_PRESETS = [
   { label: 'Không', value: '' },
@@ -42,6 +45,25 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   onSavePersonalBlock,
 }) => {
   const [tab, setTab] = useState<'content' | 'style'>('content');
+  const [aiBusy, setAiBusy] = useState(false);
+
+  const runAiRewrite = async (
+    nodeId: string,
+    propKey: string,
+    currentText: string,
+    mode: 'persuasive' | 'concise' | 'urgent' | 'translate_en' | 'translate_vi'
+  ) => {
+    if (!currentText?.trim()) return;
+    setAiBusy(true);
+    try {
+      const res = await saasApi.aiRewrite({ text: currentText, mode });
+      if (res.result) {
+        updateBlockProps(nodeId, { [propKey]: res.result });
+      }
+    } finally {
+      setAiBusy(false);
+    }
+  };
 
   const doc = useEditorStore((s) => s.doc);
   const selectedId = useEditorStore((s) => s.selectedId);
@@ -320,6 +342,28 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                     onChange={(e) => updateBlockProps(node.id, { text: e.target.value })}
                     className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
                   />
+                  <div className="mt-2 flex flex-wrap items-center gap-1">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-400">
+                      {aiBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />} AI:
+                    </span>
+                    {[
+                      { m: 'persuasive', l: 'Chốt đơn' },
+                      { m: 'concise', l: 'Ngắn gọn' },
+                      { m: 'urgent', l: 'FOMO' },
+                      { m: 'translate_en', l: '→ EN' },
+                      { m: 'translate_vi', l: '→ VI' },
+                    ].map((btn) => (
+                      <button
+                        key={btn.m}
+                        type="button"
+                        disabled={aiBusy}
+                        onClick={() => runAiRewrite(node.id, 'text', node.props.text || '', btn.m as any)}
+                        className="rounded border border-indigo-500/30 bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-200 hover:bg-indigo-600 hover:text-white disabled:opacity-40"
+                      >
+                        {btn.l}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -333,6 +377,27 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                   onChange={(e) => updateBlockProps(node.id, { text: e.target.value })}
                   className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
                 />
+                <div className="mt-2 flex flex-wrap items-center gap-1">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-400">
+                    {aiBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />} AI:
+                  </span>
+                  {[
+                    { m: 'persuasive', l: 'Thuyết phục' },
+                    { m: 'concise', l: 'Rút gọn' },
+                    { m: 'translate_en', l: '→ EN' },
+                    { m: 'translate_vi', l: '→ VI' },
+                  ].map((btn) => (
+                    <button
+                      key={btn.m}
+                      type="button"
+                      disabled={aiBusy}
+                      onClick={() => runAiRewrite(node.id, 'text', node.props.text || '', btn.m as any)}
+                      className="rounded border border-indigo-500/30 bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-200 hover:bg-indigo-600 hover:text-white disabled:opacity-40"
+                    >
+                      {btn.l}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 

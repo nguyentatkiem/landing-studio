@@ -4,7 +4,7 @@ import {
   ArrowLeft,
   Code2,
   Eye,
-  FileJson,
+  FlaskConical,
   Globe,
   Megaphone,
   Monitor,
@@ -20,19 +20,19 @@ import { useEditorStore, type ViewportMode } from '@landing-studio/core';
 
 interface TopToolbarProps {
   onOpenMarketing: () => void;
+  onOpenAbTest: () => void;
+  onOpenExportCode: () => void;
   onSave: () => void;
   onPublish: () => void;
-  onExportHtml: () => void;
-  onExportJson: () => void;
   onImportJson: (content: string) => void;
 }
 
 export const TopToolbar: React.FC<TopToolbarProps> = ({
   onOpenMarketing,
+  onOpenAbTest,
+  onOpenExportCode,
   onSave,
   onPublish,
-  onExportHtml,
-  onExportJson,
   onImportJson,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -141,7 +141,17 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
           className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-bold text-amber-300 transition hover:bg-amber-500 hover:text-slate-950"
         >
           <Megaphone className="h-3.5 w-3.5" />
-          <span className="hidden xl:inline">Marketing & SEO</span>
+          <span className="hidden xl:inline">Marketing</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenAbTest}
+          title="A/B Testing chia traffic 50/50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1.5 text-xs font-bold text-cyan-300 transition hover:bg-cyan-500 hover:text-slate-950"
+        >
+          <FlaskConical className="h-3.5 w-3.5" />
+          <span className="hidden xl:inline">A/B Test</span>
         </button>
 
         <button
@@ -159,21 +169,12 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
 
         <button
           type="button"
-          onClick={onExportHtml}
-          title="Xuất file HTML/CSS/JS độc lập"
+          onClick={onOpenExportCode}
+          title="Xuất HTML / React / Next.js / JSON"
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-indigo-500 hover:text-white"
         >
           <Code2 className="h-3.5 w-3.5 text-indigo-400" />
-          <span className="hidden lg:inline">Xuất HTML</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onExportJson}
-          title="Xuất JSON Template"
-          className="inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-300 transition hover:bg-slate-800 hover:text-white"
-        >
-          <FileJson className="h-4 w-4" />
+          <span className="hidden lg:inline">Xuất Code</span>
         </button>
 
         <button

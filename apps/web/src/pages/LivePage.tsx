@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Loader2, Pencil } from 'lucide-react';
 import { useWorkspaceStore, type PageDocument, type ViewportMode } from '@landing-studio/core';
 import { BlockNodeRenderer, ConversionWidgetsOverlay } from '@landing-studio/blocks';
@@ -27,6 +27,8 @@ interface LivePageProps {
 
 export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
   const { slug, id } = useParams<{ slug?: string; id?: string }>();
+  const [searchParams] = useSearchParams();
+  const variantQuery = searchParams.get('variant');
   const viewport = useResponsiveViewport();
 
   const getProjectBySlug = useWorkspaceStore((s) => s.getProjectBySlug);
@@ -35,6 +37,10 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
 
   const localPage = slug ? getProjectBySlug(slug) : id ? getProjectById(id) : undefined;
   const [cloudPage, setCloudPage] = useState<PageDocument | null>(null);
+  const [abContext, setAbContext] = useState<{
+    abTestId?: string | null;
+    variant?: 'A' | 'B' | null;
+  }>({});
   const [loading, setLoading] = useState<boolean>(Boolean(slug || customDomainHost));
 
   useEffect(() => {
@@ -60,9 +66,12 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
     }
 
     saasApi
-      .getPublicPage(slug)
+      .getPublicPage(slug, variantQuery)
       .then((res) => {
-        if (active) setCloudPage(res.page);
+        if (active) {
+          setCloudPage(res.page);
+          setAbContext({ abTestId: res.abTestId, variant: res.variant });
+        }
       })
       .catch(() => {
         // Fallback to local workspace page if not yet published to D1
@@ -74,11 +83,10 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
     return () => {
       active = false;
     };
-  }, [slug, customDomainHost]);
+  }, [slug, customDomainHost, variantQuery]);
 
   const page = cloudPage ?? localPage;
 
-  // Inject SEO Title, JSON-LD Schema, GA4, Meta Pixel, TikTok Pixel, GTM
   useEffect(() => {
     if (!page) return;
     if (page.meta.title) document.title = page.meta.title;
@@ -116,7 +124,7 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
     const targetSlug = cloudPage?.slug || slug;
     if (cloudPage && targetSlug) {
       try {
-        await saasApi.submitPublicLead(targetSlug, data);
+        await saasApi.submitPublicLead(targetSlug, data, abContext);
       } catch {
         // fallback local
       }
@@ -150,7 +158,9 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
 
       {localPage && !customDomainHost && (
         <div className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-xs text-slate-200 shadow-lg backdrop-blur">
-          <span className="font-semibold text-indigo-300">LandingStudio</span>
+          <span className="font-semibold text-indigo-300">
+            LandingStudio{abContext.variant ? ` • Bản ${abContext.variant}` : ''}
+          </span>
           <Link
             to={`/editor/${page.id}`}
             className="inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2.5 py-0.5 font-semibold text-white hover:bg-indigo-500"

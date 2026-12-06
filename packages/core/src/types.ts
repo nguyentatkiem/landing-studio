@@ -226,6 +226,24 @@ export interface PageVersionItem {
   createdAt: string;
 }
 
+export interface AbTestRecord {
+  id: string;
+  pageId: string;
+  pageName?: string;
+  pageSlug?: string;
+  name: string;
+  status: 'running' | 'paused' | 'completed';
+  splitRatio: number;
+  variantB: PageDocument;
+  viewsA: number;
+  viewsB: number;
+  leadsA: number;
+  leadsB: number;
+  winner?: 'A' | 'B' | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AuthUser {
   id: string;
   email: string;

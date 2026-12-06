@@ -14,19 +14,34 @@ export const onRequestPost = async ({ request, env, params }: PagesContext<{ slu
   if (!page) return errorJson('Không tìm thấy trang', 404);
 
   try {
-    const body = (await request.json()) as { data?: Record<string, string> };
+    const body = (await request.json()) as {
+      data?: Record<string, string>;
+      abTestId?: string | null;
+      variant?: 'A' | 'B' | null;
+    };
     const leadData = body.data || {};
     const leadId = `lead_${randomHex(8)}`;
     const now = new Date().toISOString();
+
+    const enrichedData = body.variant
+      ? { ...leadData, _abVariant: `Bản ${body.variant}` }
+      : leadData;
 
     await env.DB.prepare(
       `INSERT INTO leads (id, page_id, user_id, page_name, data_json, created_at)
        VALUES (?1, ?2, ?3, ?4, ?5, ?6)`
     )
-      .bind(leadId, page.id, page.userId, page.name, JSON.stringify(leadData), now)
+      .bind(leadId, page.id, page.userId, page.name, JSON.stringify(enrichedData), now)
       .run();
 
-    // Dispatch configured webhooks (Google Sheets / Telegram / Zalo / Custom CRM)
+    // Track A/B conversion counter if visitor came from an active A/B test
+    if (body.abTestId && (body.variant === 'A' || body.variant === 'B')) {
+      const col = body.variant === 'B' ? 'leads_b' : 'leads_a';
+      await env.DB.prepare(`UPDATE ab_tests SET ${col} = ${col} + 1 WHERE id = ?1`)
+        .bind(body.abTestId)
+        .run();
+    }
+
     const parsedDoc = JSON.parse(page.documentJson || '{}');
     const webhookResults = await dispatchLeadWebhooks(env, {
       pageId: page.id,
@@ -34,7 +49,7 @@ export const onRequestPost = async ({ request, env, params }: PagesContext<{ slu
       pageName: page.name,
       slug: page.slug,
       webhooks: parsedDoc?.settings?.webhooks,
-      leadData,
+      leadData: enrichedData,
     });
 
     return json({ ok: true, id: leadId, webhooks: webhookResults }, 201);

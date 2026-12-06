@@ -10,6 +10,7 @@ import {
   ExternalLink,
   Eye,
   FilePlus2,
+  FlaskConical,
   Globe,
   Images,
   Layers,
@@ -23,13 +24,20 @@ import {
   Sparkles,
   Trash2,
   Users,
+  Wand2,
   Webhook,
   X,
   XCircle,
 } from 'lucide-react';
-import { useWorkspaceStore, type TemplateId, type WebhookLogItem } from '@landing-studio/core';
+import {
+  useWorkspaceStore,
+  type AbTestRecord,
+  type TemplateId,
+  type WebhookLogItem,
+} from '@landing-studio/core';
 import { downloadTextFile, exportPageToHtml } from '@landing-studio/exporter';
 import { AuthModal } from '../components/AuthModal';
+import { AiGeneratorModal } from '../components/AiGeneratorModal';
 import { AssetManagerPanel } from '../components/AssetManagerModal';
 import { saasApi, syncWorkspaceFromCloud } from '../lib/api';
 
@@ -86,13 +94,15 @@ const TEMPLATE_OPTIONS: Array<{
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'pages' | 'leads' | 'assets'>('pages');
+  const [activeTab, setActiveTab] = useState<'pages' | 'leads' | 'assets' | 'ab'>('pages');
   const [search, setSearch] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showAiModal, setShowAiModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [newName, setNewName] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateId>('saas-launch');
   const [webhookLogs, setWebhookLogs] = useState<WebhookLogItem[]>([]);
+  const [abTests, setAbTests] = useState<AbTestRecord[]>([]);
 
   const user = useWorkspaceStore((s) => s.user);
   const token = useWorkspaceStore((s) => s.token);
@@ -114,6 +124,10 @@ export const DashboardPage: React.FC = () => {
       saasApi
         .listWebhookLogs()
         .then((res) => setWebhookLogs(res.logs))
+        .catch(() => {});
+      saasApi
+        .listAbTests()
+        .then((res) => setAbTests(res.tests))
         .catch(() => {});
     }
   }, [token]);
@@ -216,12 +230,12 @@ export const DashboardPage: React.FC = () => {
                 <span className="text-base font-extrabold tracking-tight text-white">
                   LandingStudio
                 </span>
-                <span className="hidden rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-bold text-indigo-300 sm:inline-flex">
-                  FULL SAAS • PHASE 3 • MARKETING & D1
+                <span className="hidden rounded-full bg-gradient-to-r from-indigo-500/25 to-violet-500/25 px-2 py-0.5 text-[10px] font-bold text-indigo-200 ring-1 ring-indigo-400/30 sm:inline-flex">
+                  ALL-IN-ONE SAAS • PHASE 4 AI
                 </span>
               </div>
               <p className="hidden text-[11px] text-slate-400 md:block">
-                21 Khối • Webhook Telegram/Sheets • Popup/Floating CTA • Pixel GA4/Meta/TikTok
+                Workers AI Builder • A/B Testing • Webhook • Xuất HTML / React / Next.js
               </p>
             </div>
           </div>
@@ -263,6 +277,15 @@ export const DashboardPage: React.FC = () => {
                 <span className="hidden sm:inline">Đăng nhập Cloud D1</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => setShowAiModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg shadow-violet-600/25 transition hover:opacity-95 sm:text-sm"
+            >
+              <Wand2 className="h-4 w-4" />
+              <span className="hidden sm:inline">Tạo bằng AI</span>
+            </button>
 
             <button
               type="button"
@@ -367,6 +390,15 @@ export const DashboardPage: React.FC = () => {
               }`}
             >
               <Images className="h-4 w-4" /> Kho Media ({assets.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('ab')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                activeTab === 'ab' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <FlaskConical className="h-4 w-4" /> A/B Testing ({abTests.length})
             </button>
           </div>
 
@@ -603,6 +635,78 @@ export const DashboardPage: React.FC = () => {
             <AssetManagerPanel />
           </div>
         )}
+
+        {/* A/B Testing Analytics Tab */}
+        {activeTab === 'ab' && (
+          <div className="mt-6 space-y-4">
+            {abTests.length === 0 ? (
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-12 text-center">
+                <FlaskConical className="mx-auto h-10 w-10 text-cyan-400/70" />
+                <h3 className="mt-3 text-base font-bold text-slate-200">Chưa có chiến dịch A/B Testing nào</h3>
+                <p className="mt-1 text-xs text-slate-400">
+                  Mở bất kỳ trang nào trong Editor rồi bấm nút <strong>A/B Test</strong> trên thanh công cụ để tạo Bản B và chia traffic 50/50 tự động.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {abTests.map((t) => {
+                  const crA = t.viewsA ? ((t.leadsA / t.viewsA) * 100).toFixed(1) : '0.0';
+                  const crB = t.viewsB ? ((t.leadsB / t.viewsB) * 100).toFixed(1) : '0.0';
+                  return (
+                    <div
+                      key={t.id}
+                      className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="text-sm font-extrabold text-white">{t.name}</div>
+                          <div className="text-xs text-slate-400">
+                            {t.pageName} (<code>/p/{t.pageSlug}</code>)
+                          </div>
+                        </div>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                            t.status === 'running'
+                              ? 'bg-emerald-500/20 text-emerald-300'
+                              : 'bg-slate-800 text-slate-400'
+                          }`}
+                        >
+                          {t.status === 'running' ? '● Đang chạy' : t.status}
+                        </span>
+                      </div>
+
+                      <div className="mt-4 grid grid-cols-2 gap-3 text-center text-xs">
+                        <div className="rounded-xl border border-slate-800 bg-slate-950 p-3">
+                          <div className="font-bold text-indigo-300">Bản A ({100 - t.splitRatio}%)</div>
+                          <div className="mt-1 text-xl font-extrabold text-white">{crA}% CR</div>
+                          <div className="mt-0.5 text-[11px] text-slate-400">
+                            {t.viewsA} views • {t.leadsA} leads
+                          </div>
+                        </div>
+                        <div className="rounded-xl border border-cyan-500/30 bg-slate-950 p-3">
+                          <div className="font-bold text-cyan-300">Bản B ({t.splitRatio}%)</div>
+                          <div className="mt-1 text-xl font-extrabold text-emerald-400">{crB}% CR</div>
+                          <div className="mt-0.5 text-[11px] text-slate-400">
+                            {t.viewsB} views • {t.leadsB} leads
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex justify-end">
+                        <Link
+                          to={`/editor/${t.pageId}`}
+                          className="text-xs font-bold text-indigo-400 hover:underline"
+                        >
+                          Mở Editor để quản lý →
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </main>
 
       {/* Create Project Modal */}
@@ -691,6 +795,7 @@ export const DashboardPage: React.FC = () => {
       )}
 
       <AuthModal open={showAuthModal} onClose={() => setShowAuthModal(false)} />
+      <AiGeneratorModal open={showAiModal} onClose={() => setShowAiModal(false)} />
     </div>
   );
 };

@@ -26,9 +26,14 @@ export interface R2Bucket {
   delete(key: string): Promise<void>;
 }
 
+export interface WorkersAiBinding {
+  run(model: string, input: Record<string, unknown>): Promise<any>;
+}
+
 export interface Env {
   DB: D1Database;
   ASSETS_BUCKET?: R2Bucket;
+  AI?: WorkersAiBinding;
 }
 
 export interface PagesContext<P extends Record<string, string> = Record<string, string>> {

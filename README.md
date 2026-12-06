@@ -1,10 +1,10 @@
 # LandingStudio — All-in-One Drag & Drop SaaS Landing Page Builder
 
-Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engine kéo thả nhẹ với **React + `@dnd-kit` + `Zustand` + `Immer` + `Tailwind CSS`**, chạy trên **Cloudflare Pages Functions + Cloudflare D1**.
+Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engine kéo thả nhẹ với **React + `@dnd-kit` + `Zustand` + `Immer` + `Tailwind CSS`**, chạy trọn gói trên **Cloudflare Pages Functions + Cloudflare D1 + Cloudflare Workers AI**.
 
-## Tính năng đã hoàn thiện
+## Hoàn thiện đủ 4 Giai đoạn (Full All-in-One)
 
-### Giai đoạn 1 — Core MVP
+### Giai đoạn 1 — Core Visual Engine (MVP)
 - Monorepo chuẩn SaaS (`@landing-studio/core`, `@landing-studio/blocks`, `@landing-studio/exporter`, `@landing-studio/web`).
 - Visual Drag-and-Drop Editor với `@dnd-kit`, Undo/Redo 50 bước, Inline Text Editing, Layer Tree, Responsive Desktop/Tablet/Mobile, Export HTML/CSS/JS độc lập & Import/Export JSON.
 
@@ -15,18 +15,16 @@ Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engin
 - **Saved Personal Blocks**: Lưu khối cá nhân để kéo thả tái sử dụng trên mọi dự án.
 
 ### Giai đoạn 3 — Marketing, Chuyển đổi, Webhook & Xuất bản Nâng cao
-- **Conversion Widgets** (chạy cả trên Preview, Live Page & file HTML xuất ra):
-  - Thanh thông báo ghim (**Sticky Bar** Top/Bottom).
-  - Nút liên hệ nổi (**Floating CTA**: Hotline gọi ngay, Zalo, Messenger).
-  - **Popup chuyển đổi** (Delay X giây, Exit-Intent chuẩn bị thoát trang, hoặc Cuộn xuống 45%).
-  - **Social Proof Toast** (Thông báo khách vừa đặt hàng xoay vòng).
-- **Webhook & Thông báo Lead (Cloudflare Edge)**:
-  - Đẩy Lead tự động về **Google Sheets / Make / n8n / CRM**, **Telegram Bot** và **Zalo/Slack/Lark**.
-  - Nút **Gửi thử Webhook ngay** trong Editor + **Lịch sử gửi Webhook (Webhook Logs)** trên Dashboard.
-- **Tracking Pixel & SEO nâng cao**:
-  - 1-click dán **GA4, Meta Pixel, TikTok Pixel, Google Tag Manager**, tự động bắn sự kiện chuyển đổi `Lead` khi submit form, hỗ trợ Custom `<head>` / `<body>` code, Canonical URL, `noindex` và **Schema JSON-LD**.
-- **Custom Domain & Lịch sử Phiên bản (Versioning)**:
-  - Gắn tên miền riêng (CNAME trỏ Cloudflare Pages tự nhận diện `/api/public/by-domain`) + lưu Snapshot & **Khôi phục phiên bản cũ (1-click Rollback)**.
+- **Conversion Widgets**: Sticky Bar (Top/Bottom), Floating CTA (Hotline/Zalo/Messenger), Popup chuyển đổi (Delay / Exit-Intent / Scroll 45%) & Social Proof Toast.
+- **Webhook Tự Động (Cloudflare Edge)**: Đẩy Lead về Google Sheets / Make / n8n / Telegram Bot / Zalo + Test trực tiếp + Webhook Logs.
+- **Tracking Pixel & SEO**: GA4, Meta Pixel, TikTok Pixel, GTM, tự động bắn conversion event `Lead`, Custom `<head>`/`<body>`, Canonical, `noindex`, Schema JSON-LD.
+- **Custom Domain & Versioning**: Tự nhận diện tên miền riêng qua CNAME + Lưu Snapshot & 1-click Rollback.
+
+### Giai đoạn 4 — AI Builder, A/B Testing & Multi-Format Code Export
+- **AI Landing Page Generator (Cloudflare Workers AI)**: Nhập mô tả sản phẩm → AI tự viết 10 khối nội dung chốt đơn & dựng trang hoàn chỉnh.
+- **AI Copywriter & Translator trong Inspector**: 1-click viết lại tiêu đề/đoạn văn (*Chốt đơn*, *Ngắn gọn*, *FOMO*) hoặc dịch nhanh **VI ↔ EN**.
+- **A/B Testing Engine (Cloudflare D1)**: Nhân bản Bản B, chia traffic tùy chỉnh (50/50), đo riêng Views/Leads/CR% từng bản & chọn bản thắng cuộc trong 1 click.
+- **Export Code Studio**: Xem trước, copy và tải xuống **Static HTML/CSS/JS**, **React + Tailwind (`.tsx`)**, **Next.js App Router (`page.tsx`)** và **JSON Schema**.
 
 ## Lệnh phát triển & Triển khai
 
@@ -36,7 +34,3 @@ pnpm dev
 pnpm build
 pnpm deploy
 ```
-
-## Lộ trình tiếp theo
-
-- **Giai đoạn 4**: AI Landing Page Generator (tạo trang từ prompt), A/B Testing chia traffic 50/50, Export mã nguồn React/Next.js + Tailwind.

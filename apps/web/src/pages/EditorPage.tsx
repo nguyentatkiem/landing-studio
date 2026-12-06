@@ -24,11 +24,12 @@ import {
   type PageDocument,
 } from '@landing-studio/core';
 import { BlockNodeRenderer, ConversionWidgetsOverlay } from '@landing-studio/blocks';
-import { downloadTextFile, exportPageToHtml, exportPageToJson } from '@landing-studio/exporter';
 import { LeftSidebar } from '../components/editor/LeftSidebar';
 import { RightInspector } from '../components/editor/RightInspector';
 import { TopToolbar } from '../components/editor/TopToolbar';
 import { MarketingSettingsModal } from '../components/editor/MarketingSettingsModal';
+import { AbTestModal } from '../components/editor/AbTestModal';
+import { ExportCodeModal } from '../components/editor/ExportCodeModal';
 import { AssetManagerModal } from '../components/AssetManagerModal';
 import { saasApi } from '../lib/api';
 
@@ -72,6 +73,8 @@ export const EditorPage: React.FC = () => {
   const [toast, setToast] = useState<{ text: string; link?: string } | null>(null);
   const [assetPickerOpen, setAssetPickerOpen] = useState(false);
   const [marketingOpen, setMarketingOpen] = useState(false);
+  const [abTestOpen, setAbTestOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const assetCallbackRef = useRef<((url: string) => void) | null>(null);
 
   const token = useWorkspaceStore((s) => s.token);
@@ -345,18 +348,10 @@ export const EditorPage: React.FC = () => {
     <div className="flex h-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
       <TopToolbar
         onOpenMarketing={() => setMarketingOpen(true)}
+        onOpenAbTest={() => setAbTestOpen(true)}
+        onOpenExportCode={() => setExportOpen(true)}
         onSave={handleSave}
         onPublish={handlePublish}
-        onExportHtml={() => {
-          const html = exportPageToHtml(doc);
-          downloadTextFile(`${doc.slug || 'landing-page'}.html`, html, 'text/html;charset=utf-8');
-          showToast(`Đã xuất file ${doc.slug || 'landing-page'}.html`);
-        }}
-        onExportJson={() => {
-          const json = exportPageToJson(doc);
-          downloadTextFile(`${doc.slug || 'landing-page'}.json`, json, 'application/json;charset=utf-8');
-          showToast('Đã xuất cấu trúc JSON');
-        }}
         onImportJson={(content) => {
           const res = importJson(content);
           showToast(res.ok ? 'Đã import JSON thành công!' : `Lỗi import: ${res.error}`);
@@ -464,6 +459,18 @@ export const EditorPage: React.FC = () => {
           setAssetPickerOpen(true);
         }}
         onNotify={(msg) => showToast(msg)}
+      />
+
+      <AbTestModal
+        open={abTestOpen}
+        onClose={() => setAbTestOpen(false)}
+        onNotify={(msg) => showToast(msg)}
+      />
+
+      <ExportCodeModal
+        open={exportOpen}
+        doc={doc}
+        onClose={() => setExportOpen(false)}
       />
 
       <AssetManagerModal
