@@ -86,6 +86,9 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
   }, [slug, customDomainHost, variantQuery]);
 
   const page = cloudPage ?? localPage;
+  const utmSource = searchParams.get('utm_source') || 'direct';
+  const utmMedium = searchParams.get('utm_medium') || '';
+  const utmCampaign = searchParams.get('utm_campaign') || '';
 
   useEffect(() => {
     if (!page) return;
@@ -93,6 +96,41 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
     const cleanup = injectLiveTrackingAndSeo(page);
     return cleanup;
   }, [page]);
+
+  // Phase 8: Track real-time pageview + CTA click telemetry on published pages
+  useEffect(() => {
+    const targetSlug = cloudPage?.slug || slug;
+    if (!cloudPage || !targetSlug) return;
+    const dev = window.innerWidth <= 640 ? 'mobile' : window.innerWidth <= 1024 ? 'tablet' : 'desktop';
+    saasApi
+      .trackPublicEvent(targetSlug, {
+        eventType: 'pageview',
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        device: dev,
+        referrer: document.referrer || '',
+      })
+      .catch(() => {});
+
+    const onDocClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest('a, button');
+      if (btn && !btn.closest('[data-ls-badge]')) {
+        saasApi
+          .trackPublicEvent(targetSlug, {
+            eventType: 'cta_click',
+            utmSource,
+            utmMedium,
+            utmCampaign,
+            device: dev,
+          })
+          .catch(() => {});
+      }
+    };
+    document.addEventListener('click', onDocClick);
+    return () => document.removeEventListener('click', onDocClick);
+  }, [cloudPage?.slug, slug, utmSource, utmMedium, utmCampaign]);
 
   if (loading && !page) {
     return (
@@ -121,16 +159,23 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
 
   const handleFormSubmit = async (data: Record<string, string>) => {
     trackLeadConversion();
+    const dev = window.innerWidth <= 640 ? 'mobile' : window.innerWidth <= 1024 ? 'tablet' : 'desktop';
     const targetSlug = cloudPage?.slug || slug;
     if (cloudPage && targetSlug) {
       try {
-        await saasApi.submitPublicLead(targetSlug, data, abContext);
+        await saasApi.submitPublicLead(targetSlug, data, {
+          ...abContext,
+          utmSource,
+          utmMedium,
+          utmCampaign,
+          device: dev,
+        });
       } catch {
         // fallback local
       }
     }
     if (localPage) {
-      addLead(page.id, page.name, data);
+      addLead(page.id, page.name, data, { utmSource, utmCampaign, device: dev });
     }
   };
 
@@ -157,7 +202,7 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
       ))}
 
       {localPage && !customDomainHost && (
-        <div className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-xs text-slate-200 shadow-lg backdrop-blur">
+        <div data-ls-badge="true" className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-xs text-slate-200 shadow-lg backdrop-blur">
           <span className="font-semibold text-indigo-300">
             LandingStudio{abContext.variant ? ` • Bản ${abContext.variant}` : ''}
           </span>

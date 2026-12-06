@@ -2,8 +2,10 @@ import {
   useWorkspaceStore,
   type AbTestRecord,
   type AiGeneratedCopy,
+  type AnalyticsSummary,
   type AuthUser,
   type BlockNode,
+  type LeadStatus,
   type MediaAsset,
   type PageDocument,
   type PageVersionItem,
@@ -48,6 +50,42 @@ export const saasApi = {
   logout: () => apiFetch<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
 
   me: () => apiFetch<{ user: AuthUser }>('/api/auth/me'),
+
+  updateProfile: (payload: {
+    name?: string;
+    plan?: string;
+    currentPassword?: string;
+    newPassword?: string;
+  }) =>
+    apiFetch<{ user: AuthUser }>('/api/auth/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  // Real-time Analytics (Phase 8)
+  getAnalytics: (params?: { days?: number; pageId?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.days) qs.set('days', String(params.days));
+    if (params?.pageId) qs.set('pageId', params.pageId);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return apiFetch<AnalyticsSummary>(`/api/analytics${suffix}`);
+  },
+
+  trackPublicEvent: (
+    slug: string,
+    payload: {
+      eventType: 'pageview' | 'cta_click' | 'popup_open' | 'form_submit' | 'spin_win';
+      utmSource?: string;
+      utmMedium?: string;
+      utmCampaign?: string;
+      device?: string;
+      referrer?: string;
+    }
+  ) =>
+    apiFetch<{ ok: boolean }>(`/api/public/${encodeURIComponent(slug)}/track`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   // Pages
   listPages: () => apiFetch<{ pages: PageDocument[] }>('/api/pages'),
@@ -138,15 +176,39 @@ export const saasApi = {
   submitPublicLead: (
     slug: string,
     data: Record<string, string>,
-    ab?: { abTestId?: string | null; variant?: 'A' | 'B' | null }
+    ab?: {
+      abTestId?: string | null;
+      variant?: 'A' | 'B' | null;
+      utmSource?: string;
+      utmMedium?: string;
+      utmCampaign?: string;
+      device?: string;
+    }
   ) =>
     apiFetch<{ ok: boolean; id: string }>(`/api/public/${encodeURIComponent(slug)}/leads`, {
       method: 'POST',
-      body: JSON.stringify({ data, abTestId: ab?.abTestId ?? null, variant: ab?.variant ?? null }),
+      body: JSON.stringify({
+        data,
+        abTestId: ab?.abTestId ?? null,
+        variant: ab?.variant ?? null,
+        utmSource: ab?.utmSource,
+        utmMedium: ab?.utmMedium,
+        utmCampaign: ab?.utmCampaign,
+        device: ab?.device,
+      }),
     }),
 
-  // Leads
+  // Leads CRM
   listLeads: () => apiFetch<{ leads: SaaSLead[] }>('/api/leads'),
+
+  updateLead: (id: string, payload: { status?: LeadStatus; notes?: string }) =>
+    apiFetch<{ ok: boolean; id: string; status: LeadStatus; notes: string; updatedAt: string }>(
+      `/api/leads/${encodeURIComponent(id)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      }
+    ),
 
   deleteLead: (id: string) =>
     apiFetch<{ ok: boolean }>(`/api/leads/${encodeURIComponent(id)}`, {

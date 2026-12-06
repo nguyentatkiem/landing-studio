@@ -261,6 +261,8 @@ export interface PageDocument {
   slug: string;
   status: 'draft' | 'published';
   views?: number;
+  folder?: string;
+  favorite?: boolean;
   meta: PageMeta;
   theme: ThemeConfig;
   settings?: PageSettings;
@@ -269,12 +271,58 @@ export interface PageDocument {
   updatedAt: string;
 }
 
+export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'won' | 'lost';
+
 export interface SaaSLead {
   id: string;
   pageId: string;
   pageName: string;
   data: Record<string, string>;
+  status?: LeadStatus;
+  notes?: string;
+  utmSource?: string;
+  utmCampaign?: string;
+  device?: string;
   createdAt: string;
+  updatedAt?: string;
+}
+
+export interface AnalyticsSummary {
+  days: number;
+  totals: {
+    views: number;
+    clicks: number;
+    leads: number;
+    wonLeads: number;
+    conversionRate: number;
+  };
+  daily: Array<{
+    date: string;
+    views: number;
+    clicks: number;
+    leads: number;
+  }>;
+  utmSources: Array<{
+    source: string;
+    views: number;
+    leads: number;
+  }>;
+  devices: Array<{
+    device: string;
+    count: number;
+  }>;
+  countries: Array<{
+    country: string;
+    count: number;
+  }>;
+  topPages: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    views: number;
+    leads: number;
+    cr: number;
+  }>;
 }
 
 export interface WebhookLogItem {

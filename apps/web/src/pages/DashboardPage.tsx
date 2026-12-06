@@ -1,16 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  CheckCircle2,
+  BarChart3,
   Cloud,
   CloudOff,
   Code2,
   Copy,
-  Download,
   ExternalLink,
   Eye,
   FilePlus2,
   FlaskConical,
+  Folder,
   Globe,
   Images,
   Layers,
@@ -19,35 +19,47 @@ import {
   LogOut,
   Pencil,
   Plus,
+  QrCode,
   RefreshCw,
   Search,
+  Settings,
   Sparkles,
+  Star,
   Trash2,
   Users,
   Wand2,
-  Webhook,
-  XCircle,
 } from 'lucide-react';
 import {
   useWorkspaceStore,
   type AbTestRecord,
+  type PageDocument,
   type TemplateId,
   type WebhookLogItem,
 } from '@landing-studio/core';
 import { downloadTextFile, exportPageToHtml } from '@landing-studio/exporter';
-import { AuthModal } from '../components/AuthModal';
 import { AiGeneratorModal } from '../components/AiGeneratorModal';
 import { AssetManagerPanel } from '../components/AssetManagerModal';
+import { AuthModal } from '../components/AuthModal';
+import { QrShareModal } from '../components/QrShareModal';
 import { TemplateMarketplaceModal } from '../components/TemplateMarketplaceModal';
+import { AccountSettingsModal } from '../components/dashboard/AccountSettingsModal';
+import { AnalyticsPanel } from '../components/dashboard/AnalyticsPanel';
+import { LeadCrmPanel } from '../components/dashboard/LeadCrmPanel';
 import { saasApi, syncWorkspaceFromCloud } from '../lib/api';
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'pages' | 'leads' | 'assets' | 'ab'>('pages');
+  const [activeTab, setActiveTab] = useState<'pages' | 'analytics' | 'leads' | 'assets' | 'ab'>('pages');
   const [search, setSearch] = useState('');
+  const [projectFilter, setProjectFilter] = useState<'all' | 'live' | 'draft' | 'favorite'>('all');
+  const [folderFilter, setFolderFilter] = useState<string>('all');
+
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showAiModal, setShowAiModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showAccountModal, setShowAccountModal] = useState(false);
+  const [qrPage, setQrPage] = useState<PageDocument | null>(null);
+
   const [webhookLogs, setWebhookLogs] = useState<WebhookLogItem[]>([]);
   const [abTests, setAbTests] = useState<AbTestRecord[]>([]);
 
@@ -61,6 +73,7 @@ export const DashboardPage: React.FC = () => {
   const setAuth = useWorkspaceStore((s) => s.setAuth);
   const createProject = useWorkspaceStore((s) => s.createProject);
   const saveProject = useWorkspaceStore((s) => s.saveProject);
+  const updateProjectMeta = useWorkspaceStore((s) => s.updateProjectMeta);
   const duplicateProject = useWorkspaceStore((s) => s.duplicateProject);
   const deleteProject = useWorkspaceStore((s) => s.deleteProject);
   const deleteLead = useWorkspaceStore((s) => s.deleteLead);
@@ -82,12 +95,29 @@ export const DashboardPage: React.FC = () => {
   const publishedCount = projects.filter((p) => p.status === 'published').length;
   const totalViews = projects.reduce((acc, p) => acc + (p.views || 0), 0);
 
-  const filteredProjects = projects.filter(
-    (p) =>
-      !search.trim() ||
-      p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.slug.toLowerCase().includes(search.toLowerCase())
-  );
+  const folders = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of projects) {
+      if (p.folder && p.folder.trim()) set.add(p.folder.trim());
+    }
+    return Array.from(set).sort();
+  }, [projects]);
+
+  const filteredProjects = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return projects.filter((p) => {
+      if (projectFilter === 'live' && p.status !== 'published') return false;
+      if (projectFilter === 'draft' && p.status !== 'draft') return false;
+      if (projectFilter === 'favorite' && !p.favorite) return false;
+      if (folderFilter !== 'all' && (p.folder || '') !== folderFilter) return false;
+      if (!q) return true;
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.slug.toLowerCase().includes(q) ||
+        (p.folder || '').toLowerCase().includes(q)
+      );
+    });
+  }, [projects, projectFilter, folderFilter, search]);
 
   const handleCreateFromMarketplace = async (name: string, templateId: TemplateId) => {
     const created = createProject(name.trim() || 'Landing Page Mới', templateId);
@@ -101,6 +131,33 @@ export const DashboardPage: React.FC = () => {
     }
     setShowCreateModal(false);
     navigate(`/editor/${created.id}`);
+  };
+
+  const handleToggleFavorite = async (project: PageDocument) => {
+    const updated = updateProjectMeta(project.id, { favorite: !project.favorite });
+    if (updated && token) {
+      try {
+        await saasApi.upsertPage(updated);
+      } catch {
+        // ignore
+      }
+    }
+  };
+
+  const handleAssignFolder = async (project: PageDocument) => {
+    const next = window.prompt(
+      'Nhập tên thư mục / chiến dịch cho trang này (để trống để bỏ thư mục):',
+      project.folder || ''
+    );
+    if (next === null) return;
+    const updated = updateProjectMeta(project.id, { folder: next.trim() || undefined });
+    if (updated && token) {
+      try {
+        await saasApi.upsertPage(updated);
+      } catch {
+        // ignore
+      }
+    }
   };
 
   const handleDuplicate = async (id: string) => {
@@ -147,26 +204,12 @@ export const DashboardPage: React.FC = () => {
     setAuth(null, null);
   };
 
-  const handleExportLeadsCsv = () => {
-    if (leads.length === 0) return;
-    const keys = Array.from(new Set(leads.flatMap((l) => Object.keys(l.data))));
-    const header = ['Thời gian', 'Trang Landing Page', ...keys].join(',');
-    const rows = leads.map((l) =>
-      [
-        new Date(l.createdAt).toLocaleString('vi-VN'),
-        `"${l.pageName.replace(/"/g, '""')}"`,
-        ...keys.map((k) => `"${String(l.data[k] || '').replace(/"/g, '""')}"`),
-      ].join(',')
-    );
-    downloadTextFile('landing-studio-leads.csv', `\uFEFF${header}\n${rows.join('\n')}`, 'text/csv;charset=utf-8');
-  };
-
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       {/* Top SaaS Navigation */}
       <header className="sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-3 group">
+          <Link to="/" className="group flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/25 transition group-hover:scale-105">
               <Sparkles className="h-5 w-5" />
             </div>
@@ -180,21 +223,34 @@ export const DashboardPage: React.FC = () => {
                 </span>
               </div>
               <p className="hidden text-[11px] text-slate-400 md:block">
-                54 Template 10 Ngành • 30 Block & 30 Section • Vòng quay • Before/After • Free-Form • AI
+                Analytics Edge • CRM Kanban • 54 Template • 30 Block • Free-Form • Workers AI
               </p>
             </div>
           </Link>
 
           <div className="flex items-center gap-2">
             {user ? (
-              <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5">
+              <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-2.5 py-1.5">
                 <Cloud className="h-4 w-4 text-emerald-400" />
                 <div className="hidden text-left sm:block">
-                  <div className="text-xs font-bold text-white">{user.name}</div>
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+                    <span>{user.name}</span>
+                    <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[9px] font-black text-indigo-300 uppercase">
+                      {user.plan || 'free'}
+                    </span>
+                  </div>
                   <div className="text-[10px] text-emerald-400">
                     {syncStatus === 'syncing' ? 'Đang đồng bộ...' : 'Cloud D1 Connected'}
                   </div>
                 </div>
+                <button
+                  type="button"
+                  title="Cài đặt tài khoản & Gói SaaS"
+                  onClick={() => setShowAccountModal(true)}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                >
+                  <Settings className="h-3.5 w-3.5" />
+                </button>
                 <button
                   type="button"
                   title="Đồng bộ lại từ Cloud"
@@ -213,14 +269,13 @@ export const DashboardPage: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => setShowAuthModal(true)}
+              <Link
+                to="/login"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-3 py-2 text-xs font-bold text-indigo-300 transition hover:bg-indigo-600 hover:text-white"
               >
                 <LogIn className="h-4 w-4" />
                 <span className="hidden sm:inline">Đăng nhập Cloud D1</span>
-              </button>
+              </Link>
             )}
 
             <button
@@ -254,20 +309,22 @@ export const DashboardPage: React.FC = () => {
               </div>
               <div>
                 <div className="text-sm font-bold text-white">
-                  Bạn đang dùng chế độ Trải nghiệm cục bộ (Local)
+                  Bạn đang dùng chế độ Trải nghiệm cục bộ (Local Sandbox)
                 </div>
                 <p className="text-xs text-slate-300">
-                  Đăng ký miễn phí 10 giây để bật đồng bộ <strong>Cloudflare D1</strong>, xuất bản link <code>/p/slug</code> công khai toàn cầu và lưu kho ảnh WebP vĩnh viễn.
+                  Đăng ký miễn phí 10 giây để bật đồng bộ <strong>Cloudflare D1</strong>, xuất bản link <code>/p/slug</code> toàn cầu, bật Edge Analytics & CRM Kanban.
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowAuthModal(true)}
-              className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500"
-            >
-              Kích hoạt Cloud Sync →
-            </button>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAuthModal(true)}
+                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500"
+              >
+                Kích hoạt Cloud Sync →
+              </button>
+            </div>
           </div>
         )}
 
@@ -275,7 +332,7 @@ export const DashboardPage: React.FC = () => {
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5">
             <div className="flex items-center justify-between text-slate-400">
-              <span className="text-[11px] font-semibold uppercase tracking-wider">Landing Page</span>
+              <span className="text-[11px] font-semibold tracking-wider uppercase">Landing Page</span>
               <LayoutTemplate className="h-4 w-4 text-indigo-400" />
             </div>
             <div className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">{projects.length}</div>
@@ -283,7 +340,7 @@ export const DashboardPage: React.FC = () => {
 
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5">
             <div className="flex items-center justify-between text-slate-400">
-              <span className="text-[11px] font-semibold uppercase tracking-wider">Đang Live</span>
+              <span className="text-[11px] font-semibold tracking-wider uppercase">Đang Live</span>
               <Globe className="h-4 w-4 text-emerald-400" />
             </div>
             <div className="mt-2 text-2xl font-extrabold text-emerald-400 sm:text-3xl">{publishedCount}</div>
@@ -291,7 +348,7 @@ export const DashboardPage: React.FC = () => {
 
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5">
             <div className="flex items-center justify-between text-slate-400">
-              <span className="text-[11px] font-semibold uppercase tracking-wider">Lượt xem</span>
+              <span className="text-[11px] font-semibold tracking-wider uppercase">Lượt xem</span>
               <Eye className="h-4 w-4 text-violet-400" />
             </div>
             <div className="mt-2 text-2xl font-extrabold text-violet-300 sm:text-3xl">{totalViews}</div>
@@ -299,7 +356,7 @@ export const DashboardPage: React.FC = () => {
 
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5">
             <div className="flex items-center justify-between text-slate-400">
-              <span className="text-[11px] font-semibold uppercase tracking-wider">Leads CRM</span>
+              <span className="text-[11px] font-semibold tracking-wider uppercase">Leads CRM</span>
               <Users className="h-4 w-4 text-cyan-400" />
             </div>
             <div className="mt-2 text-2xl font-extrabold text-cyan-400 sm:text-3xl">{leads.length}</div>
@@ -307,7 +364,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* Workspace Tabs + Search */}
-        <div className="mt-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="inline-flex flex-wrap rounded-xl border border-slate-800 bg-slate-900 p-1">
             <button
               type="button"
@@ -320,12 +377,21 @@ export const DashboardPage: React.FC = () => {
             </button>
             <button
               type="button"
+              onClick={() => setActiveTab('analytics')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                activeTab === 'analytics' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <BarChart3 className="h-4 w-4" /> Analytics Pro
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveTab('leads')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
                 activeTab === 'leads' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Users className="h-4 w-4" /> Leads ({leads.length})
+              <Users className="h-4 w-4" /> Leads CRM ({leads.length})
             </button>
             <button
               type="button"
@@ -348,230 +414,224 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           {activeTab === 'pages' && (
-            <div className="relative w-full sm:w-72">
+            <div className="relative w-full lg:w-72">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Tìm theo tên hoặc slug..."
+                placeholder="Tìm theo tên, slug, thư mục..."
                 className="w-full rounded-xl border border-slate-800 bg-slate-900 py-2 pr-3 pl-9 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-indigo-500"
               />
             </div>
           )}
-
-          {activeTab === 'leads' && (
-            <button
-              type="button"
-              disabled={leads.length === 0}
-              onClick={handleExportLeadsCsv}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 disabled:opacity-40"
-            >
-              <Download className="h-4 w-4" /> Xuất CSV
-            </button>
-          )}
         </div>
 
-        {/* Projects Grid */}
+        {/* Projects Grid + Folders & Favorites Bar */}
         {activeTab === 'pages' && (
-          <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {filteredProjects.map((project) => (
-              <div
-                key={project.id}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/75 transition hover:border-indigo-500/60"
-              >
-                <div
-                  style={{
-                    background: `linear-gradient(135deg, ${project.theme.primaryColor} 0%, #0f172a 100%)`,
-                  }}
-                  className="relative flex h-36 flex-col justify-between p-4"
-                >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold backdrop-blur ${
-                        project.status === 'published'
-                          ? 'bg-emerald-500/25 text-emerald-200 ring-1 ring-emerald-400/40'
-                          : 'bg-slate-950/60 text-slate-300 ring-1 ring-white/15'
+          <>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  { id: 'all', label: `Tất cả (${projects.length})` },
+                  { id: 'live', label: `● Đang Live (${publishedCount})` },
+                  { id: 'draft', label: `Bản nháp (${projects.length - publishedCount})` },
+                  { id: 'favorite', label: `⭐ Yêu thích (${projects.filter((p) => p.favorite).length})` },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setProjectFilter(f.id as typeof projectFilter)}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                      projectFilter === f.id
+                        ? 'bg-slate-800 text-white ring-1 ring-indigo-500/60'
+                        : 'bg-slate-900/70 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+
+              {folders.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Folder className="h-3.5 w-3.5 text-slate-500" />
+                  <button
+                    type="button"
+                    onClick={() => setFolderFilter('all')}
+                    className={`rounded-lg px-2 py-1 text-[11px] font-bold ${
+                      folderFilter === 'all' ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Mọi thư mục
+                  </button>
+                  {folders.map((folder) => (
+                    <button
+                      key={folder}
+                      type="button"
+                      onClick={() => setFolderFilter(folder)}
+                      className={`rounded-lg px-2 py-1 text-[11px] font-bold ${
+                        folderFilter === folder ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white'
                       }`}
                     >
-                      {project.status === 'published' ? '● Live' : 'Bản nháp'}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 rounded-md bg-slate-950/50 px-2 py-0.5 font-mono text-[10px] text-slate-200">
-                        <Eye className="h-3 w-3" /> {project.views || 0}
-                      </span>
-                      <span className="rounded-md bg-slate-950/50 px-2 py-0.5 font-mono text-[10px] text-slate-200">
-                        {project.root.length} khối
-                      </span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <h3 className="truncate text-lg font-extrabold text-white">{project.name}</h3>
-                    <p className="truncate font-mono text-xs text-white/75">/p/{project.slug}</p>
-                  </div>
-                </div>
-
-                <div className="flex flex-1 flex-col justify-between p-4">
-                  <div className="text-xs text-slate-400">
-                    Cập nhật: {new Date(project.updatedAt).toLocaleString('vi-VN')}
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <Link
-                      to={`/editor/${project.id}`}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-500"
-                    >
-                      <Pencil className="h-3.5 w-3.5" /> Mở Editor
-                    </Link>
-
-                    <Link
-                      to={`/p/${project.slug}`}
-                      target="_blank"
-                      title="Xem trang Live"
-                      className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 p-2 text-slate-200 transition hover:border-indigo-500 hover:text-white"
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                    </Link>
-
-                    <button
-                      type="button"
-                      title="Xuất HTML thuần"
-                      onClick={() =>
-                        downloadTextFile(
-                          `${project.slug}.html`,
-                          exportPageToHtml(project),
-                          'text/html;charset=utf-8'
-                        )
-                      }
-                      className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 p-2 text-slate-200 transition hover:border-indigo-500 hover:text-white"
-                    >
-                      <Code2 className="h-4 w-4" />
+                      {folder}
                     </button>
-
-                    <button
-                      type="button"
-                      title="Nhân bản trang"
-                      onClick={() => handleDuplicate(project.id)}
-                      className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 p-2 text-slate-200 transition hover:border-indigo-500 hover:text-white"
-                    >
-                      <Copy className="h-4 w-4" />
-                    </button>
-
-                    <button
-                      type="button"
-                      title="Xóa dự án"
-                      onClick={() => handleDeleteProject(project.id, project.name)}
-                      className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 p-2 text-slate-400 transition hover:border-rose-500 hover:bg-rose-600 hover:text-white"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-
-            <button
-              type="button"
-              onClick={() => setShowCreateModal(true)}
-              className="flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-800 bg-slate-900/30 p-6 text-slate-400 transition hover:border-indigo-500 hover:bg-slate-900/70 hover:text-indigo-300"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-800">
-                <FilePlus2 className="h-6 w-6" />
-              </div>
-              <span className="text-sm font-bold">Tạo Landing Page mới</span>
-              <span className="text-xs text-slate-500">Chọn từ 54 Template đa ngành có ảnh mẫu & xem trước</span>
-            </button>
-          </div>
-        )}
-
-        {/* Leads & Webhook Logs Tab */}
-        {activeTab === 'leads' && (
-          <div className="mt-6 space-y-6">
-            <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70">
-              {leads.length === 0 ? (
-                <div className="p-12 text-center">
-                  <Users className="mx-auto h-10 w-10 text-slate-600" />
-                  <h3 className="mt-3 text-base font-bold text-slate-200">Chưa có Lead nào</h3>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Mở trang Live <code>/p/slug</code> và điền Form — dữ liệu sẽ đổ về đây qua Cloudflare D1 và tự động bắn sang Telegram / Google Sheets nếu đã bật Webhook.
-                  </p>
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="border-b border-slate-800 bg-slate-900 text-slate-400">
-                      <tr>
-                        <th className="px-4 py-3 font-semibold">Thời gian</th>
-                        <th className="px-4 py-3 font-semibold">Landing Page</th>
-                        <th className="px-4 py-3 font-semibold">Dữ liệu khách hàng</th>
-                        <th className="px-4 py-3 text-right font-semibold">Thao tác</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-800/80">
-                      {leads.map((lead) => (
-                        <tr key={lead.id} className="hover:bg-slate-800/40">
-                          <td className="whitespace-nowrap px-4 py-3 text-slate-400">
-                            {new Date(lead.createdAt).toLocaleString('vi-VN')}
-                          </td>
-                          <td className="px-4 py-3 font-semibold text-indigo-300">{lead.pageName}</td>
-                          <td className="px-4 py-3">
-                            <div className="flex flex-wrap gap-2">
-                              {Object.entries(lead.data).map(([k, v]) => (
-                                <span key={k} className="rounded-md bg-slate-800 px-2 py-1 text-slate-200">
-                                  <strong className="text-slate-400">{k}:</strong> {v}
-                                </span>
-                              ))}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteLead(lead.id)}
-                              className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-600 hover:text-white"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  ))}
                 </div>
               )}
             </div>
 
-            {webhookLogs.length > 0 && (
-              <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70">
-                <div className="flex items-center gap-2 border-b border-slate-800 px-4 py-3 text-xs font-bold text-slate-200">
-                  <Webhook className="h-4 w-4 text-indigo-400" />
-                  Lịch sử gửi Webhook gần đây ({webhookLogs.length})
-                </div>
-                <div className="divide-y divide-slate-800/70 text-xs">
-                  {webhookLogs.slice(0, 15).map((log) => (
-                    <div key={log.id} className="flex items-center justify-between px-4 py-2.5">
-                      <div className="flex items-center gap-2">
-                        {log.ok ? (
-                          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                        ) : (
-                          <XCircle className="h-4 w-4 text-rose-400" />
+            <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {filteredProjects.map((project) => (
+                <div
+                  key={project.id}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/75 transition hover:border-indigo-500/60"
+                >
+                  <div
+                    style={{
+                      background: `linear-gradient(135deg, ${project.theme.primaryColor} 0%, #0f172a 100%)`,
+                    }}
+                    className="relative flex h-36 flex-col justify-between p-4"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold backdrop-blur ${
+                            project.status === 'published'
+                              ? 'bg-emerald-500/25 text-emerald-200 ring-1 ring-emerald-400/40'
+                              : 'bg-slate-950/60 text-slate-300 ring-1 ring-white/15'
+                          }`}
+                        >
+                          {project.status === 'published' ? '● Live' : 'Bản nháp'}
+                        </span>
+                        {project.folder && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-950/60 px-2 py-0.5 text-[10px] font-bold text-indigo-200">
+                            <Folder className="h-2.5 w-2.5" /> {project.folder}
+                          </span>
                         )}
-                        <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-indigo-300">
-                          {log.targetType}
-                        </span>
-                        <span className={log.ok ? 'text-emerald-300' : 'text-rose-300'}>
-                          {log.ok ? `HTTP ${log.statusCode ?? 200}` : log.errorMessage || 'Thất bại'}
-                        </span>
                       </div>
-                      <span className="text-[11px] text-slate-500">
-                        {new Date(log.createdAt).toLocaleString('vi-VN')}
-                      </span>
+
+                      <div className="flex items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-950/50 px-2 py-0.5 font-mono text-[10px] text-slate-200">
+                          <Eye className="h-3 w-3" /> {project.views || 0}
+                        </span>
+                        <button
+                          type="button"
+                          title={project.favorite ? 'Bỏ yêu thích' : 'Đánh dấu yêu thích'}
+                          onClick={() => handleToggleFavorite(project)}
+                          className="rounded-md bg-slate-950/50 p-1 text-slate-300 hover:text-amber-300"
+                        >
+                          <Star
+                            className={`h-3.5 w-3.5 ${
+                              project.favorite ? 'fill-amber-400 text-amber-400' : ''
+                            }`}
+                          />
+                        </button>
+                      </div>
                     </div>
-                  ))}
+
+                    <div>
+                      <h3 className="truncate text-lg font-extrabold text-white">{project.name}</h3>
+                      <p className="truncate font-mono text-xs text-white/75">/p/{project.slug}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-4">
+                    <div className="flex items-center justify-between text-xs text-slate-400">
+                      <span>Cập nhật: {new Date(project.updatedAt).toLocaleDateString('vi-VN')}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleAssignFolder(project)}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-indigo-300"
+                      >
+                        <Folder className="h-3 w-3" /> {project.folder ? 'Đổi thư mục' : 'Gắn thư mục'}
+                      </button>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                      <Link
+                        to={`/editor/${project.id}`}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-500"
+                      >
+                        <Pencil className="h-3.5 w-3.5" /> Mở Editor
+                      </Link>
+
+                      <button
+                        type="button"
+                        title="Chia sẻ link UTM & Mã QR"
+                        onClick={() => setQrPage(project)}
+                        className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 p-2 text-slate-200 transition hover:border-indigo-500 hover:text-white"
+                      >
+                        <QrCode className="h-4 w-4" />
+                      </button>
+
+                      <Link
+                        to={`/p/${project.slug}`}
+                        target="_blank"
+                        title="Xem trang Live"
+                        className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 p-2 text-slate-200 transition hover:border-indigo-500 hover:text-white"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </Link>
+
+                      <button
+                        type="button"
+                        title="Xuất HTML thuần"
+                        onClick={() =>
+                          downloadTextFile(
+                            `${project.slug}.html`,
+                            exportPageToHtml(project),
+                            'text/html;charset=utf-8'
+                          )
+                        }
+                        className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 p-2 text-slate-200 transition hover:border-indigo-500 hover:text-white"
+                      >
+                        <Code2 className="h-4 w-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        title="Nhân bản trang"
+                        onClick={() => handleDuplicate(project.id)}
+                        className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 p-2 text-slate-200 transition hover:border-indigo-500 hover:text-white"
+                      >
+                        <Copy className="h-4 w-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        title="Xóa dự án"
+                        onClick={() => handleDeleteProject(project.id, project.name)}
+                        className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 p-2 text-slate-400 transition hover:border-rose-500 hover:bg-rose-600 hover:text-white"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
+              ))}
+
+              <button
+                type="button"
+                onClick={() => setShowCreateModal(true)}
+                className="flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-800 bg-slate-900/30 p-6 text-slate-400 transition hover:border-indigo-500 hover:bg-slate-900/70 hover:text-indigo-300"
+              >
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-800">
+                  <FilePlus2 className="h-6 w-6" />
+                </div>
+                <span className="text-sm font-bold">Tạo Landing Page mới</span>
+                <span className="text-xs text-slate-500">Chọn từ 54 Template đa ngành có ảnh mẫu & xem trước</span>
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* Phase 8 Edge Analytics Tab */}
+        {activeTab === 'analytics' && <AnalyticsPanel />}
+
+        {/* Phase 8 Leads CRM Kanban & Table Tab */}
+        {activeTab === 'leads' && (
+          <LeadCrmPanel webhookLogs={webhookLogs} onDeleteLead={handleDeleteLead} />
         )}
 
         {/* Asset Manager Tab */}
@@ -662,6 +722,8 @@ export const DashboardPage: React.FC = () => {
 
       <AuthModal open={showAuthModal} onClose={() => setShowAuthModal(false)} />
       <AiGeneratorModal open={showAiModal} onClose={() => setShowAiModal(false)} />
+      <AccountSettingsModal open={showAccountModal} onClose={() => setShowAccountModal(false)} />
+      <QrShareModal page={qrPage} onClose={() => setQrPage(null)} />
     </div>
   );
 };

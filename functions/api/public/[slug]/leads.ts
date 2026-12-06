@@ -18,20 +18,56 @@ export const onRequestPost = async ({ request, env, params }: PagesContext<{ slu
       data?: Record<string, string>;
       abTestId?: string | null;
       variant?: 'A' | 'B' | null;
+      utmSource?: string;
+      utmMedium?: string;
+      utmCampaign?: string;
+      device?: string;
     };
     const leadData = body.data || {};
     const leadId = `lead_${randomHex(8)}`;
     const now = new Date().toISOString();
+    const utmSource = (body.utmSource || 'direct').slice(0, 64);
+    const utmCampaign = (body.utmCampaign || '').slice(0, 100);
+    const device = ['desktop', 'tablet', 'mobile'].includes(body.device || '') ? body.device! : 'desktop';
+    const cfCountry = ((request as unknown as { cf?: { country?: string } }).cf?.country || 'VN').slice(0, 8);
 
     const enrichedData = body.variant
       ? { ...leadData, _abVariant: `Bản ${body.variant}` }
       : leadData;
 
     await env.DB.prepare(
-      `INSERT INTO leads (id, page_id, user_id, page_name, data_json, created_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6)`
+      `INSERT INTO leads (id, page_id, user_id, page_name, data_json, status, notes, utm_source, utm_campaign, device, created_at, updated_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, 'new', '', ?6, ?7, ?8, ?9, ?9)`
     )
-      .bind(leadId, page.id, page.userId, page.name, JSON.stringify(enrichedData), now)
+      .bind(
+        leadId,
+        page.id,
+        page.userId,
+        page.name,
+        JSON.stringify(enrichedData),
+        utmSource,
+        utmCampaign,
+        device,
+        now
+      )
+      .run();
+
+    // Also record form_submit event for funnel analytics
+    await env.DB.prepare(
+      `INSERT INTO page_events (id, page_id, user_id, event_type, utm_source, utm_medium, utm_campaign, device, referrer, country, created_at)
+       VALUES (?1, ?2, ?3, 'form_submit', ?4, ?5, ?6, ?7, '', ?8, ?9)`
+    )
+      .bind(
+        `evt_${randomHex(8)}`,
+        page.id,
+        page.userId,
+        utmSource,
+        (body.utmMedium || '').slice(0, 64),
+        utmCampaign,
+        device,
+        cfCountry,
+        now
+      )
       .run();
 
     // Track A/B conversion counter if visitor came from an active A/B test

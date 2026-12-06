@@ -5,6 +5,7 @@ import { createPageFromTemplate } from './templates';
 import type {
   AuthUser,
   BlockNode,
+  LeadStatus,
   MediaAsset,
   PageDocument,
   SaaSLead,
@@ -34,13 +35,20 @@ export interface WorkspaceState {
 
   createProject: (name: string, templateId: TemplateId) => PageDocument;
   saveProject: (doc: PageDocument) => void;
+  updateProjectMeta: (id: string, patch: { folder?: string; favorite?: boolean }) => PageDocument | null;
   publishProject: (id: string, status: 'draft' | 'published') => void;
   duplicateProject: (id: string) => PageDocument | null;
   deleteProject: (id: string) => void;
   getProjectById: (id: string) => PageDocument | undefined;
   getProjectBySlug: (slug: string) => PageDocument | undefined;
 
-  addLead: (pageId: string, pageName: string, data: Record<string, string>) => SaaSLead;
+  addLead: (
+    pageId: string,
+    pageName: string,
+    data: Record<string, string>,
+    meta?: { utmSource?: string; utmCampaign?: string; device?: string }
+  ) => SaaSLead;
+  updateLead: (id: string, patch: { status?: LeadStatus; notes?: string }) => void;
   deleteLead: (id: string) => void;
 
   addAsset: (asset: MediaAsset) => void;
@@ -118,6 +126,22 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           ),
         })),
 
+      updateProjectMeta: (id, patch) => {
+        let updatedDoc: PageDocument | null = null;
+        set((state) => ({
+          projects: state.projects.map((p) => {
+            if (p.id !== id) return p;
+            updatedDoc = {
+              ...p,
+              ...patch,
+              updatedAt: new Date().toISOString(),
+            };
+            return updatedDoc;
+          }),
+        }));
+        return updatedDoc;
+      },
+
       duplicateProject: (id) => {
         const original = get().projects.find((p) => p.id === id);
         if (!original) return null;
@@ -146,17 +170,31 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       getProjectById: (id) => get().projects.find((p) => p.id === id),
       getProjectBySlug: (slug) => get().projects.find((p) => p.slug === slug),
 
-      addLead: (pageId, pageName, data) => {
+      addLead: (pageId, pageName, data, meta) => {
+        const now = new Date().toISOString();
         const lead: SaaSLead = {
           id: createNodeId('lead'),
           pageId,
           pageName,
           data,
-          createdAt: new Date().toISOString(),
+          status: 'new',
+          notes: '',
+          utmSource: meta?.utmSource,
+          utmCampaign: meta?.utmCampaign,
+          device: meta?.device,
+          createdAt: now,
+          updatedAt: now,
         };
         set((state) => ({ leads: [lead, ...state.leads] }));
         return lead;
       },
+
+      updateLead: (id, patch) =>
+        set((state) => ({
+          leads: state.leads.map((l) =>
+            l.id === id ? { ...l, ...patch, updatedAt: new Date().toISOString() } : l
+          ),
+        })),
 
       deleteLead: (id) =>
         set((state) => ({
