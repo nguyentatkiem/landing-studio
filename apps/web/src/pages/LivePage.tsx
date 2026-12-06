@@ -110,7 +110,7 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
           Trang này có thể chưa được xuất bản lên Cloud D1 hoặc đã bị xóa.
         </p>
         <Link
-          to="/"
+          to="/dashboard"
           className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-500"
         >
           <ArrowLeft className="h-4 w-4" /> Về Dashboard

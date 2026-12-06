@@ -123,7 +123,7 @@ export const EditorPage: React.FC = () => {
     if (!id) return;
     const found = getProjectById(id);
     if (!found) {
-      navigate('/');
+      navigate('/dashboard');
       return;
     }
     loadDocument(found);

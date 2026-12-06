@@ -166,8 +166,8 @@ export const DashboardPage: React.FC = () => {
       {/* Top SaaS Navigation */}
       <header className="sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/25">
+          <Link to="/" className="flex items-center gap-3 group">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/25 transition group-hover:scale-105">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
@@ -183,7 +183,7 @@ export const DashboardPage: React.FC = () => {
                 54 Template 10 Ngành • 30 Block & 30 Section • Vòng quay • Before/After • Free-Form • AI
               </p>
             </div>
-          </div>
+          </Link>
 
           <div className="flex items-center gap-2">
             {user ? (

@@ -13,12 +13,15 @@ export const onRequestGet = async ({ env }: PagesContext) => {
   return json({
     status: 'ok',
     service: 'landing-studio-api',
-    phase: 6,
+    phase: 7,
     db: dbStatus,
     ai: env.AI ? 'connected' : 'fallback',
     r2: env.ASSETS_BUCKET ? 'connected' : 'd1-fallback',
     features: [
       'auth',
+      'saas-homepage',
+      'dedicated-auth-pages',
+      'public-templates-gallery',
       'd1-pages',
       'leads',
       'webhooks',

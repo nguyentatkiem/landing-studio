@@ -61,7 +61,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
       {/* Left: Back + Editable Title */}
       <div className="flex min-w-0 items-center gap-2.5">
         <Link
-          to="/"
+          to="/dashboard"
           title="Quay lại Dashboard"
           className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-300 transition hover:border-slate-700 hover:text-white"
         >
