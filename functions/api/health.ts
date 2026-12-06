@@ -1,17 +1,21 @@
-// Cloudflare Pages Function — SaaS API Health & Phase 2/3 Backend Ready
-export const onRequestGet = async () => {
-  return new Response(
-    JSON.stringify({
-      status: 'ok',
-      service: 'landing-studio-api',
-      phase: 1,
-      timestamp: new Date().toISOString(),
-    }),
-    {
-      headers: {
-        'content-type': 'application/json;charset=UTF-8',
-        'cache-control': 'no-store',
-      },
+import { json, type PagesContext } from '../_lib/env';
+
+export const onRequestGet = async ({ env }: PagesContext) => {
+  let dbStatus = 'not_bound';
+  if (env.DB) {
+    try {
+      await env.DB.prepare('SELECT 1 as ok').first();
+      dbStatus = 'connected';
+    } catch {
+      dbStatus = 'error';
     }
-  );
+  }
+  return json({
+    status: 'ok',
+    service: 'landing-studio-api',
+    phase: 2,
+    db: dbStatus,
+    r2: env.ASSETS_BUCKET ? 'connected' : 'd1-fallback',
+    timestamp: new Date().toISOString(),
+  });
 };

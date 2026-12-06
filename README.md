@@ -1,32 +1,33 @@
 # LandingStudio — All-in-One Drag & Drop SaaS Landing Page Builder
 
-Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engine kéo thả nhẹ với **React + `@dnd-kit` + `Zustand` + `Immer` + `Tailwind CSS`**, sẵn sàng triển khai trên **Cloudflare Pages**.
+Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engine kéo thả nhẹ với **React + `@dnd-kit` + `Zustand` + `Immer` + `Tailwind CSS`**, kết nối trực tiếp **Cloudflare Pages Functions + Cloudflare D1**.
 
-## Tính năng Giai đoạn 1 (Phase 1 — Core MVP)
+## Tính năng đã hoàn thiện
 
-- **Monorepo chuẩn SaaS (`pnpm workspace`)**:
-  - `@landing-studio/core`: JSON Schema chuẩn hóa, Tree Engine, Zustand + Immer Store, Undo/Redo 50 bước, SaaS Workspace & Lead Store.
-  - `@landing-studio/blocks`: 14 Block lõi (`Section`, `Container`, `Columns`, `Heading`, `Text`, `Button`, `Badge`, `Image`, `Video`, `IconBox`, `Divider`, `Spacer`, `Countdown`, `Form`) + 5 Khối dựng sẵn (Hero, Features 3 cột, Bảng giá 3 gói, Đếm ngược + Form, Footer).
-  - `@landing-studio/exporter`: Biên dịch trực tiếp Page JSON ra file **HTML/CSS/JS độc lập** (chuẩn responsive, SEO meta, countdown & form chạy độc lập) và Export/Import JSON Template.
-  - `@landing-studio/web`: SaaS Dashboard, Visual Drag-and-Drop Editor (Responsive Desktop/Tablet/Mobile, Layer Tree, Inline Text Editing, Inspector Panel, Global Theme & SEO) và Live Route (`/p/:slug`).
-- **Cloudflare Pages Ready**: Kèm `_redirects` SPA routing và Pages Functions (`/api/health`) chuẩn bị cho D1 + R2 ở Giai đoạn 2–3.
+### Giai đoạn 1 — Core MVP
+- Monorepo chuẩn SaaS (`@landing-studio/core`, `@landing-studio/blocks`, `@landing-studio/exporter`, `@landing-studio/web`).
+- Visual Drag-and-Drop Editor với `@dnd-kit`, Undo/Redo 50 bước, Inline Text Editing, Layer Tree, Responsive Desktop/Tablet/Mobile, Export HTML/CSS/JS độc lập & Import/Export JSON.
 
-## Chạy cục bộ (Local Development)
+### Giai đoạn 2 — Full SaaS Cloud & Kho Nội Dung Mở Rộng
+- **Cloudflare D1 Database (`landing-studio-db`) & Pages Functions API**:
+  - Đăng ký / Đăng nhập đa người dùng (mã hóa PBKDF2-SHA256 + Session Token).
+  - Đồng bộ dự án, xuất bản link `/p/:slug` công khai toàn cầu kèm đếm lượt xem và thu Lead khách hàng tự động vào D1.
+- **20 Atomic Blocks & 21 Pre-built Sections** phân loại 8 nhóm (`Navbar`, `Hero`, `Social Proof`, `Features`, `Pricing`, `FAQ Accordion`, `Conversion`, `Footer`).
+- **6 Complete Industry Templates**: SaaS Launch, Flash Sale E-Commerce, Khóa học/Workshop, Bất Động Sản, Agency B2B, Trang trắng.
+- **6 Global Theme Presets** (đổi bộ màu & font toàn trang trong 1 click).
+- **Asset Manager (Kho Media)**: Kéo thả upload ảnh tự động nén sang **WebP** siêu nhẹ (lưu D1/R2 kèm CDN cache vĩnh viễn `/api/media/:id`) + kho ảnh Stock miễn phí.
+- **Saved Personal Blocks**: Lưu bất kỳ khối nào thành khối cá nhân để tái sử dụng ở mọi dự án.
+
+## Lệnh phát triển & Triển khai
 
 ```bash
 pnpm install
 pnpm dev
-```
-
-## Build & Deploy lên Cloudflare Pages
-
-```bash
 pnpm build
 pnpm deploy
 ```
 
 ## Lộ trình tiếp theo
 
-- **Giai đoạn 2**: Kho 20+ Pre-built Sections, Asset Manager (Cloudflare R2 + nén WebP), Auth & Multi-tenant D1 Database.
-- **Giai đoạn 3**: Webhook (Google Sheets / Telegram / Zalo), Popup / Floating CTA, Tracking Pixel (GA4, Meta, TikTok), Custom Domain SSL.
+- **Giai đoạn 3**: Webhook tự động (Google Sheets / Telegram / Zalo), Popup / Sticky Bar / Floating CTA, Tracking Pixel (GA4, Meta, TikTok), Custom Domain SSL.
 - **Giai đoạn 4**: AI Landing Page Generator, A/B Testing, Export mã nguồn React/Next.js + Tailwind.

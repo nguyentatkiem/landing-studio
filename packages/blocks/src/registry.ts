@@ -13,6 +13,7 @@ export const BLOCK_DEFINITIONS: BlockDefinition[] = [
   { type: 'section', label: 'Section', category: 'layout', description: 'Khối bố cục toàn chiều rộng', icon: 'LayoutTemplate' },
   { type: 'container', label: 'Container', category: 'layout', description: 'Khung chứa căn giữa nội dung', icon: 'Square' },
   { type: 'columns', label: 'Cột (Grid)', category: 'layout', description: 'Chia 2–4 cột chuẩn responsive', icon: 'Columns3' },
+  { type: 'navbar', label: 'Navbar', category: 'layout', description: 'Thanh menu đầu trang + nút CTA', icon: 'PanelTop' },
   { type: 'spacer', label: 'Khoảng trống', category: 'layout', description: 'Tạo khoảng cách dọc linh hoạt', icon: 'MoveVertical' },
   { type: 'divider', label: 'Đường kẻ', category: 'layout', description: 'Đường phân cách các khối', icon: 'Minus' },
 
@@ -22,9 +23,14 @@ export const BLOCK_DEFINITIONS: BlockDefinition[] = [
   { type: 'button', label: 'Nút bấm CTA', category: 'content', description: 'Nút kêu gọi hành động gắn link', icon: 'MousePointerClick' },
   { type: 'badge', label: 'Nhãn (Badge)', category: 'content', description: 'Nhãn nhỏ nhấn mạnh ưu đãi', icon: 'Tag' },
   { type: 'icon-box', label: 'Thẻ tính năng', category: 'content', description: 'Icon + tiêu đề + mô tả ngắn', icon: 'Sparkles' },
+  { type: 'testimonial', label: 'Đánh giá', category: 'content', description: 'Nhận xét 5 sao + ảnh khách hàng', icon: 'Quote' },
+  { type: 'stats', label: 'Con số KPI', category: 'content', description: '4 chỉ số thành tựu nổi bật', icon: 'BarChart3' },
+  { type: 'accordion', label: 'FAQ Hỏi đáp', category: 'content', description: 'Danh sách câu hỏi mở/đóng', icon: 'ListCollapse' },
+  { type: 'logo-cloud', label: 'Logo đối tác', category: 'content', description: 'Thanh thương hiệu khách hàng', icon: 'Award' },
 
   // Media
   { type: 'image', label: 'Hình ảnh', category: 'media', description: 'Ảnh sản phẩm, banner, minh họa', icon: 'Image' },
+  { type: 'gallery', label: 'Thư viện ảnh', category: 'media', description: 'Lưới nhiều ảnh sản phẩm đẹp mắt', icon: 'Images' },
   { type: 'video', label: 'Video', category: 'media', description: 'Nhúng YouTube, Vimeo hoặc MP4', icon: 'PlayCircle' },
 
   // Conversion
@@ -34,7 +40,7 @@ export const BLOCK_DEFINITIONS: BlockDefinition[] = [
 
 export const BLOCK_CATEGORY_LABELS: Record<BlockDefinition['category'], string> = {
   layout: 'Bố cục (Layout)',
-  content: 'Nội dung (Content)',
+  content: 'Nội dung & Social Proof',
   media: 'Hình ảnh & Video',
   conversion: 'Chuyển đổi (Conversion)',
 };

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   DndContext,
@@ -19,13 +19,17 @@ import {
   findParentAndIndex,
   useEditorStore,
   useWorkspaceStore,
+  type BlockNode,
   type BlockType,
+  type PageDocument,
 } from '@landing-studio/core';
 import { BlockNodeRenderer } from '@landing-studio/blocks';
 import { downloadTextFile, exportPageToHtml, exportPageToJson } from '@landing-studio/exporter';
 import { LeftSidebar } from '../components/editor/LeftSidebar';
 import { RightInspector } from '../components/editor/RightInspector';
 import { TopToolbar } from '../components/editor/TopToolbar';
+import { AssetManagerModal } from '../components/AssetManagerModal';
+import { saasApi } from '../lib/api';
 
 function RootCanvasDropZone({ children, isEmpty }: { children: React.ReactNode; isEmpty: boolean }) {
   const { isOver, setNodeRef } = useDroppable({
@@ -50,8 +54,8 @@ function RootCanvasDropZone({ children, isEmpty }: { children: React.ReactNode; 
             Bắt đầu thiết kế Landing Page của bạn
           </h3>
           <p className="mt-1.5 max-w-md text-sm text-slate-500">
-            Kéo thả bất kỳ <strong>Khối dựng sẵn</strong> (Hero, Tính năng, Bảng giá, Form) hoặc{' '}
-            <strong>Block</strong> nào từ thanh bên trái vào đây.
+            Kéo thả bất kỳ trong số <strong>21 Khối dựng sẵn</strong> hoặc{' '}
+            <strong>20 Block lõi</strong> từ thanh bên trái vào đây.
           </p>
         </div>
       )}
@@ -65,10 +69,15 @@ export const EditorPage: React.FC = () => {
 
   const [activeDragLabel, setActiveDragLabel] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; link?: string } | null>(null);
+  const [assetPickerOpen, setAssetPickerOpen] = useState(false);
+  const assetCallbackRef = useRef<((url: string) => void) | null>(null);
 
+  const token = useWorkspaceStore((s) => s.token);
+  const savedBlocks = useWorkspaceStore((s) => s.savedBlocks);
   const getProjectById = useWorkspaceStore((s) => s.getProjectById);
   const saveProject = useWorkspaceStore((s) => s.saveProject);
   const publishProject = useWorkspaceStore((s) => s.publishProject);
+  const saveCustomBlock = useWorkspaceStore((s) => s.saveCustomBlock);
   const addLead = useWorkspaceStore((s) => s.addLead);
 
   const doc = useEditorStore((s) => s.doc);
@@ -96,7 +105,7 @@ export const EditorPage: React.FC = () => {
     setToast({ text, link });
     window.setTimeout(() => {
       setToast((prev) => (prev?.text === text ? null : prev));
-    }, 3800);
+    }, 4200);
   };
 
   // Load project from SaaS workspace
@@ -110,20 +119,64 @@ export const EditorPage: React.FC = () => {
     loadDocument(found);
   }, [id, getProjectById, loadDocument, navigate]);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const current = useEditorStore.getState().doc;
     saveProject(current);
     markSaved();
-    showToast('Đã lưu thay đổi vào Workspace');
+    if (token) {
+      try {
+        const res = await saasApi.upsertPage(current);
+        saveProject(res.page);
+        showToast('Đã đồng bộ lưu lên Cloudflare D1!');
+      } catch (err) {
+        showToast(err instanceof Error ? `Lưu cục bộ (Cloud lỗi: ${err.message})` : 'Đã lưu cục bộ');
+      }
+    } else {
+      showToast('Đã lưu vào Workspace (Đăng nhập để đồng bộ Cloud)');
+    }
   };
 
-  const handlePublish = () => {
+  const handlePublish = async () => {
     const current = useEditorStore.getState().doc;
-    const publishedDoc = { ...current, status: 'published' as const };
+    let publishedDoc: PageDocument = { ...current, status: 'published' };
     saveProject(publishedDoc);
     publishProject(current.id, 'published');
     loadDocument(publishedDoc);
-    showToast('Xuất bản thành công! Trang đã sẵn sàng.', `/p/${publishedDoc.slug}`);
+
+    if (token) {
+      try {
+        const res = await saasApi.upsertPage(publishedDoc);
+        publishedDoc = res.page;
+        saveProject(publishedDoc);
+        loadDocument(publishedDoc);
+        showToast('Xuất bản toàn cầu lên Cloudflare D1 thành công!', `/p/${publishedDoc.slug}`);
+        return;
+      } catch (err) {
+        showToast(
+          err instanceof Error ? `Lỗi Cloud: ${err.message}` : 'Xuất bản cục bộ',
+          `/p/${publishedDoc.slug}`
+        );
+        return;
+      }
+    }
+    showToast('Xuất bản thành công (Chế độ trình duyệt hiện tại)', `/p/${publishedDoc.slug}`);
+  };
+
+  const handleSavePersonalBlock = async (node: BlockNode) => {
+    const label = window.prompt('Đặt tên cho Khối cá nhân này:', node.name);
+    if (!label) return;
+    if (token) {
+      try {
+        const { block } = await saasApi.createSavedBlock({ name: label, node });
+        saveCustomBlock(block.name, block.node, block.id);
+        showToast(`Đã lưu "${block.name}" lên Cloud (tab Khối)`);
+        return;
+      } catch {
+        // fallback local
+      }
+    }
+    saveCustomBlock(label, node);
+    showToast(`Đã lưu "${label}" vào Khối cá nhân (tab Khối)`);
   };
 
   // Global keyboard shortcuts
@@ -138,13 +191,11 @@ export const EditorPage: React.FC = () => {
           target.isContentEditable);
 
       const mod = e.metaKey || e.ctrlKey;
-
       if (mod && e.key.toLowerCase() === 's') {
         e.preventDefault();
         handleSave();
         return;
       }
-
       if (isEditingInput) return;
 
       if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
@@ -164,23 +215,17 @@ export const EditorPage: React.FC = () => {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedId, undo, redo, duplicateBlock, deleteBlock]);
+  }, [selectedId, undo, redo, duplicateBlock, deleteBlock, token]);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: { distance: 6 },
-    })
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } })
   );
 
   const handleDragStart = (event: DragStartEvent) => {
     const data = event.active.data.current as any;
-    if (data?.label) {
-      setActiveDragLabel(data.label);
-    } else if (data?.kind === 'canvas-node') {
-      setActiveDragLabel(`Di chuyển ${data.blockType}`);
-    } else {
-      setActiveDragLabel('Block');
-    }
+    if (data?.label) setActiveDragLabel(data.label);
+    else if (data?.kind === 'canvas-node') setActiveDragLabel(`Di chuyển ${data.blockType}`);
+    else setActiveDragLabel('Block');
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -192,7 +237,22 @@ export const EditorPage: React.FC = () => {
     const overData = over.data.current as any;
     const currentRoot = useEditorStore.getState().doc.root;
 
-    // 1. Palette Starter Section dropped
+    // 1. Saved Personal Block dropped
+    if (activeData?.kind === 'palette-saved') {
+      const saved = savedBlocks.find((b) => b.id === activeData.savedId);
+      if (!saved) return;
+      if (overData?.kind === 'canvas-node') {
+        const lookup = findParentAndIndex(currentRoot, overData.nodeId);
+        if (lookup) {
+          addBlockNode(saved.node, lookup.parent?.id ?? null, lookup.index + 1);
+          return;
+        }
+      }
+      addBlockNode(saved.node, null);
+      return;
+    }
+
+    // 2. Palette Starter Section dropped
     if (activeData?.kind === 'palette-section') {
       const preset = STARTER_SECTIONS.find((s) => s.id === activeData.presetId);
       if (!preset) return;
@@ -207,7 +267,7 @@ export const EditorPage: React.FC = () => {
       return;
     }
 
-    // 2. Palette Block dropped
+    // 3. Palette Block dropped
     if (activeData?.kind === 'palette-block') {
       const blockType = activeData.blockType as BlockType;
       if (overData?.kind === 'container-dropzone') {
@@ -219,7 +279,7 @@ export const EditorPage: React.FC = () => {
         return;
       }
       if (overData?.kind === 'canvas-node') {
-        if (overData.acceptsChildren && blockType !== 'section') {
+        if (overData.acceptsChildren && blockType !== 'section' && blockType !== 'navbar') {
           addBlock(blockType, overData.nodeId);
           return;
         }
@@ -233,7 +293,7 @@ export const EditorPage: React.FC = () => {
       return;
     }
 
-    // 3. Existing Canvas Node moved / reordered
+    // 4. Existing Canvas Node moved / reordered
     if (activeData?.kind === 'canvas-node') {
       const activeId = String(active.id);
       const overId = String(over.id);
@@ -252,7 +312,6 @@ export const EditorPage: React.FC = () => {
         const overLookup = findParentAndIndex(currentRoot, overId);
         if (!activeLookup || !overLookup) return;
 
-        // If dragging into a different container that accepts children and isn't a sibling reorder
         const sameParent = (activeLookup.parent?.id ?? null) === (overLookup.parent?.id ?? null);
         if (sameParent) {
           const targetIdx =
@@ -260,7 +319,8 @@ export const EditorPage: React.FC = () => {
           moveBlock(activeId, overLookup.parent?.id ?? null, targetIdx);
         } else if (
           canAcceptChildren(overData.blockType) &&
-          activeData.blockType !== 'section'
+          activeData.blockType !== 'section' &&
+          activeData.blockType !== 'navbar'
         ) {
           moveBlock(activeId, overId);
         } else {
@@ -309,7 +369,6 @@ export const EditorPage: React.FC = () => {
         <div className="flex min-h-0 flex-1 overflow-hidden">
           {!isPreview && <LeftSidebar />}
 
-          {/* Center Canvas Workspace */}
           <main
             onClick={() => setSelectedId(null)}
             className="relative flex-1 overflow-y-auto bg-slate-900/95 p-6"
@@ -372,7 +431,15 @@ export const EditorPage: React.FC = () => {
             </div>
           </main>
 
-          {!isPreview && <RightInspector />}
+          {!isPreview && (
+            <RightInspector
+              onOpenAssetPicker={(cb) => {
+                assetCallbackRef.current = cb;
+                setAssetPickerOpen(true);
+              }}
+              onSavePersonalBlock={handleSavePersonalBlock}
+            />
+          )}
         </div>
 
         <DragOverlay dropAnimation={null}>
@@ -385,7 +452,12 @@ export const EditorPage: React.FC = () => {
         </DragOverlay>
       </DndContext>
 
-      {/* Toast Notification */}
+      <AssetManagerModal
+        open={assetPickerOpen}
+        onClose={() => setAssetPickerOpen(false)}
+        onSelectUrl={(url) => assetCallbackRef.current?.(url)}
+      />
+
       {toast && (
         <div className="fixed right-5 bottom-5 z-50 flex items-center gap-3 rounded-xl border border-slate-700 bg-slate-900/95 px-4 py-3 text-xs font-medium text-white shadow-2xl backdrop-blur">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />

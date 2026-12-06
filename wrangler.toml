@@ -1,3 +1,9 @@
 name = "landing-studio"
 compatibility_date = "2026-01-01"
 pages_build_output_dir = "apps/web/dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "landing-studio-db"
+database_id = "63a4ceb0-7c8a-485c-a482-62574d41fd43"
+migrations_dir = "migrations"

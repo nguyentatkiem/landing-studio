@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
+  ChevronDown,
   Flame,
   Rocket,
   ShieldCheck,
@@ -70,17 +71,53 @@ function CountdownWidget({
           { val: pad(mins), unit: 'Phút' },
           { val: pad(secs), unit: 'Giây' },
         ].map((item) => (
-          <div
-            key={item.unit}
-            className="rounded-lg bg-white/10 px-2 py-2.5 backdrop-blur-sm"
-          >
+          <div key={item.unit} className="rounded-lg bg-white/10 px-2 py-2.5 backdrop-blur-sm">
             <div className="text-2xl font-extrabold tabular-nums">{item.val}</div>
-            <div className="mt-0.5 text-[11px] uppercase tracking-wider opacity-75">
-              {item.unit}
-            </div>
+            <div className="mt-0.5 text-[11px] uppercase tracking-wider opacity-75">{item.unit}</div>
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function AccordionWidget({
+  items,
+  css,
+}: {
+  items: Array<{ question: string; answer: string }>;
+  css: React.CSSProperties;
+}) {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  return (
+    <div style={css} className="space-y-3">
+      {items.map((item, idx) => {
+        const isOpen = openIndex === idx;
+        return (
+          <div
+            key={idx}
+            className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition"
+          >
+            <button
+              type="button"
+              onClick={() => setOpenIndex(isOpen ? null : idx)}
+              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-slate-900 hover:bg-slate-50"
+            >
+              <span>{item.question}</span>
+              <ChevronDown
+                className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
+                  isOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+            {isOpen && (
+              <div className="border-t border-slate-100 px-5 py-3.5 text-sm leading-relaxed text-slate-600">
+                {item.answer}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -202,6 +239,47 @@ export const BlockContent: React.FC<BlockContentProps> = ({
     case 'columns':
       return <div style={css}>{childrenSlot}</div>;
 
+    case 'navbar': {
+      const links: Array<{ label: string; href: string }> = Array.isArray(node.props.links)
+        ? node.props.links
+        : [];
+      return (
+        <header style={css}>
+          <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-4">
+            <span
+              contentEditable={isEditor && !node.locked}
+              suppressContentEditableWarning
+              onBlur={(e) => {
+                const next = e.currentTarget.textContent ?? '';
+                if (next !== node.props.brand) onInlineTextChange?.('brand', next);
+              }}
+              className="text-lg font-extrabold tracking-tight outline-none"
+            >
+              {node.props.brand || 'Brand'}
+            </span>
+            <nav className="hidden items-center gap-6 text-sm font-medium opacity-85 md:flex">
+              {links.map((l, idx) => (
+                <a
+                  key={idx}
+                  href={isEditor ? undefined : l.href}
+                  className="transition hover:opacity-100"
+                >
+                  {l.label}
+                </a>
+              ))}
+            </nav>
+            <a
+              href={isEditor ? undefined : node.props.ctaHref || '#register'}
+              style={{ backgroundColor: theme.primaryColor }}
+              className="rounded-lg px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:opacity-90"
+            >
+              {node.props.ctaLabel || 'Bắt đầu'}
+            </a>
+          </div>
+        </header>
+      );
+    }
+
     case 'heading': {
       const level = node.props.level || 'h2';
       const HeadingTag = (['h1', 'h2', 'h3', 'h4'].includes(level) ? level : 'h2') as
@@ -247,8 +325,7 @@ export const BlockContent: React.FC<BlockContentProps> = ({
 
     case 'badge': {
       const align = node.props.align || 'center';
-      const justify =
-        align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center';
+      const justify = align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center';
       return (
         <div style={{ display: 'flex', justifyContent: justify, width: '100%' }}>
           <span
@@ -271,8 +348,7 @@ export const BlockContent: React.FC<BlockContentProps> = ({
 
     case 'button': {
       const align = node.props.align || 'center';
-      const justify =
-        align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center';
+      const justify = align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center';
       const btnStyle: React.CSSProperties = {
         display: 'inline-flex',
         alignItems: 'center',
@@ -324,6 +400,42 @@ export const BlockContent: React.FC<BlockContentProps> = ({
         />
       );
 
+    case 'gallery': {
+      const images: Array<{ src: string; caption?: string }> = Array.isArray(node.props.images)
+        ? node.props.images
+        : [];
+      const cols = Number(node.props.columns || 3);
+      return (
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+            gap: resolvedStyles.gap || '16px',
+            ...css,
+          }}
+        >
+          {images.map((img, i) => (
+            <figure
+              key={i}
+              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+            >
+              <img
+                src={img.src}
+                alt={img.caption || `Ảnh ${i + 1}`}
+                className="h-52 w-full object-cover"
+                loading="lazy"
+              />
+              {img.caption && (
+                <figcaption className="px-3.5 py-2.5 text-xs font-medium text-slate-600">
+                  {img.caption}
+                </figcaption>
+              )}
+            </figure>
+          ))}
+        </div>
+      );
+    }
+
     case 'video': {
       const url: string = node.props.url || '';
       const isDirectVideo = /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
@@ -362,9 +474,7 @@ export const BlockContent: React.FC<BlockContentProps> = ({
             suppressContentEditableWarning
             onBlur={(e) => {
               const next = e.currentTarget.textContent ?? '';
-              if (next !== node.props.title) {
-                onInlineTextChange?.('title', next);
-              }
+              if (next !== node.props.title) onInlineTextChange?.('title', next);
             }}
             className="text-lg font-bold text-slate-900 outline-none"
           >
@@ -375,14 +485,104 @@ export const BlockContent: React.FC<BlockContentProps> = ({
             suppressContentEditableWarning
             onBlur={(e) => {
               const next = e.currentTarget.textContent ?? '';
-              if (next !== node.props.description) {
-                onInlineTextChange?.('description', next);
-              }
+              if (next !== node.props.description) onInlineTextChange?.('description', next);
             }}
             className="mt-2 text-sm leading-relaxed text-slate-600 outline-none"
           >
             {node.props.description || 'Mô tả ngắn gọn giá trị tính năng.'}
           </p>
+        </div>
+      );
+    }
+
+    case 'testimonial': {
+      const rating = Math.min(5, Math.max(1, Number(node.props.rating || 5)));
+      return (
+        <div style={css} className="flex flex-col justify-between gap-4">
+          <div>
+            <div className="mb-3 flex items-center gap-0.5 text-amber-400">
+              {Array.from({ length: rating }).map((_, i) => (
+                <Star key={i} className="h-4 w-4 fill-amber-400" />
+              ))}
+            </div>
+            <p
+              contentEditable={isEditor && !node.locked}
+              suppressContentEditableWarning
+              onBlur={(e) => {
+                const next = e.currentTarget.textContent ?? '';
+                if (next !== node.props.quote) onInlineTextChange?.('quote', next);
+              }}
+              className="text-sm leading-relaxed text-slate-700 outline-none"
+            >
+              “{node.props.quote || ''}”
+            </p>
+          </div>
+          <div className="flex items-center gap-3 pt-2">
+            {node.props.avatar && (
+              <img
+                src={node.props.avatar}
+                alt={node.props.author || 'Author'}
+                className="h-10 w-10 rounded-full object-cover"
+              />
+            )}
+            <div>
+              <div className="text-sm font-bold text-slate-900">{node.props.author || 'Khách hàng'}</div>
+              <div className="text-xs text-slate-500">{node.props.role || ''}</div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    case 'stats': {
+      const items: Array<{ value: string; label: string }> = Array.isArray(node.props.items)
+        ? node.props.items
+        : [];
+      return (
+        <div style={css}>
+          <div className="grid grid-cols-2 gap-6 text-center md:grid-cols-4">
+            {items.map((item, i) => (
+              <div key={i}>
+                <div
+                  style={{ color: theme.primaryColor }}
+                  className="text-3xl font-extrabold tracking-tight"
+                >
+                  {item.value}
+                </div>
+                <div className="mt-1 text-xs font-medium opacity-80">{item.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    case 'accordion': {
+      const items: Array<{ question: string; answer: string }> = Array.isArray(node.props.items)
+        ? node.props.items
+        : [];
+      return <AccordionWidget items={items} css={css} />;
+    }
+
+    case 'logo-cloud': {
+      const logos: string[] = Array.isArray(node.props.logos) ? node.props.logos : [];
+      return (
+        <div style={css}>
+          {node.props.title && (
+            <div className="mb-4 text-[11px] font-bold uppercase tracking-widest opacity-70">
+              {node.props.title}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
+            {logos.map((logo, idx) => (
+              <span
+                key={idx}
+                className="text-base font-black tracking-wider opacity-55 transition hover:opacity-90"
+              >
+                {logo}
+              </span>
+            ))}
+          </div>
         </div>
       );
     }

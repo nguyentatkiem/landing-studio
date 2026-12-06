@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Pencil } from 'lucide-react';
-import { useWorkspaceStore, type ViewportMode } from '@landing-studio/core';
+import { ArrowLeft, Loader2, Pencil } from 'lucide-react';
+import { useWorkspaceStore, type PageDocument, type ViewportMode } from '@landing-studio/core';
 import { BlockNodeRenderer } from '@landing-studio/blocks';
+import { saasApi } from '../lib/api';
 
 function useResponsiveViewport(): ViewportMode {
   const [vp, setVp] = useState<ViewportMode>('desktop');
@@ -27,7 +28,34 @@ export const LivePage: React.FC = () => {
   const getProjectById = useWorkspaceStore((s) => s.getProjectById);
   const addLead = useWorkspaceStore((s) => s.addLead);
 
-  const page = slug ? getProjectBySlug(slug) : id ? getProjectById(id) : undefined;
+  const localPage = slug ? getProjectBySlug(slug) : id ? getProjectById(id) : undefined;
+  const [cloudPage, setCloudPage] = useState<PageDocument | null>(null);
+  const [loading, setLoading] = useState<boolean>(Boolean(slug));
+
+  useEffect(() => {
+    let active = true;
+    if (!slug) {
+      setLoading(false);
+      return;
+    }
+    saasApi
+      .getPublicPage(slug)
+      .then((res) => {
+        if (active) setCloudPage(res.page);
+      })
+      .catch(() => {
+        // Fallback to local workspace page if not yet published to D1
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  const page = cloudPage ?? localPage;
 
   useEffect(() => {
     if (page?.meta.title) {
@@ -35,12 +63,20 @@ export const LivePage: React.FC = () => {
     }
   }, [page]);
 
+  if (loading && !page) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-300">
+        <Loader2 className="h-6 w-6 animate-spin text-indigo-400" />
+      </div>
+    );
+  }
+
   if (!page) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-slate-950 p-6 text-center text-slate-100">
         <h1 className="text-2xl font-extrabold">Không tìm thấy Landing Page</h1>
         <p className="mt-2 text-sm text-slate-400">
-          Trang này có thể chưa được tạo trên trình duyệt hiện tại hoặc đã bị xóa.
+          Trang này có thể chưa được xuất bản lên Cloud D1 hoặc đã bị xóa.
         </p>
         <Link
           to="/"
@@ -51,6 +87,19 @@ export const LivePage: React.FC = () => {
       </div>
     );
   }
+
+  const handleFormSubmit = async (data: Record<string, string>) => {
+    if (cloudPage && slug) {
+      try {
+        await saasApi.submitPublicLead(slug, data);
+      } catch {
+        // fallback local
+      }
+    }
+    if (localPage) {
+      addLead(page.id, page.name, data);
+    }
+  };
 
   return (
     <div
@@ -68,20 +117,21 @@ export const LivePage: React.FC = () => {
           viewport={viewport}
           theme={page.theme}
           isEditor={false}
-          onFormSubmit={(data) => addLead(page.id, page.name, data)}
+          onFormSubmit={handleFormSubmit}
         />
       ))}
 
-      {/* Subtle floating badge to jump back to editor */}
-      <div className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-xs text-slate-200 shadow-lg backdrop-blur">
-        <span className="font-semibold text-indigo-300">LandingStudio</span>
-        <Link
-          to={`/editor/${page.id}`}
-          className="inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2.5 py-0.5 font-semibold text-white hover:bg-indigo-500"
-        >
-          <Pencil className="h-3 w-3" /> Chỉnh sửa
-        </Link>
-      </div>
+      {localPage && (
+        <div className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-xs text-slate-200 shadow-lg backdrop-blur">
+          <span className="font-semibold text-indigo-300">LandingStudio</span>
+          <Link
+            to={`/editor/${page.id}`}
+            className="inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2.5 py-0.5 font-semibold text-white hover:bg-indigo-500"
+          >
+            <Pencil className="h-3 w-3" /> Chỉnh sửa
+          </Link>
+        </div>
+      )}
     </div>
   );
 };

@@ -3,9 +3,11 @@ import {
   AlignCenter,
   AlignLeft,
   AlignRight,
+  BookmarkPlus,
   Copy,
   Eye,
   EyeOff,
+  Image as ImageIcon,
   Lock,
   Paintbrush,
   Plus,
@@ -17,6 +19,7 @@ import {
   findNodeById,
   resolveNodeStyles,
   useEditorStore,
+  type BlockNode,
   type StyleProperties,
 } from '@landing-studio/core';
 
@@ -25,25 +28,19 @@ const GRADIENT_PRESETS = [
   { label: 'Indigo Night', value: 'linear-gradient(135deg, #0f172a 0%, #312e81 100%)' },
   { label: 'Sunset Rose', value: 'linear-gradient(135deg, #7c2d12 0%, #be123c 100%)' },
   { label: 'Ocean Emerald', value: 'linear-gradient(135deg, #064e3b 0%, #0284c7 100%)' },
+  { label: 'Luxury Gold', value: 'linear-gradient(135deg, #1c1917 0%, #78350f 100%)' },
   { label: 'Soft Lavender', value: 'linear-gradient(180deg, #eef2ff 0%, #ffffff 100%)' },
 ];
 
-const IMAGE_PRESETS = [
-  {
-    label: 'Dashboard SaaS',
-    url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    label: 'Sản phẩm Công nghệ',
-    url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    label: 'Workspace hiện đại',
-    url: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80',
-  },
-];
+interface RightInspectorProps {
+  onOpenAssetPicker: (onPicked: (url: string) => void) => void;
+  onSavePersonalBlock: (node: BlockNode) => void;
+}
 
-export const RightInspector: React.FC = () => {
+export const RightInspector: React.FC<RightInspectorProps> = ({
+  onOpenAssetPicker,
+  onSavePersonalBlock,
+}) => {
   const [tab, setTab] = useState<'content' | 'style'>('content');
 
   const doc = useEditorStore((s) => s.doc);
@@ -61,13 +58,13 @@ export const RightInspector: React.FC = () => {
 
   if (!node) {
     return (
-      <aside className="flex h-full w-[300px] shrink-0 flex-col items-center justify-center border-l border-slate-800 bg-slate-950 p-6 text-center">
+      <aside className="flex h-full w-[305px] shrink-0 flex-col items-center justify-center border-l border-slate-800 bg-slate-950 p-6 text-center">
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-slate-500">
           <Sliders className="h-5 w-5" />
         </div>
         <h3 className="mt-3 text-sm font-semibold text-slate-200">Chưa chọn phần tử nào</h3>
         <p className="mt-1 text-xs leading-relaxed text-slate-500">
-          Click vào bất kỳ khối nào trên Canvas hoặc trong tab Layers để chỉnh sửa nội dung, màu sắc và bố cục.
+          Click vào bất kỳ khối nào trên Canvas hoặc tab Layer để chỉnh nội dung, màu sắc, ảnh hoặc lưu thành khối cá nhân.
         </p>
       </aside>
     );
@@ -78,16 +75,24 @@ export const RightInspector: React.FC = () => {
   const setStyle = (patch: Partial<StyleProperties>) => updateBlockStyle(node.id, patch);
 
   return (
-    <aside className="flex h-full w-[300px] shrink-0 flex-col border-l border-slate-800 bg-slate-950">
+    <aside className="flex h-full w-[305px] shrink-0 flex-col border-l border-slate-800 bg-slate-950">
       {/* Node Header */}
       <div className="border-b border-slate-800 p-3">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <input
             type="text"
             value={node.name}
             onChange={(e) => updateBlockName(node.id, e.target.value)}
             className="min-w-0 flex-1 rounded-md border border-transparent bg-slate-900 px-2 py-1 text-xs font-bold text-slate-100 outline-none focus:border-indigo-500"
           />
+          <button
+            type="button"
+            title="Lưu thành Khối cá nhân (tái sử dụng ở mọi trang)"
+            onClick={() => onSavePersonalBlock(node)}
+            className="rounded-md p-1.5 text-amber-400 transition hover:bg-amber-500/20"
+          >
+            <BookmarkPlus className="h-3.5 w-3.5" />
+          </button>
           <button
             type="button"
             title={isHidden ? 'Hiện trên thiết bị này' : 'Ẩn trên thiết bị này'}
@@ -144,25 +149,19 @@ export const RightInspector: React.FC = () => {
           type="button"
           onClick={() => setTab('content')}
           className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition ${
-            tab === 'content'
-              ? 'bg-indigo-600 text-white'
-              : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+            tab === 'content' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
           }`}
         >
-          <Sliders className="h-3.5 w-3.5" />
-          Nội dung
+          <Sliders className="h-3.5 w-3.5" /> Nội dung
         </button>
         <button
           type="button"
           onClick={() => setTab('style')}
           className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition ${
-            tab === 'style'
-              ? 'bg-indigo-600 text-white'
-              : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+            tab === 'style' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
           }`}
         >
-          <Paintbrush className="h-3.5 w-3.5" />
-          Giao diện
+          <Paintbrush className="h-3.5 w-3.5" /> Giao diện
         </button>
       </div>
 
@@ -171,17 +170,15 @@ export const RightInspector: React.FC = () => {
         {tab === 'content' && (
           <>
             {node.type === 'section' && (
-              <div className="space-y-3">
-                <div>
-                  <label className="mb-1 block text-slate-400">Anchor ID (để nút bấm cuộn tới)</label>
-                  <input
-                    type="text"
-                    value={node.props.anchorId || ''}
-                    onChange={(e) => updateBlockProps(node.id, { anchorId: e.target.value })}
-                    placeholder="vd: register, pricing"
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
-                  />
-                </div>
+              <div>
+                <label className="mb-1 block text-slate-400">Anchor ID (để nút bấm cuộn tới)</label>
+                <input
+                  type="text"
+                  value={node.props.anchorId || ''}
+                  onChange={(e) => updateBlockProps(node.id, { anchorId: e.target.value })}
+                  placeholder="vd: features, pricing, register"
+                  className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
+                />
               </div>
             )}
 
@@ -202,6 +199,94 @@ export const RightInspector: React.FC = () => {
                       {count} cột
                     </button>
                   ))}
+                </div>
+              </div>
+            )}
+
+            {node.type === 'navbar' && (
+              <div className="space-y-3">
+                <div>
+                  <label className="mb-1 block text-slate-400">Tên thương hiệu (Brand)</label>
+                  <input
+                    type="text"
+                    value={node.props.brand || ''}
+                    onChange={(e) => updateBlockProps(node.id, { brand: e.target.value })}
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="mb-1 block text-slate-400">Chữ nút CTA</label>
+                    <input
+                      type="text"
+                      value={node.props.ctaLabel || ''}
+                      onChange={(e) => updateBlockProps(node.id, { ctaLabel: e.target.value })}
+                      className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-slate-100 outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-slate-400">Link nút CTA</label>
+                    <input
+                      type="text"
+                      value={node.props.ctaHref || ''}
+                      onChange={(e) => updateBlockProps(node.id, { ctaHref: e.target.value })}
+                      className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-slate-100 outline-none"
+                    />
+                  </div>
+                </div>
+                <div className="border-t border-slate-800 pt-2">
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <span className="font-semibold text-slate-300">Menu Links</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const links = Array.isArray(node.props.links) ? node.props.links : [];
+                        updateBlockProps(node.id, {
+                          links: [...links, { label: 'Mục mới', href: '#section' }],
+                        });
+                      }}
+                      className="inline-flex items-center gap-1 rounded bg-indigo-600/20 px-2 py-0.5 text-[11px] font-bold text-indigo-300"
+                    >
+                      <Plus className="h-3 w-3" /> Thêm
+                    </button>
+                  </div>
+                  <div className="space-y-1.5">
+                    {(Array.isArray(node.props.links) ? node.props.links : []).map((l: any, idx: number) => (
+                      <div key={idx} className="flex gap-1">
+                        <input
+                          type="text"
+                          value={l.label}
+                          onChange={(e) => {
+                            const next = [...node.props.links];
+                            next[idx] = { ...next[idx], label: e.target.value };
+                            updateBlockProps(node.id, { links: next });
+                          }}
+                          className="w-1/2 rounded border border-slate-800 bg-slate-900 px-2 py-1 text-slate-100"
+                        />
+                        <input
+                          type="text"
+                          value={l.href}
+                          onChange={(e) => {
+                            const next = [...node.props.links];
+                            next[idx] = { ...next[idx], href: e.target.value };
+                            updateBlockProps(node.id, { links: next });
+                          }}
+                          className="w-1/2 rounded border border-slate-800 bg-slate-900 px-2 py-1 text-slate-400"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateBlockProps(node.id, {
+                              links: node.props.links.filter((_: any, i: number) => i !== idx),
+                            })
+                          }
+                          className="text-slate-500 hover:text-rose-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -338,34 +423,23 @@ export const RightInspector: React.FC = () => {
 
             {node.type === 'image' && (
               <div className="space-y-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenAssetPicker((url) => updateBlockProps(node.id, { src: url }))
+                  }
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-500"
+                >
+                  <ImageIcon className="h-4 w-4" /> Mở Kho Ảnh / Upload WebP
+                </button>
                 <div>
-                  <label className="mb-1 block text-slate-400">Link ảnh (URL)</label>
+                  <label className="mb-1 block text-slate-400">Hoặc dán Link ảnh (URL)</label>
                   <input
                     type="text"
                     value={node.props.src || ''}
                     onChange={(e) => updateBlockProps(node.id, { src: e.target.value })}
                     className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
                   />
-                </div>
-                <div>
-                  <label className="mb-1 block text-slate-400">Chọn nhanh ảnh mẫu</label>
-                  <div className="space-y-1.5">
-                    {IMAGE_PRESETS.map((preset) => (
-                      <button
-                        key={preset.url}
-                        type="button"
-                        onClick={() => updateBlockProps(node.id, { src: preset.url })}
-                        className="flex w-full items-center gap-2 rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-left hover:border-indigo-500"
-                      >
-                        <img
-                          src={preset.url}
-                          alt={preset.label}
-                          className="h-8 w-12 rounded object-cover"
-                        />
-                        <span className="text-slate-200">{preset.label}</span>
-                      </button>
-                    ))}
-                  </div>
                 </div>
                 <div>
                   <label className="mb-1 block text-slate-400">Mô tả Alt (SEO)</label>
@@ -379,17 +453,281 @@ export const RightInspector: React.FC = () => {
               </div>
             )}
 
-            {node.type === 'video' && (
+            {node.type === 'gallery' && (
               <div className="space-y-3">
                 <div>
-                  <label className="mb-1 block text-slate-400">YouTube Embed / MP4 URL</label>
-                  <input
-                    type="text"
-                    value={node.props.url || ''}
-                    onChange={(e) => updateBlockProps(node.id, { url: e.target.value })}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
+                  <label className="mb-1 block text-slate-400">Số cột ảnh</label>
+                  <div className="grid grid-cols-3 gap-1">
+                    {[2, 3, 4].map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => updateBlockProps(node.id, { columns: c })}
+                        className={`rounded-lg py-1.5 font-bold ${
+                          Number(node.props.columns || 3) === c
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-slate-900 text-slate-400'
+                        }`}
+                      >
+                        {c} cột
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-300">Danh sách ảnh</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenAssetPicker((url) => {
+                          const imgs = Array.isArray(node.props.images) ? node.props.images : [];
+                          updateBlockProps(node.id, {
+                            images: [...imgs, { src: url, caption: 'Ảnh mới' }],
+                          });
+                        })
+                      }
+                      className="inline-flex items-center gap-1 rounded bg-indigo-600/20 px-2 py-1 text-[11px] font-bold text-indigo-300"
+                    >
+                      <Plus className="h-3 w-3" /> Thêm ảnh
+                    </button>
+                  </div>
+                  {(Array.isArray(node.props.images) ? node.props.images : []).map(
+                    (img: any, idx: number) => (
+                      <div key={idx} className="space-y-1 rounded-lg border border-slate-800 bg-slate-900 p-2">
+                        <div className="flex items-center gap-2">
+                          <img src={img.src} alt="" className="h-9 w-12 rounded object-cover" />
+                          <input
+                            type="text"
+                            value={img.caption || ''}
+                            onChange={(e) => {
+                              const next = [...node.props.images];
+                              next[idx] = { ...next[idx], caption: e.target.value };
+                              updateBlockProps(node.id, { images: next });
+                            }}
+                            placeholder="Chú thích ảnh"
+                            className="min-w-0 flex-1 bg-transparent text-slate-100 outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateBlockProps(node.id, {
+                                images: node.props.images.filter((_: any, i: number) => i !== idx),
+                              })
+                            }
+                            className="text-slate-500 hover:text-rose-400"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  )}
+                </div>
+              </div>
+            )}
+
+            {node.type === 'testimonial' && (
+              <div className="space-y-3">
+                <div>
+                  <label className="mb-1 block text-slate-400">Lời nhận xét</label>
+                  <textarea
+                    rows={3}
+                    value={node.props.quote || ''}
+                    onChange={(e) => updateBlockProps(node.id, { quote: e.target.value })}
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none"
                   />
                 </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="mb-1 block text-slate-400">Tên khách hàng</label>
+                    <input
+                      type="text"
+                      value={node.props.author || ''}
+                      onChange={(e) => updateBlockProps(node.id, { author: e.target.value })}
+                      className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-slate-100 outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-slate-400">Chức vụ / Công ty</label>
+                    <input
+                      type="text"
+                      value={node.props.role || ''}
+                      onChange={(e) => updateBlockProps(node.id, { role: e.target.value })}
+                      className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-slate-100 outline-none"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenAssetPicker((url) => updateBlockProps(node.id, { avatar: url }))
+                  }
+                  className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 py-2 text-xs font-semibold text-indigo-300 hover:border-indigo-500"
+                >
+                  <ImageIcon className="h-3.5 w-3.5" /> Đổi ảnh đại diện từ Kho Media
+                </button>
+              </div>
+            )}
+
+            {node.type === 'stats' && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-slate-300">Các chỉ số KPI</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const items = Array.isArray(node.props.items) ? node.props.items : [];
+                      updateBlockProps(node.id, {
+                        items: [...items, { value: '100%', label: 'Hài lòng' }],
+                      });
+                    }}
+                    className="inline-flex items-center gap-1 rounded bg-indigo-600/20 px-2 py-0.5 text-[11px] font-bold text-indigo-300"
+                  >
+                    <Plus className="h-3 w-3" /> Thêm
+                  </button>
+                </div>
+                {(Array.isArray(node.props.items) ? node.props.items : []).map(
+                  (item: any, idx: number) => (
+                    <div key={idx} className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={item.value}
+                        onChange={(e) => {
+                          const next = [...node.props.items];
+                          next[idx] = { ...next[idx], value: e.target.value };
+                          updateBlockProps(node.id, { items: next });
+                        }}
+                        className="w-1/3 rounded border border-slate-800 bg-slate-900 px-2 py-1 font-bold text-indigo-300"
+                      />
+                      <input
+                        type="text"
+                        value={item.label}
+                        onChange={(e) => {
+                          const next = [...node.props.items];
+                          next[idx] = { ...next[idx], label: e.target.value };
+                          updateBlockProps(node.id, { items: next });
+                        }}
+                        className="min-w-0 flex-1 rounded border border-slate-800 bg-slate-900 px-2 py-1 text-slate-100"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateBlockProps(node.id, {
+                            items: node.props.items.filter((_: any, i: number) => i !== idx),
+                          })
+                        }
+                        className="text-slate-500 hover:text-rose-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )
+                )}
+              </div>
+            )}
+
+            {node.type === 'accordion' && (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-slate-300">Danh sách câu hỏi FAQ</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const items = Array.isArray(node.props.items) ? node.props.items : [];
+                      updateBlockProps(node.id, {
+                        items: [
+                          ...items,
+                          { question: 'Câu hỏi mới?', answer: 'Nội dung giải đáp chi tiết.' },
+                        ],
+                      });
+                    }}
+                    className="inline-flex items-center gap-1 rounded bg-indigo-600/20 px-2 py-0.5 text-[11px] font-bold text-indigo-300"
+                  >
+                    <Plus className="h-3 w-3" /> Thêm câu
+                  </button>
+                </div>
+                {(Array.isArray(node.props.items) ? node.props.items : []).map(
+                  (item: any, idx: number) => (
+                    <div key={idx} className="space-y-1.5 rounded-lg border border-slate-800 bg-slate-900 p-2.5">
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="text"
+                          value={item.question}
+                          onChange={(e) => {
+                            const next = [...node.props.items];
+                            next[idx] = { ...next[idx], question: e.target.value };
+                            updateBlockProps(node.id, { items: next });
+                          }}
+                          className="min-w-0 flex-1 bg-transparent font-bold text-slate-100 outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateBlockProps(node.id, {
+                              items: node.props.items.filter((_: any, i: number) => i !== idx),
+                            })
+                          }
+                          className="text-slate-500 hover:text-rose-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <textarea
+                        rows={2}
+                        value={item.answer}
+                        onChange={(e) => {
+                          const next = [...node.props.items];
+                          next[idx] = { ...next[idx], answer: e.target.value };
+                          updateBlockProps(node.id, { items: next });
+                        }}
+                        className="w-full rounded border border-slate-800 bg-slate-950 p-1.5 text-slate-300 outline-none"
+                      />
+                    </div>
+                  )
+                )}
+              </div>
+            )}
+
+            {node.type === 'logo-cloud' && (
+              <div className="space-y-3">
+                <div>
+                  <label className="mb-1 block text-slate-400">Tiêu đề nhỏ</label>
+                  <input
+                    type="text"
+                    value={node.props.title || ''}
+                    onChange={(e) => updateBlockProps(node.id, { title: e.target.value })}
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-slate-400">Tên thương hiệu (phân cách bằng dấu phẩy)</label>
+                  <textarea
+                    rows={3}
+                    value={(Array.isArray(node.props.logos) ? node.props.logos : []).join(', ')}
+                    onChange={(e) =>
+                      updateBlockProps(node.id, {
+                        logos: e.target.value
+                          .split(',')
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none"
+                  />
+                </div>
+              </div>
+            )}
+
+            {node.type === 'video' && (
+              <div>
+                <label className="mb-1 block text-slate-400">YouTube Embed / MP4 URL</label>
+                <input
+                  type="text"
+                  value={node.props.url || ''}
+                  onChange={(e) => updateBlockProps(node.id, { url: e.target.value })}
+                  className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none"
+                />
               </div>
             )}
 
@@ -400,7 +738,7 @@ export const RightInspector: React.FC = () => {
                   <select
                     value={node.props.icon || 'zap'}
                     onChange={(e) => updateBlockProps(node.id, { icon: e.target.value })}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none"
                   >
                     <option value="zap">Zap (Tốc độ)</option>
                     <option value="smartphone">Smartphone (Mobile)</option>
@@ -417,7 +755,7 @@ export const RightInspector: React.FC = () => {
                     type="text"
                     value={node.props.title || ''}
                     onChange={(e) => updateBlockProps(node.id, { title: e.target.value })}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none"
                   />
                 </div>
                 <div>
@@ -426,7 +764,7 @@ export const RightInspector: React.FC = () => {
                     rows={3}
                     value={node.props.description || ''}
                     onChange={(e) => updateBlockProps(node.id, { description: e.target.value })}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none"
                   />
                 </div>
               </div>
@@ -440,7 +778,7 @@ export const RightInspector: React.FC = () => {
                     type="text"
                     value={node.props.label || ''}
                     onChange={(e) => updateBlockProps(node.id, { label: e.target.value })}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none"
                   />
                 </div>
                 <div>
@@ -450,10 +788,8 @@ export const RightInspector: React.FC = () => {
                     min={1}
                     max={720}
                     value={node.props.hoursFromNow || 24}
-                    onChange={(e) =>
-                      updateBlockProps(node.id, { hoursFromNow: Number(e.target.value) })
-                    }
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
+                    onChange={(e) => updateBlockProps(node.id, { hoursFromNow: Number(e.target.value) })}
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none"
                   />
                 </div>
               </div>
@@ -467,7 +803,7 @@ export const RightInspector: React.FC = () => {
                     type="text"
                     value={node.props.title || ''}
                     onChange={(e) => updateBlockProps(node.id, { title: e.target.value })}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none"
                   />
                 </div>
                 <div>
@@ -476,7 +812,7 @@ export const RightInspector: React.FC = () => {
                     type="text"
                     value={node.props.subtitle || ''}
                     onChange={(e) => updateBlockProps(node.id, { subtitle: e.target.value })}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none"
                   />
                 </div>
                 <div>
@@ -485,7 +821,7 @@ export const RightInspector: React.FC = () => {
                     type="text"
                     value={node.props.submitText || ''}
                     onChange={(e) => updateBlockProps(node.id, { submitText: e.target.value })}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none"
                   />
                 </div>
                 <div>
@@ -494,11 +830,9 @@ export const RightInspector: React.FC = () => {
                     type="text"
                     value={node.props.successMessage || ''}
                     onChange={(e) => updateBlockProps(node.id, { successMessage: e.target.value })}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none"
                   />
                 </div>
-
-                {/* Manage Form Fields */}
                 <div className="border-t border-slate-800 pt-3">
                   <div className="mb-2 flex items-center justify-between">
                     <span className="font-semibold text-slate-300">Các trường dữ liệu</span>
@@ -509,51 +843,41 @@ export const RightInspector: React.FC = () => {
                         updateBlockProps(node.id, {
                           fields: [
                             ...existing,
-                            {
-                              name: `field_${existing.length + 1}`,
-                              label: 'Ghi chú',
-                              type: 'text',
-                              placeholder: 'Nhập thông tin...',
-                              required: false,
-                            },
+                            { name: `field_${existing.length + 1}`, label: 'Ghi chú', type: 'text', placeholder: 'Nhập thông tin...', required: false },
                           ],
                         });
                       }}
-                      className="inline-flex items-center gap-1 rounded bg-indigo-600/20 px-2 py-1 text-[11px] font-semibold text-indigo-300 hover:bg-indigo-600 hover:text-white"
+                      className="inline-flex items-center gap-1 rounded bg-indigo-600/20 px-2 py-1 text-[11px] font-semibold text-indigo-300"
                     >
                       <Plus className="h-3 w-3" /> Thêm trường
                     </button>
                   </div>
-                  <div className="space-y-2">
-                    {(Array.isArray(node.props.fields) ? node.props.fields : []).map(
-                      (field: any, idx: number) => (
-                        <div
-                          key={idx}
-                          className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 p-2"
+                  <div className="space-y-1.5">
+                    {(Array.isArray(node.props.fields) ? node.props.fields : []).map((field: any, idx: number) => (
+                      <div key={idx} className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 p-2">
+                        <input
+                          type="text"
+                          value={field.label}
+                          onChange={(e) => {
+                            const next = [...node.props.fields];
+                            next[idx] = { ...next[idx], label: e.target.value };
+                            updateBlockProps(node.id, { fields: next });
+                          }}
+                          className="min-w-0 flex-1 bg-transparent text-slate-100 outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateBlockProps(node.id, {
+                              fields: node.props.fields.filter((_: any, i: number) => i !== idx),
+                            })
+                          }
+                          className="text-slate-500 hover:text-rose-400"
                         >
-                          <input
-                            type="text"
-                            value={field.label}
-                            onChange={(e) => {
-                              const next = [...node.props.fields];
-                              next[idx] = { ...next[idx], label: e.target.value };
-                              updateBlockProps(node.id, { fields: next });
-                            }}
-                            className="min-w-0 flex-1 bg-transparent text-slate-100 outline-none"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const next = node.props.fields.filter((_: any, i: number) => i !== idx);
-                              updateBlockProps(node.id, { fields: next });
-                            }}
-                            className="text-slate-500 hover:text-rose-400"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      )
-                    )}
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -561,8 +885,7 @@ export const RightInspector: React.FC = () => {
 
             {(node.type === 'container' || node.type === 'divider' || node.type === 'spacer') && (
               <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-3 text-slate-400">
-                Khối này chủ yếu tùy biến kích thước, màu nền và khoảng cách ở tab{' '}
-                <strong className="text-slate-200">Giao diện</strong>.
+                Khối này tùy biến kích thước, màu nền và khoảng cách ở tab <strong className="text-slate-200">Giao diện</strong>.
               </div>
             )}
           </>
@@ -583,7 +906,7 @@ export const RightInspector: React.FC = () => {
                     value={resolved.fontSize || ''}
                     onChange={(e) => setStyle({ fontSize: e.target.value })}
                     placeholder="16px"
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-slate-100 outline-none focus:border-indigo-500"
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-slate-100 outline-none"
                   />
                 </div>
                 <div>
@@ -591,7 +914,7 @@ export const RightInspector: React.FC = () => {
                   <select
                     value={resolved.fontWeight || ''}
                     onChange={(e) => setStyle({ fontWeight: e.target.value })}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-slate-100 outline-none focus:border-indigo-500"
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-slate-100 outline-none"
                   >
                     <option value="">Mặc định</option>
                     <option value="400">400 Regular</option>
@@ -602,7 +925,6 @@ export const RightInspector: React.FC = () => {
                   </select>
                 </div>
               </div>
-
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="mb-1 block text-[11px] text-slate-400">Màu chữ</label>
@@ -634,9 +956,7 @@ export const RightInspector: React.FC = () => {
                         type="button"
                         onClick={() => setStyle({ textAlign: val as 'left' | 'center' | 'right' })}
                         className={`flex items-center justify-center rounded-lg py-1.5 ${
-                          resolved.textAlign === val
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-slate-900 text-slate-400 hover:text-white'
+                          resolved.textAlign === val ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-400'
                         }`}
                       >
                         <Icon className="h-3.5 w-3.5" />
@@ -650,44 +970,52 @@ export const RightInspector: React.FC = () => {
             {/* Background */}
             <div className="space-y-2.5 border-t border-slate-800 pt-3">
               <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-400">
-                Màu nền & Gradient
+                Màu nền, Gradient & Ảnh nền
               </div>
               <div className="flex items-center gap-2">
                 <input
                   type="color"
                   value={resolved.backgroundColor || '#ffffff'}
-                  onChange={(e) =>
-                    setStyle({ backgroundColor: e.target.value, backgroundGradient: '' })
-                  }
+                  onChange={(e) => setStyle({ backgroundColor: e.target.value, backgroundGradient: '' })}
                   className="h-7 w-9 cursor-pointer rounded border border-slate-700 bg-transparent"
                 />
                 <input
                   type="text"
                   value={resolved.backgroundColor || ''}
                   onChange={(e) => setStyle({ backgroundColor: e.target.value })}
-                  placeholder="#ffffff hoặc transparent"
+                  placeholder="#ffffff"
                   className="flex-1 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-slate-100 outline-none"
                 />
               </div>
-
               <div className="flex flex-wrap gap-1.5">
                 {GRADIENT_PRESETS.map((g) => (
                   <button
                     key={g.label}
                     type="button"
-                    onClick={() => setStyle({ backgroundGradient: g.value })}
+                    onClick={() => setStyle({ backgroundGradient: g.value, backgroundImage: '' })}
                     className="rounded-md border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300 hover:border-indigo-500"
                   >
                     {g.label}
                   </button>
                 ))}
               </div>
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenAssetPicker((url) =>
+                    setStyle({ backgroundImage: url, backgroundGradient: '' })
+                  )
+                }
+                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 py-1.5 text-[11px] font-semibold text-indigo-300 hover:border-indigo-500"
+              >
+                <ImageIcon className="h-3.5 w-3.5" /> Chọn ảnh nền từ Kho Media
+              </button>
             </div>
 
             {/* Spacing */}
             <div className="space-y-2.5 border-t border-slate-800 pt-3">
               <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-400">
-                Khoảng cách (Padding / Margin)
+                Khoảng cách & Kích thước
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
@@ -729,10 +1057,9 @@ export const RightInspector: React.FC = () => {
                   </div>
                 </div>
               </div>
-
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="mb-1 block text-[11px] text-slate-400">Gap (Khoảng con)</label>
+                  <label className="mb-1 block text-[11px] text-slate-400">Gap</label>
                   <input
                     type="text"
                     value={resolved.gap || ''}
@@ -742,52 +1069,12 @@ export const RightInspector: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] text-slate-400">Chiều cao / Max-W</label>
-                  <div className="flex gap-1">
-                    <input
-                      type="text"
-                      value={resolved.height || ''}
-                      onChange={(e) => setStyle({ height: e.target.value })}
-                      placeholder="H"
-                      className="w-1/2 rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-slate-100 outline-none"
-                    />
-                    <input
-                      type="text"
-                      value={resolved.maxWidth || ''}
-                      onChange={(e) => setStyle({ maxWidth: e.target.value })}
-                      placeholder="MaxW"
-                      className="w-1/2 rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-slate-100 outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Border & Radius */}
-            <div className="space-y-2.5 border-t border-slate-800 pt-3">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-400">
-                Bo góc & Viền
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
                   <label className="mb-1 block text-[11px] text-slate-400">Bo góc (Radius)</label>
                   <input
                     type="text"
                     value={resolved.borderRadius || ''}
                     onChange={(e) => setStyle({ borderRadius: e.target.value })}
                     placeholder="12px"
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-slate-100 outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] text-slate-400">Độ dày viền</label>
-                  <input
-                    type="text"
-                    value={resolved.borderWidth || ''}
-                    onChange={(e) =>
-                      setStyle({ borderWidth: e.target.value, borderStyle: e.target.value ? 'solid' : '' })
-                    }
-                    placeholder="1px"
                     className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-slate-100 outline-none"
                   />
                 </div>

@@ -4,6 +4,7 @@ export type BlockType =
   | 'section'
   | 'container'
   | 'columns'
+  | 'navbar'
   | 'heading'
   | 'text'
   | 'button'
@@ -11,6 +12,11 @@ export type BlockType =
   | 'video'
   | 'badge'
   | 'icon-box'
+  | 'testimonial'
+  | 'stats'
+  | 'accordion'
+  | 'gallery'
+  | 'logo-cloud'
   | 'divider'
   | 'spacer'
   | 'countdown'
@@ -90,6 +96,12 @@ export interface ThemeConfig {
   borderRadius: string;
 }
 
+export interface ThemePreset {
+  id: string;
+  name: string;
+  theme: ThemeConfig;
+}
+
 export interface PageMeta {
   title: string;
   description: string;
@@ -102,6 +114,7 @@ export interface PageDocument {
   name: string;
   slug: string;
   status: 'draft' | 'published';
+  views?: number;
   meta: PageMeta;
   theme: ThemeConfig;
   root: BlockNode[];
@@ -117,4 +130,37 @@ export interface SaaSLead {
   createdAt: string;
 }
 
-export type TemplateId = 'blank' | 'saas-launch' | 'ecommerce-sale' | 'course-webinar';
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  plan: string;
+  createdAt: string;
+}
+
+export interface MediaAsset {
+  id: string;
+  name: string;
+  url: string;
+  mimeType: string;
+  sizeBytes: number;
+  width?: number | null;
+  height?: number | null;
+  createdAt: string;
+}
+
+export interface SavedBlock {
+  id: string;
+  name: string;
+  category: string;
+  node: BlockNode;
+  createdAt: string;
+}
+
+export type TemplateId =
+  | 'blank'
+  | 'saas-launch'
+  | 'ecommerce-sale'
+  | 'course-webinar'
+  | 'real-estate'
+  | 'agency-portfolio';

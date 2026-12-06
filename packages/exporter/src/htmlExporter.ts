@@ -106,6 +106,19 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
     case 'columns':
       return `<div class="${cls}">\n${childrenHtml}\n</div>`;
 
+    case 'navbar': {
+      const links: Array<{ label: string; href: string }> = Array.isArray(node.props.links)
+        ? node.props.links
+        : [];
+      const linksHtml = links
+        .map(
+          (l) =>
+            `<a href="${escapeHtml(l.href || '#')}" style="color:inherit;text-decoration:none;opacity:.85;font-size:14px;font-weight:500">${escapeHtml(l.label)}</a>`
+        )
+        .join('');
+      return `<header class="${cls}"><div class="ls-nav-inner"><strong style="font-size:18px;font-weight:800">${escapeHtml(node.props.brand || 'Brand')}</strong><nav class="ls-nav-links">${linksHtml}</nav><a href="${escapeHtml(node.props.ctaHref || '#register')}" class="ls-btn" style="background:${escapeHtml(doc.theme.primaryColor)};color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:700">${escapeHtml(node.props.ctaLabel || 'Bắt đầu')}</a></div></header>`;
+    }
+
     case 'heading': {
       const level = ['h1', 'h2', 'h3', 'h4'].includes(node.props.level) ? node.props.level : 'h2';
       return `<${level} class="${cls}">${escapeHtml(node.props.text || '')}</${level}>`;
@@ -130,6 +143,22 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
     case 'image':
       return `<img src="${escapeHtml(node.props.src || '')}" alt="${escapeHtml(node.props.alt || '')}" class="${cls}" loading="lazy" style="display:block" />`;
 
+    case 'gallery': {
+      const images: Array<{ src: string; caption?: string }> = Array.isArray(node.props.images)
+        ? node.props.images
+        : [];
+      const cols = Number(node.props.columns || 3);
+      const cards = images
+        .map(
+          (img) => `<figure style="margin:0;overflow:hidden;border-radius:16px;border:1px solid #e2e8f0;background:#fff">
+  <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.caption || '')}" style="width:100%;height:210px;object-fit:cover;display:block" loading="lazy" />
+  ${img.caption ? `<figcaption style="padding:10px 14px;font-size:13px;color:#475569">${escapeHtml(img.caption)}</figcaption>` : ''}
+</figure>`
+        )
+        .join('\n');
+      return `<div class="${cls} ls-gallery" style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:16px">${cards}</div>`;
+    }
+
     case 'video': {
       const url = String(node.props.url || '');
       if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
@@ -144,6 +173,60 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
   <h4 style="margin:0 0 8px;font-size:18px;font-weight:700;color:#0f172a">${escapeHtml(node.props.title || '')}</h4>
   <p style="margin:0;font-size:14px;line-height:1.6;color:#475569">${escapeHtml(node.props.description || '')}</p>
 </div>`;
+
+    case 'testimonial': {
+      const stars = '★'.repeat(Math.min(5, Math.max(1, Number(node.props.rating || 5))));
+      return `<div class="${cls}">
+  <div style="color:#f59e0b;font-size:16px;margin-bottom:10px">${stars}</div>
+  <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#334155">“${escapeHtml(node.props.quote || '')}”</p>
+  <div style="display:flex;align-items:center;gap:12px">
+    ${node.props.avatar ? `<img src="${escapeHtml(node.props.avatar)}" alt="${escapeHtml(node.props.author || '')}" style="width:40px;height:40px;border-radius:9999px;object-fit:cover" />` : ''}
+    <div>
+      <div style="font-size:14px;font-weight:700;color:#0f172a">${escapeHtml(node.props.author || '')}</div>
+      <div style="font-size:12px;color:#64748b">${escapeHtml(node.props.role || '')}</div>
+    </div>
+  </div>
+</div>`;
+    }
+
+    case 'stats': {
+      const items: Array<{ value: string; label: string }> = Array.isArray(node.props.items)
+        ? node.props.items
+        : [];
+      const colsHtml = items
+        .map(
+          (i) =>
+            `<div><div style="font-size:30px;font-weight:800;color:${escapeHtml(doc.theme.primaryColor)}">${escapeHtml(i.value)}</div><div style="margin-top:4px;font-size:13px;opacity:.8">${escapeHtml(i.label)}</div></div>`
+        )
+        .join('');
+      return `<div class="${cls}"><div class="ls-stats-grid">${colsHtml}</div></div>`;
+    }
+
+    case 'accordion': {
+      const items: Array<{ question: string; answer: string }> = Array.isArray(node.props.items)
+        ? node.props.items
+        : [];
+      const rows = items
+        .map(
+          (item, i) => `<div class="ls-acc-item${i === 0 ? ' open' : ''}">
+  <button type="button" class="ls-acc-btn">${escapeHtml(item.question)}<span>▾</span></button>
+  <div class="ls-acc-body">${escapeHtml(item.answer)}</div>
+</div>`
+        )
+        .join('\n');
+      return `<div class="${cls} ls-accordion">${rows}</div>`;
+    }
+
+    case 'logo-cloud': {
+      const logos: string[] = Array.isArray(node.props.logos) ? node.props.logos : [];
+      const spans = logos
+        .map((l) => `<span style="font-size:16px;font-weight:900;letter-spacing:.08em;opacity:.55">${escapeHtml(l)}</span>`)
+        .join('');
+      return `<div class="${cls}">
+  ${node.props.title ? `<div style="margin-bottom:16px;font-size:11px;font-weight:700;letter-spacing:.12em;opacity:.7">${escapeHtml(node.props.title)}</div>` : ''}
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:24px 40px">${spans}</div>
+</div>`;
+    }
 
     case 'divider':
       return `<hr class="${cls}" style="border:0" />`;
@@ -210,9 +293,16 @@ export function exportPageToHtml(doc: PageDocument): string {
     body{margin:0;font-family:'${escapeHtml(doc.theme.fontFamily || 'Be Vietnam Pro')}',system-ui,sans-serif;background:${escapeHtml(doc.theme.backgroundColor)};color:${escapeHtml(doc.theme.textColor)};-webkit-font-smoothing:antialiased}
     img{max-width:100%}
     h1,h2,h3,h4,p{margin:0}
+    .ls-nav-inner{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .ls-nav-links{display:flex;gap:24px}
     .ls-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;transition:opacity .15s,transform .15s}
     .ls-btn:hover{opacity:.92;transform:translateY(-1px)}
     .ls-icon-pill{width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;margin-bottom:14px}
+    .ls-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center}
+    .ls-acc-item{background:#fff;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:10px;overflow:hidden}
+    .ls-acc-btn{width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:#fff;border:0;font-size:14px;font-weight:700;color:#0f172a;cursor:pointer;text-align:left}
+    .ls-acc-body{display:none;padding:0 20px 16px;font-size:14px;line-height:1.65;color:#475569}
+    .ls-acc-item.open .ls-acc-body{display:block}
     .ls-cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
     .ls-cd-box{background:rgba(255,255,255,.12);border-radius:10px;padding:10px 6px}
     .ls-cd-box span{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -226,6 +316,9 @@ export function exportPageToHtml(doc: PageDocument): string {
       ${buckets.tabletCss.join('\n      ')}
     }
     @media (max-width: 640px) {
+      .ls-nav-links{display:none}
+      .ls-stats-grid{grid-template-columns:repeat(2,1fr)}
+      .ls-gallery{grid-template-columns:1fr!important}
       ${buckets.mobileCss.join('\n      ')}
     }
   </style>
@@ -233,6 +326,9 @@ export function exportPageToHtml(doc: PageDocument): string {
 <body>
 ${bodyHtml}
 <script>
+  document.querySelectorAll('.ls-acc-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ btn.parentElement.classList.toggle('open'); });
+  });
   document.querySelectorAll('.ls-countdown').forEach(function(el){
     var left = Math.max(60, Math.round((Number(el.getAttribute('data-hours')) || 24) * 3600));
     function tick(){

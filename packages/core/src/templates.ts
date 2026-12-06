@@ -1,5 +1,5 @@
 import { createNodeId, slugify } from './tree';
-import type { BlockNode, BlockType, PageDocument, TemplateId, ThemeConfig } from './types';
+import type { BlockNode, BlockType, PageDocument, TemplateId, ThemeConfig, ThemePreset } from './types';
 
 export const DEFAULT_THEME: ThemeConfig = {
   primaryColor: '#6366f1',
@@ -9,6 +9,81 @@ export const DEFAULT_THEME: ThemeConfig = {
   fontFamily: 'Be Vietnam Pro',
   borderRadius: '12px',
 };
+
+export const THEME_PRESETS: ThemePreset[] = [
+  {
+    id: 'indigo-saas',
+    name: 'Indigo SaaS',
+    theme: {
+      primaryColor: '#6366f1',
+      secondaryColor: '#0ea5e9',
+      backgroundColor: '#ffffff',
+      textColor: '#0f172a',
+      fontFamily: 'Be Vietnam Pro',
+      borderRadius: '12px',
+    },
+  },
+  {
+    id: 'emerald-fintech',
+    name: 'Emerald Fintech',
+    theme: {
+      primaryColor: '#10b981',
+      secondaryColor: '#0284c7',
+      backgroundColor: '#ffffff',
+      textColor: '#064e3b',
+      fontFamily: 'Plus Jakarta Sans',
+      borderRadius: '14px',
+    },
+  },
+  {
+    id: 'rose-commerce',
+    name: 'Rose E-Commerce',
+    theme: {
+      primaryColor: '#e11d48',
+      secondaryColor: '#f59e0b',
+      backgroundColor: '#ffffff',
+      textColor: '#1e293b',
+      fontFamily: 'Be Vietnam Pro',
+      borderRadius: '10px',
+    },
+  },
+  {
+    id: 'amber-luxury',
+    name: 'Amber Luxury (BĐS)',
+    theme: {
+      primaryColor: '#b45309',
+      secondaryColor: '#d97706',
+      backgroundColor: '#fffbeb',
+      textColor: '#1c1917',
+      fontFamily: 'Plus Jakarta Sans',
+      borderRadius: '8px',
+    },
+  },
+  {
+    id: 'midnight-dark',
+    name: 'Midnight Dark',
+    theme: {
+      primaryColor: '#818cf8',
+      secondaryColor: '#38bdf8',
+      backgroundColor: '#020617',
+      textColor: '#f8fafc',
+      fontFamily: 'Inter',
+      borderRadius: '12px',
+    },
+  },
+  {
+    id: 'minimal-slate',
+    name: 'Minimal Agency',
+    theme: {
+      primaryColor: '#0f172a',
+      secondaryColor: '#475569',
+      backgroundColor: '#ffffff',
+      textColor: '#0f172a',
+      fontFamily: 'Inter',
+      borderRadius: '6px',
+    },
+  },
+];
 
 export function createDefaultBlock(type: BlockType): BlockNode {
   const id = createNodeId(type);
@@ -54,10 +129,10 @@ export function createDefaultBlock(type: BlockType): BlockNode {
             display: 'flex',
             flexDirection: 'column',
             gap: '16px',
-            paddingTop: '16px',
-            paddingBottom: '16px',
-            paddingLeft: '16px',
-            paddingRight: '16px',
+            paddingTop: '12px',
+            paddingBottom: '12px',
+            paddingLeft: '12px',
+            paddingRight: '12px',
           },
         },
         children: [],
@@ -76,18 +151,45 @@ export function createDefaultBlock(type: BlockType): BlockNode {
             gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
             gap: '24px',
           },
-          tablet: {
-            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-          },
-          mobile: {
-            gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
-          },
+          tablet: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+          mobile: { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
         },
         children: [
           createDefaultBlock('icon-box'),
           createDefaultBlock('icon-box'),
           createDefaultBlock('icon-box'),
         ],
+      };
+
+    case 'navbar':
+      return {
+        id,
+        type: 'navbar',
+        name: 'Thanh điều hướng (Navbar)',
+        props: {
+          brand: 'LandingStudio',
+          links: [
+            { label: 'Tính năng', href: '#features' },
+            { label: 'Bảng giá', href: '#pricing' },
+            { label: 'Hỏi đáp', href: '#faq' },
+          ],
+          ctaLabel: 'Dùng thử ngay',
+          ctaHref: '#register',
+        },
+        styles: {
+          base: {
+            width: '100%',
+            backgroundColor: '#ffffff',
+            color: '#0f172a',
+            borderWidth: '0 0 1px 0',
+            borderStyle: 'solid',
+            borderColor: '#e2e8f0',
+            paddingTop: '14px',
+            paddingBottom: '14px',
+            paddingLeft: '24px',
+            paddingRight: '24px',
+          },
+        },
       };
 
     case 'heading':
@@ -108,9 +210,7 @@ export function createDefaultBlock(type: BlockType): BlockNode {
             textAlign: 'center',
             marginBottom: '8px',
           },
-          mobile: {
-            fontSize: '26px',
-          },
+          mobile: { fontSize: '26px' },
         },
       };
 
@@ -207,9 +307,7 @@ export function createDefaultBlock(type: BlockType): BlockNode {
             marginRight: 'auto',
             boxShadow: '0 20px 40px -15px rgba(15, 23, 42, 0.2)',
           },
-          mobile: {
-            height: '240px',
-          },
+          mobile: { height: '240px' },
         },
       };
 
@@ -231,9 +329,7 @@ export function createDefaultBlock(type: BlockType): BlockNode {
             marginLeft: 'auto',
             marginRight: 'auto',
           },
-          mobile: {
-            height: '220px',
-          },
+          mobile: { height: '220px' },
         },
       };
 
@@ -263,6 +359,143 @@ export function createDefaultBlock(type: BlockType): BlockNode {
         },
       };
 
+    case 'testimonial':
+      return {
+        id,
+        type: 'testimonial',
+        name: 'Đánh giá khách hàng',
+        props: {
+          quote:
+            'Từ khi chuyển sang LandingStudio, team marketing của tôi tự dựng 10 chiến dịch mỗi tuần mà không cần chờ đội IT. Tỷ lệ chuyển đổi tăng gấp 2.4 lần!',
+          author: 'Trần Minh Quân',
+          role: 'CEO, TechViet Commerce',
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
+          rating: 5,
+        },
+        styles: {
+          base: {
+            backgroundColor: '#ffffff',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: '#e2e8f0',
+            borderRadius: '16px',
+            paddingTop: '26px',
+            paddingBottom: '26px',
+            paddingLeft: '24px',
+            paddingRight: '24px',
+            boxShadow: '0 8px 24px -10px rgba(15,23,42,0.08)',
+          },
+        },
+      };
+
+    case 'stats':
+      return {
+        id,
+        type: 'stats',
+        name: 'Con số nổi bật (KPI)',
+        props: {
+          items: [
+            { value: '12,500+', label: 'Khách hàng đang dùng' },
+            { value: '3.2x', label: 'Tăng tỷ lệ chốt đơn' },
+            { value: '99.9%', label: 'Uptime Cloudflare CDN' },
+            { value: '< 5 phút', label: 'Để xuất bản trang mới' },
+          ],
+        },
+        styles: {
+          base: {
+            width: '100%',
+            backgroundColor: '#0f172a',
+            color: '#ffffff',
+            borderRadius: '20px',
+            paddingTop: '36px',
+            paddingBottom: '36px',
+            paddingLeft: '28px',
+            paddingRight: '28px',
+          },
+        },
+      };
+
+    case 'accordion':
+      return {
+        id,
+        type: 'accordion',
+        name: 'Câu hỏi thường gặp (FAQ)',
+        props: {
+          items: [
+            {
+              question: 'Tôi không biết lập trình có dùng được không?',
+              answer:
+                'Hoàn toàn được! Mọi thành phần đều kéo thả trực quan và chỉnh sửa chữ trực tiếp ngay trên màn hình.',
+            },
+            {
+              question: 'Landing Page xuất ra có tối ưu tốc độ và Mobile không?',
+              answer:
+                'Có. Hệ thống hỗ trợ tùy chỉnh riêng giao diện Desktop, Tablet, Mobile và xuất HTML siêu nhẹ chuẩn SEO.',
+            },
+            {
+              question: 'Dữ liệu khách điền Form được lưu ở đâu?',
+              answer:
+                'Toàn bộ Leads được lưu tự động vào Dashboard SaaS trên Cloudflare D1 và bạn có thể xuất CSV bất kỳ lúc nào.',
+            },
+          ],
+        },
+        styles: {
+          base: {
+            width: '100%',
+            maxWidth: '780px',
+            marginLeft: 'auto',
+            marginRight: 'auto',
+          },
+        },
+      };
+
+    case 'gallery':
+      return {
+        id,
+        type: 'gallery',
+        name: 'Thư viện ảnh (Gallery)',
+        props: {
+          columns: 3,
+          images: [
+            {
+              src: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+              caption: 'Dashboard phân tích trực quan',
+            },
+            {
+              src: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80',
+              caption: 'Đội ngũ vận hành chuyên nghiệp',
+            },
+            {
+              src: 'https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=800&q=80',
+              caption: 'Triển khai nhanh chóng đa thiết bị',
+            },
+          ],
+        },
+        styles: {
+          base: { width: '100%', gap: '16px' },
+        },
+      };
+
+    case 'logo-cloud':
+      return {
+        id,
+        type: 'logo-cloud',
+        name: 'Logo đối tác',
+        props: {
+          title: 'ĐƯỢC TIN DÙNG BỞI HƠN 500+ DOANH NGHIỆP & AGENCY',
+          logos: ['TAKI GROUP', 'VIETTECH', 'CLOUDNOVA', 'FINFLOW', 'GROWTHLAB', 'SHOPMAX'],
+        },
+        styles: {
+          base: {
+            width: '100%',
+            paddingTop: '16px',
+            paddingBottom: '16px',
+            textAlign: 'center',
+            color: '#64748b',
+          },
+        },
+      };
+
     case 'divider':
       return {
         id,
@@ -286,12 +519,7 @@ export function createDefaultBlock(type: BlockType): BlockNode {
         type: 'spacer',
         name: 'Khoảng trống',
         props: {},
-        styles: {
-          base: {
-            width: '100%',
-            height: '32px',
-          },
-        },
+        styles: { base: { width: '100%', height: '32px' } },
       };
 
     case 'countdown':
@@ -299,10 +527,7 @@ export function createDefaultBlock(type: BlockType): BlockNode {
         id,
         type: 'countdown',
         name: 'Đếm ngược ưu đãi',
-        props: {
-          label: 'Ưu đãi kết thúc sau:',
-          hoursFromNow: 24,
-        },
+        props: { label: 'Ưu đãi kết thúc sau:', hoursFromNow: 24 },
         styles: {
           base: {
             backgroundColor: '#0f172a',
@@ -357,19 +582,34 @@ export function createDefaultBlock(type: BlockType): BlockNode {
   }
 }
 
+/* ==================== 21 PRE-BUILT SECTIONS ==================== */
+
 export interface StarterSectionPreset {
   id: string;
   label: string;
   description: string;
-  category: 'hero' | 'features' | 'pricing' | 'conversion' | 'footer';
+  category: 'header' | 'hero' | 'social' | 'features' | 'pricing' | 'faq' | 'conversion' | 'footer';
   build: () => BlockNode;
+}
+
+export function buildNavbarLight(): BlockNode {
+  return createDefaultBlock('navbar');
+}
+
+export function buildNavbarDark(): BlockNode {
+  const nav = createDefaultBlock('navbar');
+  nav.name = 'Navbar Dark Glass';
+  nav.styles.base.backgroundColor = '#0f172a';
+  nav.styles.base.color = '#f8fafc';
+  nav.styles.base.borderColor = '#1e293b';
+  return nav;
 }
 
 export function buildHeroSection(): BlockNode {
   return {
     id: createNodeId('section'),
     type: 'section',
-    name: 'Hero Banner',
+    name: 'Hero Dark Gradient',
     props: { tag: 'section' },
     styles: {
       base: {
@@ -383,12 +623,7 @@ export function buildHeroSection(): BlockNode {
         flexDirection: 'column',
         alignItems: 'center',
       },
-      mobile: {
-        paddingTop: '56px',
-        paddingBottom: '56px',
-        paddingLeft: '16px',
-        paddingRight: '16px',
-      },
+      mobile: { paddingTop: '56px', paddingBottom: '56px', paddingLeft: '16px', paddingRight: '16px' },
     },
     children: [
       {
@@ -429,45 +664,25 @@ export function buildHeroSection(): BlockNode {
           },
           {
             ...createDefaultBlock('heading'),
-            props: {
-              text: 'Thiết kế Landing Page kéo thả đẹp như Agency trong 10 phút',
-              level: 'h1',
-            },
+            props: { text: 'Thiết kế Landing Page kéo thả đẹp như Agency trong 10 phút', level: 'h1' },
             styles: {
-              base: {
-                fontSize: '48px',
-                fontWeight: '800',
-                lineHeight: '1.15',
-                color: '#ffffff',
-                textAlign: 'center',
-              },
+              base: { fontSize: '48px', fontWeight: '800', lineHeight: '1.15', color: '#ffffff', textAlign: 'center' },
               mobile: { fontSize: '30px' },
             },
           },
           {
             ...createDefaultBlock('text'),
             props: {
-              text: 'Mọi công cụ bạn cần trong một nơi duy nhất: kéo thả trực quan, chuẩn responsive, thu lead tự động và xuất HTML sạch chỉ với 1 cú click.',
+              text: 'Mọi công cụ bạn cần trong một nơi duy nhất: kéo thả trực quan, chuẩn responsive, thu lead tự động về Cloudflare D1 và xuất HTML sạch chỉ với 1 cú click.',
             },
             styles: {
-              base: {
-                fontSize: '18px',
-                lineHeight: '1.65',
-                color: '#cbd5e1',
-                textAlign: 'center',
-                maxWidth: '680px',
-              },
+              base: { fontSize: '18px', lineHeight: '1.65', color: '#cbd5e1', textAlign: 'center', maxWidth: '680px' },
               mobile: { fontSize: '15px' },
             },
           },
           {
             ...createDefaultBlock('button'),
-            props: {
-              label: 'Dùng thử miễn phí ngay →',
-              href: '#register',
-              openInNewTab: false,
-              align: 'center',
-            },
+            props: { label: 'Dùng thử miễn phí ngay →', href: '#register', openInNewTab: false, align: 'center' },
             styles: {
               base: {
                 backgroundColor: '#6366f1',
@@ -489,12 +704,203 @@ export function buildHeroSection(): BlockNode {
   };
 }
 
+export function buildHeroSplitSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Hero Split 2 Cột (Chữ + Ảnh)',
+    props: { tag: 'section' },
+    styles: {
+      base: {
+        width: '100%',
+        paddingTop: '72px',
+        paddingBottom: '72px',
+        paddingLeft: '24px',
+        paddingRight: '24px',
+        backgroundColor: '#ffffff',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+      },
+    },
+    children: [
+      {
+        id: createNodeId('columns'),
+        type: 'columns',
+        name: 'Split Grid',
+        props: { columns: 2 },
+        styles: {
+          base: {
+            width: '100%',
+            maxWidth: '1120px',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gap: '40px',
+            alignItems: 'center',
+          },
+          mobile: { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
+        },
+        children: [
+          {
+            id: createNodeId('container'),
+            type: 'container',
+            name: 'Left Copy',
+            props: {},
+            styles: { base: { display: 'flex', flexDirection: 'column', gap: '16px' } },
+            children: [
+              { ...createDefaultBlock('badge'), props: { text: '⚡ Tăng 300% hiệu suất bán hàng', align: 'left' } },
+              {
+                ...createDefaultBlock('heading'),
+                props: { text: 'Biến mọi ý tưởng thành trang bán hàng hoàn chỉnh', level: 'h1' },
+                styles: { base: { fontSize: '40px', fontWeight: '800', lineHeight: '1.18', color: '#0f172a', textAlign: 'left' }, mobile: { fontSize: '28px' } },
+              },
+              {
+                ...createDefaultBlock('text'),
+                props: { text: 'Hơn 20 khối dựng sẵn chuẩn UI/UX giúp doanh nghiệp triển khai chiến dịch quảng cáo chỉ trong vài phút.' },
+                styles: { base: { fontSize: '16px', lineHeight: '1.65', color: '#475569', textAlign: 'left' } },
+              },
+              { ...createDefaultBlock('button'), props: { label: 'Khám phá ngay', href: '#register', align: 'left' } },
+            ],
+          },
+          {
+            ...createDefaultBlock('image'),
+            props: {
+              src: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=80',
+              alt: 'Hero Split Preview',
+            },
+            styles: { base: { width: '100%', height: '380px', objectFit: 'cover', borderRadius: '20px', boxShadow: '0 24px 48px -15px rgba(15,23,42,0.22)' } },
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildHeroVideoSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Hero Video Demo',
+    props: { tag: 'section' },
+    styles: {
+      base: {
+        width: '100%',
+        paddingTop: '72px',
+        paddingBottom: '72px',
+        paddingLeft: '24px',
+        paddingRight: '24px',
+        backgroundColor: '#020617',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+      },
+    },
+    children: [
+      {
+        id: createNodeId('container'),
+        type: 'container',
+        name: 'Hero Video Container',
+        props: {},
+        styles: { base: { width: '100%', maxWidth: '900px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' } },
+        children: [
+          { ...createDefaultBlock('heading'), props: { text: 'Xem cách tạo Landing Page chỉ trong 2 phút', level: 'h1' }, styles: { base: { fontSize: '40px', fontWeight: '800', color: '#ffffff', textAlign: 'center' }, mobile: { fontSize: '26px' } } },
+          { ...createDefaultBlock('text'), props: { text: 'Video thực tế trải nghiệm kéo thả, tùy biến mobile và publish trực tiếp.' }, styles: { base: { fontSize: '16px', color: '#94a3b8', textAlign: 'center' } } },
+          createDefaultBlock('video'),
+        ],
+      },
+    ],
+  };
+}
+
+export function buildHeroFlashSaleSection(): BlockNode {
+  const hero = buildHeroSection();
+  hero.name = 'Hero Flash Sale (Đỏ/Vàng)';
+  hero.styles.base.backgroundGradient = 'linear-gradient(135deg, #7c2d12 0%, #be123c 100%)';
+  const c = hero.children?.[0];
+  if (c?.children) {
+    c.children[0].props.text = '🔥 FLASH SALE GIẢM 50% DUY NHẤT HÔM NAY';
+    c.children[1].props.text = 'Sở Hữu Bộ Sản Phẩm Best-Seller Với Giá Sốc';
+    c.children[2].props.text = 'Miễn phí vận chuyển toàn quốc • Kiểm tra hàng trước khi thanh toán • Bảo hành 1 đổi 1.';
+    c.children[3].props.label = 'Đặt hàng ngay — Giữ ưu đãi';
+    c.children[3].styles.base.backgroundColor = '#f59e0b';
+    c.children[3].styles.base.color = '#0f172a';
+  }
+  return hero;
+}
+
+export function buildLogoCloudSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Logo Đối Tác Tin Dùng',
+    props: { tag: 'section' },
+    styles: {
+      base: {
+        width: '100%',
+        paddingTop: '36px',
+        paddingBottom: '36px',
+        paddingLeft: '24px',
+        paddingRight: '24px',
+        backgroundColor: '#f8fafc',
+        borderWidth: '1px 0 1px 0',
+        borderStyle: 'solid',
+        borderColor: '#e2e8f0',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+      },
+    },
+    children: [
+      {
+        id: createNodeId('container'),
+        type: 'container',
+        name: 'Logos Wrapper',
+        props: {},
+        styles: { base: { width: '100%', maxWidth: '1120px' } },
+        children: [createDefaultBlock('logo-cloud')],
+      },
+    ],
+  };
+}
+
+export function buildStatsSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Thống Kê KPI (4 Con Số)',
+    props: { tag: 'section' },
+    styles: {
+      base: {
+        width: '100%',
+        paddingTop: '48px',
+        paddingBottom: '48px',
+        paddingLeft: '24px',
+        paddingRight: '24px',
+        backgroundColor: '#ffffff',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+      },
+    },
+    children: [
+      {
+        id: createNodeId('container'),
+        type: 'container',
+        name: 'Stats Container',
+        props: {},
+        styles: { base: { width: '100%', maxWidth: '1120px' } },
+        children: [createDefaultBlock('stats')],
+      },
+    ],
+  };
+}
+
 export function buildFeaturesSection(): BlockNode {
   return {
     id: createNodeId('section'),
     type: 'section',
     name: 'Tính năng nổi bật (3 cột)',
-    props: { tag: 'section' },
+    props: { tag: 'section', anchorId: 'features' },
     styles: {
       base: {
         width: '100%',
@@ -515,25 +921,12 @@ export function buildFeaturesSection(): BlockNode {
         type: 'container',
         name: 'Features Wrapper',
         props: {},
-        styles: {
-          base: {
-            width: '100%',
-            maxWidth: '1120px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '24px',
-          },
-        },
+        styles: { base: { width: '100%', maxWidth: '1120px', display: 'flex', flexDirection: 'column', gap: '24px' } },
         children: [
-          {
-            ...createDefaultBlock('heading'),
-            props: { text: 'Mọi thứ bạn cần để bùng nổ chuyển đổi', level: 'h2' },
-          },
+          { ...createDefaultBlock('heading'), props: { text: 'Mọi thứ bạn cần để bùng nổ chuyển đổi', level: 'h2' } },
           {
             ...createDefaultBlock('text'),
-            props: {
-              text: 'Không cần thuê designer hay lập trình viên. Kéo thả block dựng sẵn và tùy chỉnh theo nhận diện thương hiệu của bạn.',
-            },
+            props: { text: 'Không cần thuê designer hay lập trình viên. Kéo thả block dựng sẵn và tùy chỉnh theo nhận diện thương hiệu.' },
           },
           {
             id: createNodeId('columns'),
@@ -541,43 +934,123 @@ export function buildFeaturesSection(): BlockNode {
             name: '3 Feature Cards',
             props: { columns: 3 },
             styles: {
-              base: {
-                width: '100%',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                gap: '24px',
-                marginTop: '12px',
-              },
+              base: { width: '100%', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '24px', marginTop: '12px' },
               tablet: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
               mobile: { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
             },
             children: [
-              {
-                ...createDefaultBlock('icon-box'),
-                props: {
-                  icon: 'zap',
-                  title: 'Kéo thả không giới hạn',
-                  description: 'Tùy biến layout, màu sắc, khoảng cách và chỉnh sửa văn bản trực tiếp ngay trên khung thiết kế.',
-                },
-              },
-              {
-                ...createDefaultBlock('icon-box'),
-                props: {
-                  icon: 'smartphone',
-                  title: 'Tự động chuẩn Mobile',
-                  description: 'Xem trước và tinh chỉnh riêng giao diện Desktop, Tablet và Mobile để khách mua hàng dễ nhất.',
-                },
-              },
-              {
-                ...createDefaultBlock('icon-box'),
-                props: {
-                  icon: 'rocket',
-                  title: 'Xuất HTML & Publish 1-click',
-                  description: 'Tải về mã nguồn HTML/CSS siêu nhẹ hoặc xuất bản trực tiếp lên Cloudflare tốc độ toàn cầu.',
-                },
-              },
+              { ...createDefaultBlock('icon-box'), props: { icon: 'zap', title: 'Kéo thả không giới hạn', description: 'Tùy biến layout, màu sắc, khoảng cách và chỉnh sửa văn bản trực tiếp trên canvas.' } },
+              { ...createDefaultBlock('icon-box'), props: { icon: 'smartphone', title: 'Tự động chuẩn Mobile', description: 'Xem trước và tinh chỉnh riêng giao diện Desktop, Tablet và Mobile.' } },
+              { ...createDefaultBlock('icon-box'), props: { icon: 'rocket', title: 'Cloudflare Edge & D1', description: 'Publish toàn cầu siêu nhanh, lưu Lead tự động và xuất HTML sạch.' } },
             ],
           },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildFeatureSplitShowcase(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Giới thiệu sản phẩm 2 cột',
+    props: { tag: 'section' },
+    styles: {
+      base: { width: '100%', paddingTop: '64px', paddingBottom: '64px', paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#f8fafc', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+    },
+    children: [
+      {
+        id: createNodeId('columns'),
+        type: 'columns',
+        name: 'Showcase 2 Col',
+        props: { columns: 2 },
+        styles: {
+          base: { width: '100%', maxWidth: '1120px', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '36px', alignItems: 'center' },
+          mobile: { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
+        },
+        children: [
+          {
+            ...createDefaultBlock('image'),
+            props: { src: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80', alt: 'Feature Showcase' },
+            styles: { base: { width: '100%', height: '340px', objectFit: 'cover', borderRadius: '18px' } },
+          },
+          {
+            id: createNodeId('container'),
+            type: 'container',
+            name: 'Feature Copy',
+            props: {},
+            styles: { base: { display: 'flex', flexDirection: 'column', gap: '14px' } },
+            children: [
+              { ...createDefaultBlock('badge'), props: { text: '🎯 Tối ưu tỷ lệ chốt đơn', align: 'left' } },
+              { ...createDefaultBlock('heading'), props: { text: 'Quản lý tập trung toàn bộ chiến dịch & Leads', level: 'h2' }, styles: { base: { fontSize: '32px', fontWeight: '800', color: '#0f172a', textAlign: 'left' } } },
+              { ...createDefaultBlock('text'), props: { text: 'Theo dõi lượt xem trực tiếp, nhận dữ liệu khách hàng đăng ký theo thời gian thực và xuất file CSV chỉ trong 1 click.' }, styles: { base: { fontSize: '15px', color: '#475569', textAlign: 'left', lineHeight: '1.7' } } },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildStepsProcessSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Quy trình 3 bước',
+    props: { tag: 'section' },
+    styles: {
+      base: { width: '100%', paddingTop: '64px', paddingBottom: '64px', paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#ffffff', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+    },
+    children: [
+      {
+        id: createNodeId('container'),
+        type: 'container',
+        name: 'Steps Wrapper',
+        props: {},
+        styles: { base: { width: '100%', maxWidth: '1120px', display: 'flex', flexDirection: 'column', gap: '24px' } },
+        children: [
+          { ...createDefaultBlock('heading'), props: { text: 'Chỉ 3 bước để ra mắt trang bán hàng', level: 'h2' } },
+          {
+            id: createNodeId('columns'),
+            type: 'columns',
+            name: '3 Steps Grid',
+            props: { columns: 3 },
+            styles: {
+              base: { width: '100%', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '20px' },
+              mobile: { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
+            },
+            children: [
+              { ...createDefaultBlock('icon-box'), props: { icon: 'sparkles', title: 'Bước 1: Chọn mẫu đẹp', description: 'Chọn từ kho Template theo ngành hoặc bắt đầu từ trang trắng.' } },
+              { ...createDefaultBlock('icon-box'), props: { icon: 'zap', title: 'Bước 2: Kéo thả & Sửa chữ', description: 'Kéo thêm khối, thay ảnh từ Asset Manager và đổi màu nhận diện.' } },
+              { ...createDefaultBlock('icon-box'), props: { icon: 'rocket', title: 'Bước 3: Xuất bản & Thu đơn', description: 'Nhấn Xuất bản lên link Live hoặc tải HTML đưa lên hosting bất kỳ.' } },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildGallerySection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Thư viện ảnh sản phẩm',
+    props: { tag: 'section' },
+    styles: {
+      base: { width: '100%', paddingTop: '64px', paddingBottom: '64px', paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#f8fafc', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+    },
+    children: [
+      {
+        id: createNodeId('container'),
+        type: 'container',
+        name: 'Gallery Wrapper',
+        props: {},
+        styles: { base: { width: '100%', maxWidth: '1120px', display: 'flex', flexDirection: 'column', gap: '24px' } },
+        children: [
+          { ...createDefaultBlock('heading'), props: { text: 'Hình ảnh thực tế & Dự án nổi bật', level: 'h2' } },
+          createDefaultBlock('gallery'),
         ],
       },
     ],
@@ -628,26 +1101,12 @@ export function buildPricingSection(): BlockNode {
       {
         ...createDefaultBlock('heading'),
         props: { text: price, level: 'h3' },
-        styles: {
-          base: {
-            fontSize: '34px',
-            fontWeight: '800',
-            color: featured ? '#ffffff' : '#0f172a',
-            textAlign: 'left',
-          },
-        },
+        styles: { base: { fontSize: '34px', fontWeight: '800', color: featured ? '#ffffff' : '#0f172a', textAlign: 'left' } },
       },
       {
         ...createDefaultBlock('text'),
         props: { text: desc },
-        styles: {
-          base: {
-            fontSize: '14px',
-            lineHeight: '1.6',
-            color: featured ? '#cbd5e1' : '#64748b',
-            textAlign: 'left',
-          },
-        },
+        styles: { base: { fontSize: '14px', lineHeight: '1.6', color: featured ? '#cbd5e1' : '#64748b', textAlign: 'left' } },
       },
       {
         ...createDefaultBlock('button'),
@@ -674,15 +1133,181 @@ export function buildPricingSection(): BlockNode {
     id: createNodeId('section'),
     type: 'section',
     name: 'Bảng giá (3 gói)',
+    props: { tag: 'section', anchorId: 'pricing' },
+    styles: {
+      base: { width: '100%', paddingTop: '72px', paddingBottom: '72px', paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#f8fafc', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+    },
+    children: [
+      {
+        id: createNodeId('container'),
+        type: 'container',
+        name: 'Pricing Container',
+        props: {},
+        styles: { base: { width: '100%', maxWidth: '1120px', display: 'flex', flexDirection: 'column', gap: '20px' } },
+        children: [
+          { ...createDefaultBlock('heading'), props: { text: 'Bảng giá linh hoạt cho mọi quy mô', level: 'h2' } },
+          {
+            id: createNodeId('columns'),
+            type: 'columns',
+            name: 'Pricing Grid',
+            props: { columns: 3 },
+            styles: {
+              base: { width: '100%', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '24px', marginTop: '12px' },
+              tablet: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+              mobile: { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
+            },
+            children: [
+              makeTier('Starter', 'Miễn phí', 'Tạo tối đa 3 Landing Page, kéo thả đầy đủ block cơ bản và xuất HTML.'),
+              makeTier('Pro SaaS', '299K/tháng', 'Không giới hạn trang, Cloud Sync D1, Asset Manager & Form Lead.', true),
+              makeTier('Agency', '799K/tháng', 'Đa thành viên, White-label, Webhook CRM & hỗ trợ kỹ thuật ưu tiên.'),
+            ],
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildSingleOfferPricingSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Thẻ Ưu Đãi Đơn (Chốt đơn)',
+    props: { tag: 'section' },
+    styles: {
+      base: { width: '100%', paddingTop: '64px', paddingBottom: '64px', paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#ffffff', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+    },
+    children: [
+      {
+        id: createNodeId('container'),
+        type: 'container',
+        name: 'Offer Card',
+        props: {},
+        styles: {
+          base: {
+            width: '100%',
+            maxWidth: '580px',
+            backgroundGradient: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)',
+            borderRadius: '24px',
+            paddingTop: '40px',
+            paddingBottom: '40px',
+            paddingLeft: '32px',
+            paddingRight: '32px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '16px',
+            boxShadow: '0 25px 50px -12px rgba(15,23,42,0.35)',
+          },
+        },
+        children: [
+          { ...createDefaultBlock('badge'), props: { text: '🎁 COMBO TRỌN GÓI GIẢM 45%', align: 'center' } },
+          { ...createDefaultBlock('heading'), props: { text: 'Chỉ 499.000đ (Giá gốc 890.000đ)', level: 'h2' }, styles: { base: { fontSize: '32px', fontWeight: '800', color: '#ffffff', textAlign: 'center' } } },
+          { ...createDefaultBlock('text'), props: { text: 'Tặng kèm bộ tài liệu hướng dẫn + Bảo hành 12 tháng + Miễn phí ship toàn quốc.' }, styles: { base: { fontSize: '15px', color: '#cbd5e1', textAlign: 'center' } } },
+          { ...createDefaultBlock('button'), props: { label: 'Chốt đơn ưu đãi ngay', href: '#register', align: 'center' } },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildTestimonialsSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Đánh giá khách hàng (3 cột)',
+    props: { tag: 'section' },
+    styles: {
+      base: { width: '100%', paddingTop: '72px', paddingBottom: '72px', paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#ffffff', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+    },
+    children: [
+      {
+        id: createNodeId('container'),
+        type: 'container',
+        name: 'Testimonials Wrapper',
+        props: {},
+        styles: { base: { width: '100%', maxWidth: '1120px', display: 'flex', flexDirection: 'column', gap: '24px' } },
+        children: [
+          { ...createDefaultBlock('heading'), props: { text: 'Khách hàng nói gì về chúng tôi?', level: 'h2' } },
+          {
+            id: createNodeId('columns'),
+            type: 'columns',
+            name: 'Testimonials Grid',
+            props: { columns: 3 },
+            styles: {
+              base: { width: '100%', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '20px' },
+              tablet: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+              mobile: { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
+            },
+            children: [
+              createDefaultBlock('testimonial'),
+              {
+                ...createDefaultBlock('testimonial'),
+                props: {
+                  quote: 'Giao diện mượt, chỉnh Mobile riêng cực tiện. Xuất file HTML nhẹ tênh chạy quảng cáo Facebook rất rẻ.',
+                  author: 'Lê Thảo Vy',
+                  role: 'Founder, VyCosmetics',
+                  avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80',
+                  rating: 5,
+                },
+              },
+              {
+                ...createDefaultBlock('testimonial'),
+                props: {
+                  quote: 'Agency bên tôi tiết kiệm 70% chi phí làm Landing Page cho khách nhờ tính năng Lưu Block cá nhân & Template.',
+                  author: 'Phạm Hoàng Nam',
+                  role: 'Director, GrowthMax Agency',
+                  avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
+                  rating: 5,
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildFaqSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Câu hỏi thường gặp (FAQ)',
+    props: { tag: 'section', anchorId: 'faq' },
+    styles: {
+      base: { width: '100%', paddingTop: '72px', paddingBottom: '72px', paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#f8fafc', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+    },
+    children: [
+      {
+        id: createNodeId('container'),
+        type: 'container',
+        name: 'FAQ Wrapper',
+        props: {},
+        styles: { base: { width: '100%', maxWidth: '820px', display: 'flex', flexDirection: 'column', gap: '24px' } },
+        children: [
+          { ...createDefaultBlock('heading'), props: { text: 'Câu hỏi thường gặp', level: 'h2' } },
+          createDefaultBlock('accordion'),
+        ],
+      },
+    ],
+  };
+}
+
+export function buildCtaBannerSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'CTA Banner Nổi Bật',
     props: { tag: 'section' },
     styles: {
       base: {
         width: '100%',
-        paddingTop: '72px',
-        paddingBottom: '72px',
+        paddingTop: '64px',
+        paddingBottom: '64px',
         paddingLeft: '24px',
         paddingRight: '24px',
-        backgroundColor: '#f8fafc',
+        backgroundGradient: 'linear-gradient(135deg, #4f46e5 0%, #0284c7 100%)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -692,34 +1317,16 @@ export function buildPricingSection(): BlockNode {
       {
         id: createNodeId('container'),
         type: 'container',
-        name: 'Pricing Container',
+        name: 'CTA Box',
         props: {},
-        styles: {
-          base: { width: '100%', maxWidth: '1120px', display: 'flex', flexDirection: 'column', gap: '20px' },
-        },
+        styles: { base: { width: '100%', maxWidth: '760px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '18px' } },
         children: [
-          { ...createDefaultBlock('heading'), props: { text: 'Bảng giá linh hoạt cho mọi quy mô', level: 'h2' } },
+          { ...createDefaultBlock('heading'), props: { text: 'Sẵn sàng nhân đôi tỷ lệ chuyển đổi hôm nay?', level: 'h2' }, styles: { base: { fontSize: '36px', fontWeight: '800', color: '#ffffff', textAlign: 'center' } } },
+          { ...createDefaultBlock('text'), props: { text: 'Bắt đầu miễn phí ngay — không cần thẻ tín dụng, triển khai trong 5 phút.' }, styles: { base: { fontSize: '16px', color: '#e0f2fe', textAlign: 'center' } } },
           {
-            id: createNodeId('columns'),
-            type: 'columns',
-            name: 'Pricing Grid',
-            props: { columns: 3 },
-            styles: {
-              base: {
-                width: '100%',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                gap: '24px',
-                marginTop: '12px',
-              },
-              tablet: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
-              mobile: { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
-            },
-            children: [
-              makeTier('Starter', 'Miễn phí', 'Tạo tối đa 3 Landing Page, kéo thả đầy đủ block cơ bản và xuất HTML.'),
-              makeTier('Pro SaaS', '299K/tháng', 'Không giới hạn trang, Custom Domain SSL, Form Lead & Tracking Pixel.', true),
-              makeTier('Agency', '799K/tháng', 'Đa thành viên, White-label, Webhook CRM & hỗ trợ kỹ thuật ưu tiên.'),
-            ],
+            ...createDefaultBlock('button'),
+            props: { label: 'Tạo trang đầu tiên ngay →', href: '#register', align: 'center' },
+            styles: { base: { backgroundColor: '#ffffff', color: '#0f172a', fontSize: '16px', fontWeight: '700', paddingTop: '14px', paddingBottom: '14px', paddingLeft: '28px', paddingRight: '28px', borderRadius: '12px' } },
           },
         ],
       },
@@ -752,16 +1359,7 @@ export function buildConversionFormSection(): BlockNode {
         type: 'container',
         name: 'Conversion Wrapper',
         props: {},
-        styles: {
-          base: {
-            width: '100%',
-            maxWidth: '760px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '20px',
-          },
-        },
+        styles: { base: { width: '100%', maxWidth: '760px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' } },
         children: [
           { ...createDefaultBlock('heading'), props: { text: 'Nhận ưu đãi 50% chỉ trong hôm nay', level: 'h2' } },
           createDefaultBlock('countdown'),
@@ -772,20 +1370,62 @@ export function buildConversionFormSection(): BlockNode {
   };
 }
 
+export function buildNewsletterSection(): BlockNode {
+  const form = createDefaultBlock('form');
+  form.props.title = 'Tải miễn phí Ebook: 25 Mẫu Landing Page Tỷ Lệ Chuyển Đổi Cao';
+  form.props.subtitle = 'Nhập email của bạn để nhận file PDF ngay lập tức.';
+  form.props.submitText = 'Gửi Ebook cho tôi';
+  form.props.fields = [
+    { name: 'email', label: 'Địa chỉ Email', type: 'email', placeholder: 'email@congty.vn', required: true },
+  ];
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Lead Magnet / Nhận Ebook',
+    props: { tag: 'section' },
+    styles: {
+      base: { width: '100%', paddingTop: '56px', paddingBottom: '56px', paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#f1f5f9', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+    },
+    children: [form],
+  };
+}
+
 export function buildFooterSection(): BlockNode {
   return {
     id: createNodeId('section'),
     type: 'section',
-    name: 'Footer',
+    name: 'Footer Dark Pro',
+    props: { tag: 'footer' },
+    styles: {
+      base: { width: '100%', paddingTop: '40px', paddingBottom: '40px', paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#0f172a', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+    },
+    children: [
+      {
+        ...createDefaultBlock('text'),
+        props: { text: '© 2026 LandingStudio. Thiết kế nhanh bằng trình kéo thả All-in-One trên Cloudflare.' },
+        styles: { base: { fontSize: '14px', color: '#94a3b8', textAlign: 'center' } },
+      },
+    ],
+  };
+}
+
+export function buildFooterLightSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Footer Sáng Tối Giản',
     props: { tag: 'footer' },
     styles: {
       base: {
         width: '100%',
-        paddingTop: '36px',
-        paddingBottom: '36px',
+        paddingTop: '32px',
+        paddingBottom: '32px',
         paddingLeft: '24px',
         paddingRight: '24px',
-        backgroundColor: '#0f172a',
+        backgroundColor: '#ffffff',
+        borderWidth: '1px 0 0 0',
+        borderStyle: 'solid',
+        borderColor: '#e2e8f0',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -794,52 +1434,57 @@ export function buildFooterSection(): BlockNode {
     children: [
       {
         ...createDefaultBlock('text'),
-        props: { text: '© 2026 LandingStudio. Thiết kế nhanh bằng trình kéo thả All-in-One.' },
-        styles: {
-          base: { fontSize: '14px', color: '#94a3b8', textAlign: 'center' },
-        },
+        props: { text: '© 2026 Thương hiệu của bạn • Hotline: 1900 xxxx • Email: contact@domain.vn' },
+        styles: { base: { fontSize: '13px', color: '#64748b', textAlign: 'center' } },
       },
     ],
   };
 }
 
 export const STARTER_SECTIONS: StarterSectionPreset[] = [
-  {
-    id: 'hero-banner',
-    label: 'Hero Banner',
-    description: 'Tiêu đề lớn + Badge + Nút CTA nổi bật',
-    category: 'hero',
-    build: buildHeroSection,
-  },
-  {
-    id: 'features-3col',
-    label: 'Tính năng 3 cột',
-    description: 'Lưới 3 thẻ tính năng chuẩn responsive',
-    category: 'features',
-    build: buildFeaturesSection,
-  },
-  {
-    id: 'pricing-3tier',
-    label: 'Bảng giá 3 gói',
-    description: 'So sánh gói dịch vụ làm nổi bật gói Pro',
-    category: 'pricing',
-    build: buildPricingSection,
-  },
-  {
-    id: 'conversion-form',
-    label: 'Đếm ngược + Form Lead',
-    description: 'Khối chốt đơn gồm Countdown & Form đăng ký',
-    category: 'conversion',
-    build: buildConversionFormSection,
-  },
-  {
-    id: 'footer-dark',
-    label: 'Footer chân trang',
-    description: 'Chân trang tối giản chuyên nghiệp',
-    category: 'footer',
-    build: buildFooterSection,
-  },
+  // Header
+  { id: 'navbar-light', label: 'Navbar Sáng Modern', description: 'Logo + Menu + Nút CTA nền trắng', category: 'header', build: buildNavbarLight },
+  { id: 'navbar-dark', label: 'Navbar Dark Glass', description: 'Thanh điều hướng tối sang trọng', category: 'header', build: buildNavbarDark },
+  // Hero
+  { id: 'hero-banner', label: 'Hero Dark Gradient', description: 'Tiêu đề lớn + Badge + CTA nổi bật', category: 'hero', build: buildHeroSection },
+  { id: 'hero-split', label: 'Hero Split 2 Cột', description: 'Trái nội dung CTA + Phải ảnh lớn', category: 'hero', build: buildHeroSplitSection },
+  { id: 'hero-video', label: 'Hero Video Demo', description: 'Tiêu đề + Video YouTube/MP4 trung tâm', category: 'hero', build: buildHeroVideoSection },
+  { id: 'hero-flashsale', label: 'Hero Flash Sale', description: 'Nền đỏ cam chốt đơn cực mạnh', category: 'hero', build: buildHeroFlashSaleSection },
+  // Social proof
+  { id: 'logo-cloud', label: 'Logo Đối Tác', description: 'Thanh thương hiệu khách hàng tin dùng', category: 'social', build: buildLogoCloudSection },
+  { id: 'stats-kpi', label: '4 Con Số KPI', description: 'Khối thống kê thành tựu nổi bật', category: 'social', build: buildStatsSection },
+  { id: 'testimonials-3col', label: 'Đánh giá 3 cột', description: 'Feedback 5 sao kèm ảnh đại diện', category: 'social', build: buildTestimonialsSection },
+  // Features
+  { id: 'features-3col', label: 'Tính năng 3 cột', description: 'Lưới 3 thẻ tính năng chuẩn responsive', category: 'features', build: buildFeaturesSection },
+  { id: 'feature-split', label: 'Showcase 2 Cột', description: 'Ảnh minh họa trái + Mô tả chi tiết phải', category: 'features', build: buildFeatureSplitShowcase },
+  { id: 'process-steps', label: 'Quy trình 3 Bước', description: 'Hướng dẫn từng bước dễ hiểu', category: 'features', build: buildStepsProcessSection },
+  { id: 'gallery-3col', label: 'Thư viện 3 Ảnh', description: 'Trưng bày ảnh sản phẩm / dự án', category: 'features', build: buildGallerySection },
+  // Pricing
+  { id: 'pricing-3tier', label: 'Bảng giá 3 gói', description: 'So sánh gói dịch vụ nổi bật gói Pro', category: 'pricing', build: buildPricingSection },
+  { id: 'pricing-single', label: 'Thẻ Ưu Đãi Đơn', description: '1 gói combo chốt đơn tập trung', category: 'pricing', build: buildSingleOfferPricingSection },
+  // FAQ
+  { id: 'faq-accordion', label: 'FAQ Hỏi Đáp', description: 'Danh sách câu hỏi mở/đóng tương tác', category: 'faq', build: buildFaqSection },
+  // Conversion
+  { id: 'cta-banner', label: 'CTA Banner Gradient', description: 'Khối kêu gọi hành động nổi bật', category: 'conversion', build: buildCtaBannerSection },
+  { id: 'conversion-form', label: 'Đếm ngược + Form Lead', description: 'Khối chốt đơn Countdown & Form', category: 'conversion', build: buildConversionFormSection },
+  { id: 'newsletter-ebook', label: 'Nhận Ebook / Tài liệu', description: 'Form 1 trường thu email nhanh', category: 'conversion', build: buildNewsletterSection },
+  // Footer
+  { id: 'footer-dark', label: 'Footer Dark Pro', description: 'Chân trang nền tối hiện đại', category: 'footer', build: buildFooterSection },
+  { id: 'footer-light', label: 'Footer Sáng Tối Giản', description: 'Chân trang trắng gọn gàng', category: 'footer', build: buildFooterLightSection },
 ];
+
+export const SECTION_CATEGORY_LABELS: Record<StarterSectionPreset['category'], string> = {
+  header: 'Header & Navbar',
+  hero: 'Hero Banner',
+  social: 'Social Proof & Reviews',
+  features: 'Tính năng & Trưng bày',
+  pricing: 'Bảng giá & Ưu đãi',
+  faq: 'Hỏi đáp (FAQ)',
+  conversion: 'Chuyển đổi & Form',
+  footer: 'Chân trang (Footer)',
+};
+
+/* ==================== 6 COMPLETE INDUSTRY TEMPLATES ==================== */
 
 export function createPageFromTemplate(templateId: TemplateId, customName?: string): PageDocument {
   const now = new Date().toISOString();
@@ -862,16 +1507,12 @@ export function createPageFromTemplate(templateId: TemplateId, customName?: stri
 
   if (templateId === 'ecommerce-sale') {
     const name = customName || 'Flash Sale Sản Phẩm';
-    const hero = buildHeroSection();
-    hero.styles.base.backgroundGradient = 'linear-gradient(135deg, #7c2d12 0%, #be123c 100%)';
+    const hero = buildHeroFlashSaleSection();
     const heroContainer = hero.children?.[0];
     if (heroContainer?.children) {
-      heroContainer.children[0].props.text = '🔥 FLASH SALE GIẢM 45% DUY NHẤT HÔM NAY';
       heroContainer.children[1].props.text = 'Tai Nghe Chống Ồn Pro X — Âm Thanh Chuẩn Studio';
-      heroContainer.children[2].props.text = 'Pin 48 giờ, chống ồn chủ động ANC 45dB, bảo hành 1 đổi 1 trong 12 tháng. Miễn phí giao hàng toàn quốc.';
-      heroContainer.children[3].props.label = 'Đặt mua ngay — Giảm 45%';
-      heroContainer.children[3].styles.base.backgroundColor = '#f59e0b';
-      heroContainer.children[3].styles.base.color = '#0f172a';
+      heroContainer.children[2].props.text =
+        'Pin 48 giờ, chống ồn chủ động ANC 45dB, bảo hành 1 đổi 1 trong 12 tháng. Miễn phí giao hàng toàn quốc.';
       heroContainer.children.push({
         ...createDefaultBlock('image'),
         props: {
@@ -880,7 +1521,6 @@ export function createPageFromTemplate(templateId: TemplateId, customName?: stri
         },
       });
     }
-
     return {
       id,
       name,
@@ -888,7 +1528,16 @@ export function createPageFromTemplate(templateId: TemplateId, customName?: stri
       status: 'published',
       meta: { title: name, description: 'Ưu đãi Flash Sale cực sốc hôm nay' },
       theme: { ...DEFAULT_THEME, primaryColor: '#e11d48' },
-      root: [hero, buildFeaturesSection(), buildConversionFormSection(), buildFooterSection()],
+      root: [
+        buildNavbarDark(),
+        hero,
+        buildStatsSection(),
+        buildFeaturesSection(),
+        buildSingleOfferPricingSection(),
+        buildTestimonialsSection(),
+        buildConversionFormSection(),
+        buildFooterSection(),
+      ],
       createdAt: now,
       updatedAt: now,
     };
@@ -902,11 +1551,11 @@ export function createPageFromTemplate(templateId: TemplateId, customName?: stri
     if (heroContainer?.children) {
       heroContainer.children[0].props.text = '🎓 WORKSHOP TRỰC TUYẾN MIỄN PHÍ • 20H00 THỨ 6';
       heroContainer.children[1].props.text = 'Làm Chủ Hệ Thống Tự Động Hóa Doanh Thu Với AI';
-      heroContainer.children[2].props.text = '3 giờ thực chiến cầm tay chỉ việc giúp bạn xây phễu bán hàng, viết nội dung và chạy quảng cáo tiết kiệm 80% thời gian.';
+      heroContainer.children[2].props.text =
+        '3 giờ thực chiến cầm tay chỉ việc giúp bạn xây phễu bán hàng, viết nội dung và chạy quảng cáo tiết kiệm 80% thời gian.';
       heroContainer.children[3].props.label = 'Giữ suất học miễn phí ngay';
       heroContainer.children[3].styles.base.backgroundColor = '#10b981';
     }
-
     return {
       id,
       name,
@@ -914,7 +1563,82 @@ export function createPageFromTemplate(templateId: TemplateId, customName?: stri
       status: 'draft',
       meta: { title: name, description: 'Đăng ký giữ suất Workshop miễn phí' },
       theme: { ...DEFAULT_THEME, primaryColor: '#10b981' },
-      root: [hero, buildFeaturesSection(), buildConversionFormSection(), buildFooterSection()],
+      root: [
+        buildNavbarLight(),
+        hero,
+        buildLogoCloudSection(),
+        buildStepsProcessSection(),
+        buildTestimonialsSection(),
+        buildFaqSection(),
+        buildConversionFormSection(),
+        buildFooterSection(),
+      ],
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  if (templateId === 'real-estate') {
+    const name = customName || 'Dự Án BĐS The Emerald Residences';
+    const hero = buildHeroSection();
+    hero.styles.base.backgroundGradient = 'linear-gradient(135deg, #1c1917 0%, #451a03 60%, #78350f 100%)';
+    const heroContainer = hero.children?.[0];
+    if (heroContainer?.children) {
+      heroContainer.children[0].props.text = '🏛️ MỞ BÁN ĐỢT 1 • CHIẾT KHẤU LÊN ĐẾN 12%';
+      heroContainer.children[1].props.text = 'The Emerald Residences — Biểu Tượng Sống Đẳng Cấp Ven Sông';
+      heroContainer.children[2].props.text =
+        'Sở hữu căn hộ hạng sang trung tâm thành phố, pháp lý minh bạch sổ hồng lâu dài, hỗ trợ lãi suất 0% trong 24 tháng.';
+      heroContainer.children[3].props.label = 'Nhận bảng giá & Mặt bằng ngay';
+      heroContainer.children[3].styles.base.backgroundColor = '#d97706';
+      heroContainer.children.push({
+        ...createDefaultBlock('image'),
+        props: {
+          src: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
+          alt: 'Bất động sản cao cấp',
+        },
+      });
+    }
+    return {
+      id,
+      name,
+      slug: slugify(name),
+      status: 'draft',
+      meta: { title: name, description: 'Nhận bảng giá và chính sách ưu đãi đợt 1' },
+      theme: { ...THEME_PRESETS[3].theme },
+      root: [
+        buildNavbarDark(),
+        hero,
+        buildStatsSection(),
+        buildGallerySection(),
+        buildFaqSection(),
+        buildConversionFormSection(),
+        buildFooterSection(),
+      ],
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  if (templateId === 'agency-portfolio') {
+    const name = customName || 'Creative Growth Agency';
+    return {
+      id,
+      name,
+      slug: slugify(name),
+      status: 'draft',
+      meta: { title: name, description: 'Đối tác tăng trưởng & thiết kế thương hiệu số' },
+      theme: { ...THEME_PRESETS[5].theme },
+      root: [
+        buildNavbarLight(),
+        buildHeroSplitSection(),
+        buildLogoCloudSection(),
+        buildFeatureSplitShowcase(),
+        buildGallerySection(),
+        buildTestimonialsSection(),
+        buildCtaBannerSection(),
+        buildConversionFormSection(),
+        buildFooterLightSection(),
+      ],
       createdAt: now,
       updatedAt: now,
     };
@@ -930,9 +1654,14 @@ export function createPageFromTemplate(templateId: TemplateId, customName?: stri
     meta: { title: name, description: 'Nền tảng SaaS kéo thả Landing Page All-in-One' },
     theme: { ...DEFAULT_THEME },
     root: [
+      buildNavbarDark(),
       buildHeroSection(),
+      buildLogoCloudSection(),
       buildFeaturesSection(),
+      buildStatsSection(),
       buildPricingSection(),
+      buildTestimonialsSection(),
+      buildFaqSection(),
       buildConversionFormSection(),
       buildFooterSection(),
     ],

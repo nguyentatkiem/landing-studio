@@ -1,0 +1,204 @@
+import {
+  useWorkspaceStore,
+  type AuthUser,
+  type BlockNode,
+  type MediaAsset,
+  type PageDocument,
+  type SaaSLead,
+  type SavedBlock,
+} from '@landing-studio/core';
+
+async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = useWorkspaceStore.getState().token;
+  const headers = new Headers(options.headers || {});
+  if (!headers.has('content-type') && options.body) {
+    headers.set('content-type', 'application/json');
+  }
+  if (token) {
+    headers.set('authorization', `Bearer ${token}`);
+  }
+
+  const res = await fetch(path, { ...options, headers });
+  const data = (await res.json().catch(() => ({}))) as Record<string, any>;
+  if (!res.ok) {
+    throw new Error(data.error || `API Error (${res.status})`);
+  }
+  return data as T;
+}
+
+export const saasApi = {
+  // Auth
+  register: (payload: { name: string; email: string; password: string }) =>
+    apiFetch<{ token: string; user: AuthUser }>('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  login: (payload: { email: string; password: string }) =>
+    apiFetch<{ token: string; user: AuthUser }>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  logout: () => apiFetch<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
+
+  me: () => apiFetch<{ user: AuthUser }>('/api/auth/me'),
+
+  // Pages
+  listPages: () => apiFetch<{ pages: PageDocument[] }>('/api/pages'),
+
+  upsertPage: (doc: PageDocument) =>
+    apiFetch<{ page: PageDocument }>('/api/pages', {
+      method: 'POST',
+      body: JSON.stringify(doc),
+    }),
+
+  deletePage: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/pages/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  // Public live page & lead capture
+  getPublicPage: (slug: string) =>
+    apiFetch<{ page: PageDocument }>(`/api/public/${encodeURIComponent(slug)}`),
+
+  submitPublicLead: (slug: string, data: Record<string, string>) =>
+    apiFetch<{ ok: boolean; id: string }>(`/api/public/${encodeURIComponent(slug)}/leads`, {
+      method: 'POST',
+      body: JSON.stringify({ data }),
+    }),
+
+  // Leads
+  listLeads: () => apiFetch<{ leads: SaaSLead[] }>('/api/leads'),
+
+  deleteLead: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/leads/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  // Assets
+  listAssets: () => apiFetch<{ assets: MediaAsset[] }>('/api/assets'),
+
+  uploadAsset: (payload: {
+    name: string;
+    mimeType: string;
+    dataBase64: string;
+    width?: number;
+    height?: number;
+  }) =>
+    apiFetch<{ asset: MediaAsset }>('/api/assets', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteAsset: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/assets/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  // Saved personal blocks
+  listSavedBlocks: () => apiFetch<{ blocks: SavedBlock[] }>('/api/saved-blocks'),
+
+  createSavedBlock: (payload: { name: string; category?: string; node: BlockNode }) =>
+    apiFetch<{ block: SavedBlock }>('/api/saved-blocks', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteSavedBlock: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/saved-blocks/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+};
+
+export async function syncWorkspaceFromCloud(): Promise<void> {
+  const store = useWorkspaceStore.getState();
+  if (!store.token) return;
+  store.setSyncStatus('syncing');
+  try {
+    const [{ user }, pagesRes, leadsRes, assetsRes, blocksRes] = await Promise.all([
+      saasApi.me(),
+      saasApi.listPages(),
+      saasApi.listLeads(),
+      saasApi.listAssets(),
+      saasApi.listSavedBlocks(),
+    ]);
+
+    store.setAuth(user, store.token);
+
+    // If brand new cloud account has 0 pages, push local starter pages up so user starts ready
+    let cloudPages = pagesRes.pages;
+    if (cloudPages.length === 0 && store.projects.length > 0) {
+      const uploaded: PageDocument[] = [];
+      for (const localPage of store.projects.slice(0, 3)) {
+        try {
+          const res = await saasApi.upsertPage(localPage);
+          uploaded.push(res.page);
+        } catch {
+          // ignore individual conflict
+        }
+      }
+      if (uploaded.length > 0) cloudPages = uploaded;
+    }
+
+    store.hydrateFromCloud({
+      projects: cloudPages,
+      leads: leadsRes.leads,
+      assets: assetsRes.assets,
+      savedBlocks: blocksRes.blocks,
+    });
+  } catch {
+    store.setSyncStatus('error');
+  }
+}
+
+export async function compressImageToWebP(
+  file: File,
+  maxWidth = 1400,
+  quality = 0.82
+): Promise<{
+  name: string;
+  mimeType: string;
+  dataBase64: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+}> {
+  const bitmap = await createImageBitmap(file);
+  const scale = bitmap.width > maxWidth ? maxWidth / bitmap.width : 1;
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Trình duyệt không hỗ trợ Canvas 2D');
+  ctx.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close();
+
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error('Không thể nén ảnh WebP'))),
+      'image/webp',
+      quality
+    );
+  });
+
+  const dataBase64 = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Lỗi đọc dữ liệu ảnh'));
+    reader.readAsDataURL(blob);
+  });
+
+  const baseName = file.name.replace(/\.[^.]+$/, '');
+  return {
+    name: `${baseName}.webp`,
+    mimeType: 'image/webp',
+    dataBase64,
+    width,
+    height,
+    sizeBytes: blob.size,
+  };
+}
