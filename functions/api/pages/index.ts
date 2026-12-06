@@ -5,7 +5,7 @@ export const onRequestGet = async ({ request, env }: PagesContext) => {
   if (!user) return errorJson('Vui lòng đăng nhập', 401);
 
   const { results } = await env.DB.prepare(
-    `SELECT id, name, slug, status, document_json as documentJson, views, created_at as createdAt, updated_at as updatedAt
+    `SELECT id, name, slug, status, custom_domain as customDomain, document_json as documentJson, views, created_at as createdAt, updated_at as updatedAt
      FROM pages WHERE user_id = ?1 ORDER BY updated_at DESC`
   )
     .bind(user.id)
@@ -14,6 +14,7 @@ export const onRequestGet = async ({ request, env }: PagesContext) => {
       name: string;
       slug: string;
       status: string;
+      customDomain: string | null;
       documentJson: string;
       views: number;
       createdAt: string;
@@ -49,8 +50,12 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
 
     const now = new Date().toISOString();
     let slug = String(doc.slug || 'page').trim().toLowerCase();
+    const customDomain = String(doc.settings?.customDomain || '')
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/\/.*$/, '') || null;
 
-    // Check if slug belongs to another page
     const conflict = await env.DB.prepare('SELECT id FROM pages WHERE slug = ?1 AND id != ?2')
       .bind(slug, doc.id)
       .first();
@@ -71,18 +76,32 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
 
     if (existing) {
       await env.DB.prepare(
-        `UPDATE pages SET name = ?1, slug = ?2, status = ?3, document_json = ?4, updated_at = ?5
-         WHERE id = ?6 AND user_id = ?7`
+        `UPDATE pages SET name = ?1, slug = ?2, status = ?3, custom_domain = ?4, document_json = ?5, updated_at = ?6
+         WHERE id = ?7 AND user_id = ?8`
       )
-        .bind(doc.name, slug, doc.status || 'draft', payload, now, doc.id, user.id)
+        .bind(doc.name, slug, doc.status || 'draft', customDomain, payload, now, doc.id, user.id)
         .run();
     } else {
       await env.DB.prepare(
-        `INSERT INTO pages (id, user_id, name, slug, status, document_json, views, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7, ?8)`
+        `INSERT INTO pages (id, user_id, name, slug, status, custom_domain, document_json, views, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, ?8, ?9)`
       )
-        .bind(doc.id, user.id, doc.name, slug, doc.status || 'draft', payload, doc.createdAt || now, now)
+        .bind(doc.id, user.id, doc.name, slug, doc.status || 'draft', customDomain, payload, doc.createdAt || now, now)
         .run();
+    }
+
+    // Auto-create version snapshot when publishing
+    if (doc.status === 'published') {
+      try {
+        await env.DB.prepare(
+          `INSERT INTO page_versions (id, page_id, user_id, label, document_json, created_at)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6)`
+        )
+          .bind(`ver_${randomHex(6)}`, doc.id, user.id, `Xuất bản (${new Date().toLocaleTimeString('vi-VN')})`, payload, now)
+          .run();
+      } catch {
+        // ignore snapshot failure
+      }
     }
 
     return json({ page: { ...doc, slug, updatedAt: now } });

@@ -4,8 +4,11 @@ import {
   type BlockNode,
   type MediaAsset,
   type PageDocument,
+  type PageVersionItem,
   type SaaSLead,
   type SavedBlock,
+  type WebhookLogItem,
+  type WebhookSettings,
 } from '@landing-studio/core';
 
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -58,9 +61,22 @@ export const saasApi = {
       method: 'DELETE',
     }),
 
+  // Version History
+  listVersions: (pageId: string) =>
+    apiFetch<{ versions: PageVersionItem[] }>(`/api/pages/${encodeURIComponent(pageId)}/versions`),
+
+  createVersion: (pageId: string, payload: { label: string; document: PageDocument }) =>
+    apiFetch<{ version: PageVersionItem }>(`/api/pages/${encodeURIComponent(pageId)}/versions`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
   // Public live page & lead capture
   getPublicPage: (slug: string) =>
     apiFetch<{ page: PageDocument }>(`/api/public/${encodeURIComponent(slug)}`),
+
+  getPublicPageByDomain: (host: string) =>
+    apiFetch<{ page: PageDocument }>(`/api/public/by-domain?host=${encodeURIComponent(host)}`),
 
   submitPublicLead: (slug: string, data: Record<string, string>) =>
     apiFetch<{ ok: boolean; id: string }>(`/api/public/${encodeURIComponent(slug)}/leads`, {
@@ -75,6 +91,27 @@ export const saasApi = {
     apiFetch<{ ok: boolean }>(`/api/leads/${encodeURIComponent(id)}`, {
       method: 'DELETE',
     }),
+
+  // Webhooks
+  testWebhooks: (payload: {
+    pageId: string;
+    pageName: string;
+    slug: string;
+    webhooks: WebhookSettings;
+  }) =>
+    apiFetch<{
+      results: Array<{
+        targetType: string;
+        ok: boolean;
+        statusCode: number | null;
+        errorMessage?: string;
+      }>;
+    }>('/api/webhooks/test', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  listWebhookLogs: () => apiFetch<{ logs: WebhookLogItem[] }>('/api/webhooks/logs'),
 
   // Assets
   listAssets: () => apiFetch<{ assets: MediaAsset[] }>('/api/assets'),
@@ -126,7 +163,6 @@ export async function syncWorkspaceFromCloud(): Promise<void> {
 
     store.setAuth(user, store.token);
 
-    // If brand new cloud account has 0 pages, push local starter pages up so user starts ready
     let cloudPages = pagesRes.pages;
     if (cloudPages.length === 0 && store.projects.length > 0) {
       const uploaded: PageDocument[] = [];
@@ -135,7 +171,7 @@ export async function syncWorkspaceFromCloud(): Promise<void> {
           const res = await saasApi.upsertPage(localPage);
           uploaded.push(res.page);
         } catch {
-          // ignore individual conflict
+          // ignore
         }
       }
       if (uploaded.length > 0) cloudPages = uploaded;

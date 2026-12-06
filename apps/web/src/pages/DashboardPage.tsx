@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  CheckCircle2,
   Cloud,
   CloudOff,
   Code2,
@@ -22,9 +23,11 @@ import {
   Sparkles,
   Trash2,
   Users,
+  Webhook,
   X,
+  XCircle,
 } from 'lucide-react';
-import { useWorkspaceStore, type TemplateId } from '@landing-studio/core';
+import { useWorkspaceStore, type TemplateId, type WebhookLogItem } from '@landing-studio/core';
 import { downloadTextFile, exportPageToHtml } from '@landing-studio/exporter';
 import { AuthModal } from '../components/AuthModal';
 import { AssetManagerPanel } from '../components/AssetManagerModal';
@@ -89,6 +92,7 @@ export const DashboardPage: React.FC = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [newName, setNewName] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateId>('saas-launch');
+  const [webhookLogs, setWebhookLogs] = useState<WebhookLogItem[]>([]);
 
   const user = useWorkspaceStore((s) => s.user);
   const token = useWorkspaceStore((s) => s.token);
@@ -107,6 +111,10 @@ export const DashboardPage: React.FC = () => {
   useEffect(() => {
     if (token) {
       syncWorkspaceFromCloud();
+      saasApi
+        .listWebhookLogs()
+        .then((res) => setWebhookLogs(res.logs))
+        .catch(() => {});
     }
   }, [token]);
 
@@ -209,11 +217,11 @@ export const DashboardPage: React.FC = () => {
                   LandingStudio
                 </span>
                 <span className="hidden rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-bold text-indigo-300 sm:inline-flex">
-                  FULL SAAS • PHASE 2 • D1 CLOUD
+                  FULL SAAS • PHASE 3 • MARKETING & D1
                 </span>
               </div>
               <p className="hidden text-[11px] text-slate-400 md:block">
-                21 Khối dựng sẵn • 20 Block • Kho Media WebP • Cloudflare D1 Sync
+                21 Khối • Webhook Telegram/Sheets • Popup/Floating CTA • Pixel GA4/Meta/TikTok
               </p>
             </div>
           </div>
@@ -500,57 +508,90 @@ export const DashboardPage: React.FC = () => {
           </div>
         )}
 
-        {/* Leads Table */}
+        {/* Leads & Webhook Logs Tab */}
         {activeTab === 'leads' && (
-          <div className="mt-6 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70">
-            {leads.length === 0 ? (
-              <div className="p-12 text-center">
-                <Users className="mx-auto h-10 w-10 text-slate-600" />
-                <h3 className="mt-3 text-base font-bold text-slate-200">Chưa có Lead nào</h3>
-                <p className="mt-1 text-xs text-slate-500">
-                  Mở trang Live <code>/p/slug</code> và điền Form — dữ liệu khách hàng sẽ tự động đổ về đây qua Cloudflare D1.
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-800 bg-slate-900 text-slate-400">
-                    <tr>
-                      <th className="px-4 py-3 font-semibold">Thời gian</th>
-                      <th className="px-4 py-3 font-semibold">Landing Page</th>
-                      <th className="px-4 py-3 font-semibold">Dữ liệu khách hàng</th>
-                      <th className="px-4 py-3 text-right font-semibold">Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/80">
-                    {leads.map((lead) => (
-                      <tr key={lead.id} className="hover:bg-slate-800/40">
-                        <td className="whitespace-nowrap px-4 py-3 text-slate-400">
-                          {new Date(lead.createdAt).toLocaleString('vi-VN')}
-                        </td>
-                        <td className="px-4 py-3 font-semibold text-indigo-300">{lead.pageName}</td>
-                        <td className="px-4 py-3">
-                          <div className="flex flex-wrap gap-2">
-                            {Object.entries(lead.data).map(([k, v]) => (
-                              <span key={k} className="rounded-md bg-slate-800 px-2 py-1 text-slate-200">
-                                <strong className="text-slate-400">{k}:</strong> {v}
-                              </span>
-                            ))}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteLead(lead.id)}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-600 hover:text-white"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </td>
+          <div className="mt-6 space-y-6">
+            <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70">
+              {leads.length === 0 ? (
+                <div className="p-12 text-center">
+                  <Users className="mx-auto h-10 w-10 text-slate-600" />
+                  <h3 className="mt-3 text-base font-bold text-slate-200">Chưa có Lead nào</h3>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Mở trang Live <code>/p/slug</code> và điền Form — dữ liệu sẽ đổ về đây qua Cloudflare D1 và tự động bắn sang Telegram / Google Sheets nếu đã bật Webhook.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-slate-800 bg-slate-900 text-slate-400">
+                      <tr>
+                        <th className="px-4 py-3 font-semibold">Thời gian</th>
+                        <th className="px-4 py-3 font-semibold">Landing Page</th>
+                        <th className="px-4 py-3 font-semibold">Dữ liệu khách hàng</th>
+                        <th className="px-4 py-3 text-right font-semibold">Thao tác</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/80">
+                      {leads.map((lead) => (
+                        <tr key={lead.id} className="hover:bg-slate-800/40">
+                          <td className="whitespace-nowrap px-4 py-3 text-slate-400">
+                            {new Date(lead.createdAt).toLocaleString('vi-VN')}
+                          </td>
+                          <td className="px-4 py-3 font-semibold text-indigo-300">{lead.pageName}</td>
+                          <td className="px-4 py-3">
+                            <div className="flex flex-wrap gap-2">
+                              {Object.entries(lead.data).map(([k, v]) => (
+                                <span key={k} className="rounded-md bg-slate-800 px-2 py-1 text-slate-200">
+                                  <strong className="text-slate-400">{k}:</strong> {v}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteLead(lead.id)}
+                              className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-600 hover:text-white"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            {webhookLogs.length > 0 && (
+              <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70">
+                <div className="flex items-center gap-2 border-b border-slate-800 px-4 py-3 text-xs font-bold text-slate-200">
+                  <Webhook className="h-4 w-4 text-indigo-400" />
+                  Lịch sử gửi Webhook gần đây ({webhookLogs.length})
+                </div>
+                <div className="divide-y divide-slate-800/70 text-xs">
+                  {webhookLogs.slice(0, 15).map((log) => (
+                    <div key={log.id} className="flex items-center justify-between px-4 py-2.5">
+                      <div className="flex items-center gap-2">
+                        {log.ok ? (
+                          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                        ) : (
+                          <XCircle className="h-4 w-4 text-rose-400" />
+                        )}
+                        <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-indigo-300">
+                          {log.targetType}
+                        </span>
+                        <span className={log.ok ? 'text-emerald-300' : 'text-rose-300'}>
+                          {log.ok ? `HTTP ${log.statusCode ?? 200}` : log.errorMessage || 'Thất bại'}
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-slate-500">
+                        {new Date(log.createdAt).toLocaleString('vi-VN')}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>

@@ -6,6 +6,7 @@ import {
   Eye,
   FileJson,
   Globe,
+  Megaphone,
   Monitor,
   Pencil,
   Redo2,
@@ -18,6 +19,7 @@ import {
 import { useEditorStore, type ViewportMode } from '@landing-studio/core';
 
 interface TopToolbarProps {
+  onOpenMarketing: () => void;
   onSave: () => void;
   onPublish: () => void;
   onExportHtml: () => void;
@@ -26,6 +28,7 @@ interface TopToolbarProps {
 }
 
 export const TopToolbar: React.FC<TopToolbarProps> = ({
+  onOpenMarketing,
   onSave,
   onPublish,
   onExportHtml,
@@ -129,8 +132,18 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
         </div>
       </div>
 
-      {/* Right: Preview, Export, Save, Publish */}
+      {/* Right: Marketing, Preview, Export, Save, Publish */}
       <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={onOpenMarketing}
+          title="Marketing, Popup, Webhook, Tracking Pixel, SEO & Domain"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-bold text-amber-300 transition hover:bg-amber-500 hover:text-slate-950"
+        >
+          <Megaphone className="h-3.5 w-3.5" />
+          <span className="hidden xl:inline">Marketing & SEO</span>
+        </button>
+
         <button
           type="button"
           onClick={() => setPreview(!isPreview)}

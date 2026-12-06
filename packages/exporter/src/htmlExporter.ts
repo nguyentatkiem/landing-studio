@@ -1,4 +1,4 @@
-import type { BlockNode, PageDocument, StyleProperties } from '@landing-studio/core';
+import { resolvePageSettings, type BlockNode, type PageDocument, type StyleProperties } from '@landing-studio/core';
 
 function escapeHtml(str: string): string {
   return String(str)
@@ -272,10 +272,147 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
   }
 }
 
+function buildTrackingHeadSnippets(doc: PageDocument): string {
+  const { tracking } = resolvePageSettings(doc);
+  const parts: string[] = [];
+
+  if (doc.meta.canonicalUrl) {
+    parts.push(`<link rel="canonical" href="${escapeHtml(doc.meta.canonicalUrl)}" />`);
+  }
+  if (doc.meta.noIndex) {
+    parts.push(`<meta name="robots" content="noindex, nofollow" />`);
+  }
+  if (doc.meta.schemaType && doc.meta.schemaType !== 'none') {
+    const schema = {
+      '@context': 'https://schema.org',
+      '@type': doc.meta.schemaType,
+      name: doc.meta.title || doc.name,
+      description: doc.meta.description || '',
+      ...(doc.meta.ogImage ? { image: doc.meta.ogImage } : {}),
+    };
+    parts.push(`<script type="application/ld+json">${JSON.stringify(schema)}</script>`);
+  }
+  if (tracking.gtmId?.trim()) {
+    const id = escapeHtml(tracking.gtmId.trim());
+    parts.push(
+      `<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${id}');</script>`
+    );
+  }
+  if (tracking.ga4Id?.trim()) {
+    const id = escapeHtml(tracking.ga4Id.trim());
+    parts.push(
+      `<script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${id}');</script>`
+    );
+  }
+  if (tracking.metaPixelId?.trim()) {
+    const id = escapeHtml(tracking.metaPixelId.trim());
+    parts.push(
+      `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${id}');fbq('track','PageView');</script>`
+    );
+  }
+  if (tracking.tiktokPixelId?.trim()) {
+    const id = escapeHtml(tracking.tiktokPixelId.trim());
+    parts.push(
+      `<script>!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=['page','track','identify','instances','debug','on','off','once','ready','alias','group','enableCookie'];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.load=function(e){var i='https://analytics.tiktok.com/i18n/pixel/events.js';var n=d.createElement('script');n.type='text/javascript';n.async=!0;n.src=i+'?sdkid='+e+'&lib='+t;var a=d.getElementsByTagName('script')[0];a.parentNode.insertBefore(n,a)};ttq.load('${id}');ttq.page();}(window,document,'ttq');</script>`
+    );
+  }
+  if (tracking.headScript?.trim()) {
+    parts.push(tracking.headScript.trim());
+  }
+  return parts.join('\n  ');
+}
+
+function buildWidgetsHtml(doc: PageDocument): { html: string; js: string } {
+  const { widgets } = resolvePageSettings(doc);
+  const htmlParts: string[] = [];
+  const jsParts: string[] = [];
+
+  if (widgets.stickyBar.enabled) {
+    const sb = widgets.stickyBar;
+    const pos = sb.position === 'bottom' ? 'bottom:0' : 'top:0';
+    htmlParts.push(`<div id="ls-sticky-bar" style="position:fixed;${pos};left:0;right:0;z-index:999;background:${escapeHtml(sb.backgroundColor)};color:${escapeHtml(sb.textColor)};padding:10px 36px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.15)">
+  <span>${escapeHtml(sb.text)}</span>
+  ${sb.buttonLabel ? `<a href="${escapeHtml(sb.buttonHref || '#register')}" style="background:#fff;color:#0f172a;padding:5px 14px;border-radius:9999px;font-size:12px;font-weight:700;text-decoration:none">${escapeHtml(sb.buttonLabel)}</a>` : ''}
+  <button type="button" onclick="document.getElementById('ls-sticky-bar').remove()" style="position:absolute;right:12px;background:none;border:0;color:inherit;font-size:16px;cursor:pointer">✕</button>
+</div>`);
+  }
+
+  if (widgets.floatingCta.enabled) {
+    const fc = widgets.floatingCta;
+    const side = fc.position === 'left' ? 'left:16px' : 'right:16px';
+    const btns: string[] = [];
+    if (fc.phone) {
+      btns.push(`<a href="tel:${escapeHtml(fc.phone.replace(/\s+/g, ''))}" title="Gọi ngay" style="width:48px;height:48px;border-radius:9999px;background:#10b981;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px;box-shadow:0 8px 20px rgba(16,185,129,.4)">📞</a>`);
+    }
+    if (fc.zalo) {
+      const zHref = fc.zalo.startsWith('http') ? fc.zalo : `https://zalo.me/${fc.zalo.replace(/\s+/g, '')}`;
+      btns.push(`<a href="${escapeHtml(zHref)}" target="_blank" rel="noreferrer" title="Chat Zalo" style="width:48px;height:48px;border-radius:9999px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:12px;font-weight:900;box-shadow:0 8px 20px rgba(37,99,235,.4)">Zalo</a>`);
+    }
+    if (fc.messenger) {
+      btns.push(`<a href="${escapeHtml(fc.messenger)}" target="_blank" rel="noreferrer" title="Messenger" style="width:48px;height:48px;border-radius:9999px;background:linear-gradient(45deg,#2563eb,#d946ef);color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px;box-shadow:0 8px 20px rgba(217,70,239,.35)">💬</a>`);
+    }
+    if (btns.length > 0) {
+      htmlParts.push(`<div style="position:fixed;bottom:24px;${side};z-index:998;display:flex;flex-direction:column;gap:10px">${btns.join('')}</div>`);
+    }
+  }
+
+  if (widgets.popup.enabled) {
+    const p = widgets.popup;
+    htmlParts.push(`<div id="ls-popup" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.72);align-items:center;justify-content:center;padding:16px">
+  <div style="position:relative;max-width:440px;width:100%;background:#fff;border-radius:22px;overflow:hidden;text-align:center;box-shadow:0 24px 48px rgba(0,0,0,.3)">
+    <button type="button" onclick="document.getElementById('ls-popup').style.display='none'" style="position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:9999px;border:0;background:rgba(15,23,42,.65);color:#fff;cursor:pointer">✕</button>
+    ${p.imageUrl ? `<img src="${escapeHtml(p.imageUrl)}" alt="" style="width:100%;height:175px;object-fit:cover;display:block" />` : ''}
+    <div style="padding:24px">
+      ${p.badgeText ? `<span style="display:inline-block;padding:4px 12px;border-radius:9999px;background:${escapeHtml(doc.theme.primaryColor)}18;color:${escapeHtml(doc.theme.primaryColor)};font-size:12px;font-weight:700">${escapeHtml(p.badgeText)}</span>` : ''}
+      <h3 style="margin:12px 0 8px;font-size:22px;font-weight:800;color:#0f172a">${escapeHtml(p.title)}</h3>
+      <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#475569">${escapeHtml(p.description)}</p>
+      <a href="${escapeHtml(p.ctaHref || '#register')}" onclick="document.getElementById('ls-popup').style.display='none'" style="display:block;padding:12px 20px;border-radius:12px;background:${escapeHtml(doc.theme.primaryColor)};color:#fff;font-size:14px;font-weight:700;text-decoration:none">${escapeHtml(p.ctaLabel || 'Nhận ưu đãi')}</a>
+    </div>
+  </div>
+</div>`);
+
+    jsParts.push(`(function(){
+  var shown=false, el=document.getElementById('ls-popup'); if(!el) return;
+  function show(){ if(shown) return; shown=true; el.style.display='flex'; }
+  var trigger=${JSON.stringify(p.trigger)};
+  if(trigger==='delay'){ setTimeout(show, ${Math.max(1, Number(p.delaySeconds || 6)) * 1000}); }
+  else if(trigger==='exit'){ document.addEventListener('mouseleave', function(e){ if(e.clientY<=12) show(); }); }
+  else if(trigger==='scroll'){ window.addEventListener('scroll', function(){ var h=document.documentElement.scrollHeight-window.innerHeight; if(h>0 && window.scrollY/h>=0.45) show(); }, {passive:true}); }
+})();`);
+  }
+
+  if (widgets.socialProof.enabled && widgets.socialProof.items?.length > 0) {
+    const sp = widgets.socialProof;
+    const side = widgets.floatingCta.position === 'left' ? 'right:16px' : 'left:16px';
+    htmlParts.push(`<div id="ls-social-proof" style="display:none;position:fixed;bottom:20px;${side};z-index:997;max-width:300px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 16px;box-shadow:0 12px 30px rgba(15,23,42,.15);font-size:12px">
+  <div id="ls-sp-name" style="font-weight:700;color:#0f172a"></div>
+  <div id="ls-sp-action" style="color:#475569;margin-top:2px"></div>
+  <div id="ls-sp-time" style="color:#10b981;font-size:11px;margin-top:2px"></div>
+</div>`);
+    jsParts.push(`(function(){
+  var items=${JSON.stringify(sp.items)}, idx=0, box=document.getElementById('ls-social-proof');
+  if(!box || !items.length) return;
+  function render(){
+    var it=items[idx % items.length]; idx++;
+    document.getElementById('ls-sp-name').textContent=it.name+' ('+it.location+')';
+    document.getElementById('ls-sp-action').textContent=it.action;
+    document.getElementById('ls-sp-time').textContent=it.timeAgo;
+    box.style.display='block';
+  }
+  setTimeout(function(){ render(); setInterval(render, ${Math.max(4, Number(sp.intervalSeconds || 8)) * 1000}); }, 2500);
+})();`);
+  }
+
+  return { html: htmlParts.join('\n'), js: jsParts.join('\n') };
+}
+
 export function exportPageToHtml(doc: PageDocument): string {
   const buckets: CompileBuckets = { baseCss: [], tabletCss: [], mobileCss: [] };
   const bodyHtml = doc.root.map((node) => renderNodeHtml(node, doc, buckets)).join('\n');
   const fontQuery = encodeURIComponent(doc.theme.fontFamily || 'Be Vietnam Pro').replace(/%20/g, '+');
+  const headExtras = buildTrackingHeadSnippets(doc);
+  const widgets = buildWidgetsHtml(doc);
+  const { tracking } = resolvePageSettings(doc);
 
   return `<!DOCTYPE html>
 <html lang="vi">
@@ -284,7 +421,10 @@ export function exportPageToHtml(doc: PageDocument): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(doc.meta.title || doc.name)}</title>
   <meta name="description" content="${escapeHtml(doc.meta.description || '')}" />
+  <meta property="og:title" content="${escapeHtml(doc.meta.title || doc.name)}" />
+  <meta property="og:description" content="${escapeHtml(doc.meta.description || '')}" />
   ${doc.meta.ogImage ? `<meta property="og:image" content="${escapeHtml(doc.meta.ogImage)}" />` : ''}
+  ${headExtras}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=${fontQuery}:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -325,6 +465,7 @@ export function exportPageToHtml(doc: PageDocument): string {
 </head>
 <body>
 ${bodyHtml}
+${widgets.html}
 <script>
   document.querySelectorAll('.ls-acc-btn').forEach(function(btn){
     btn.addEventListener('click', function(){ btn.parentElement.classList.toggle('open'); });
@@ -348,10 +489,15 @@ ${bodyHtml}
       var msg = form.querySelector('.ls-form-msg');
       msg.textContent = form.getAttribute('data-success') || 'Đăng ký thành công!';
       msg.style.display = 'block';
+      if(typeof window.fbq==='function') window.fbq('track','Lead');
+      if(typeof window.gtag==='function') window.gtag('event','generate_lead');
+      if(window.ttq && typeof window.ttq.track==='function') window.ttq.track('SubmitForm');
       form.reset();
     });
   });
+  ${widgets.js}
 </script>
+${tracking.bodyScript?.trim() || ''}
 </body>
 </html>`;
 }

@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Loader2, Pencil } from 'lucide-react';
 import { useWorkspaceStore, type PageDocument, type ViewportMode } from '@landing-studio/core';
-import { BlockNodeRenderer } from '@landing-studio/blocks';
+import { BlockNodeRenderer, ConversionWidgetsOverlay } from '@landing-studio/blocks';
 import { saasApi } from '../lib/api';
+import { injectLiveTrackingAndSeo, trackLeadConversion } from '../lib/tracking';
 
 function useResponsiveViewport(): ViewportMode {
   const [vp, setVp] = useState<ViewportMode>('desktop');
@@ -20,7 +21,11 @@ function useResponsiveViewport(): ViewportMode {
   return vp;
 }
 
-export const LivePage: React.FC = () => {
+interface LivePageProps {
+  customDomainHost?: string;
+}
+
+export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
   const { slug, id } = useParams<{ slug?: string; id?: string }>();
   const viewport = useResponsiveViewport();
 
@@ -30,14 +35,30 @@ export const LivePage: React.FC = () => {
 
   const localPage = slug ? getProjectBySlug(slug) : id ? getProjectById(id) : undefined;
   const [cloudPage, setCloudPage] = useState<PageDocument | null>(null);
-  const [loading, setLoading] = useState<boolean>(Boolean(slug));
+  const [loading, setLoading] = useState<boolean>(Boolean(slug || customDomainHost));
 
   useEffect(() => {
     let active = true;
+    if (customDomainHost) {
+      saasApi
+        .getPublicPageByDomain(customDomainHost)
+        .then((res) => {
+          if (active) setCloudPage(res.page);
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+      return () => {
+        active = false;
+      };
+    }
+
     if (!slug) {
       setLoading(false);
       return;
     }
+
     saasApi
       .getPublicPage(slug)
       .then((res) => {
@@ -53,14 +74,16 @@ export const LivePage: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, customDomainHost]);
 
   const page = cloudPage ?? localPage;
 
+  // Inject SEO Title, JSON-LD Schema, GA4, Meta Pixel, TikTok Pixel, GTM
   useEffect(() => {
-    if (page?.meta.title) {
-      document.title = page.meta.title;
-    }
+    if (!page) return;
+    if (page.meta.title) document.title = page.meta.title;
+    const cleanup = injectLiveTrackingAndSeo(page);
+    return cleanup;
   }, [page]);
 
   if (loading && !page) {
@@ -89,9 +112,11 @@ export const LivePage: React.FC = () => {
   }
 
   const handleFormSubmit = async (data: Record<string, string>) => {
-    if (cloudPage && slug) {
+    trackLeadConversion();
+    const targetSlug = cloudPage?.slug || slug;
+    if (cloudPage && targetSlug) {
       try {
-        await saasApi.submitPublicLead(slug, data);
+        await saasApi.submitPublicLead(targetSlug, data);
       } catch {
         // fallback local
       }
@@ -110,6 +135,8 @@ export const LivePage: React.FC = () => {
       }}
       className="min-h-screen"
     >
+      <ConversionWidgetsOverlay doc={page} />
+
       {page.root.map((node) => (
         <BlockNodeRenderer
           key={node.id}
@@ -121,7 +148,7 @@ export const LivePage: React.FC = () => {
         />
       ))}
 
-      {localPage && (
+      {localPage && !customDomainHost && (
         <div className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-xs text-slate-200 shadow-lg backdrop-blur">
           <span className="font-semibold text-indigo-300">LandingStudio</span>
           <Link

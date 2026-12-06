@@ -107,6 +107,83 @@ export interface PageMeta {
   description: string;
   ogImage?: string;
   favicon?: string;
+  canonicalUrl?: string;
+  schemaType?: 'none' | 'Product' | 'Course' | 'LocalBusiness' | 'SoftwareApplication';
+  noIndex?: boolean;
+}
+
+export interface TrackingSettings {
+  ga4Id?: string;
+  metaPixelId?: string;
+  tiktokPixelId?: string;
+  gtmId?: string;
+  headScript?: string;
+  bodyScript?: string;
+}
+
+export interface WebhookSettings {
+  enabled: boolean;
+  webhookUrl?: string;
+  telegramBotToken?: string;
+  telegramChatId?: string;
+  zaloWebhookUrl?: string;
+}
+
+export interface StickyBarWidget {
+  enabled: boolean;
+  text: string;
+  buttonLabel: string;
+  buttonHref: string;
+  backgroundColor: string;
+  textColor: string;
+  position: 'top' | 'bottom';
+}
+
+export interface FloatingCtaWidget {
+  enabled: boolean;
+  phone?: string;
+  zalo?: string;
+  messenger?: string;
+  position: 'right' | 'left';
+}
+
+export interface PopupWidget {
+  enabled: boolean;
+  trigger: 'delay' | 'exit' | 'scroll';
+  delaySeconds: number;
+  badgeText: string;
+  title: string;
+  description: string;
+  ctaLabel: string;
+  ctaHref: string;
+  imageUrl?: string;
+}
+
+export interface SocialProofItem {
+  name: string;
+  location: string;
+  action: string;
+  timeAgo: string;
+}
+
+export interface SocialProofWidget {
+  enabled: boolean;
+  intervalSeconds: number;
+  items: SocialProofItem[];
+}
+
+export interface ConversionWidgetsConfig {
+  stickyBar: StickyBarWidget;
+  floatingCta: FloatingCtaWidget;
+  popup: PopupWidget;
+  socialProof: SocialProofWidget;
+}
+
+export interface PageSettings {
+  tracking: TrackingSettings;
+  webhooks: WebhookSettings;
+  widgets: ConversionWidgetsConfig;
+  customDomain?: string;
 }
 
 export interface PageDocument {
@@ -117,6 +194,7 @@ export interface PageDocument {
   views?: number;
   meta: PageMeta;
   theme: ThemeConfig;
+  settings?: PageSettings;
   root: BlockNode[];
   createdAt: string;
   updatedAt: string;
@@ -127,6 +205,24 @@ export interface SaaSLead {
   pageId: string;
   pageName: string;
   data: Record<string, string>;
+  createdAt: string;
+}
+
+export interface WebhookLogItem {
+  id: string;
+  pageId: string;
+  targetType: string;
+  statusCode: number | null;
+  ok: boolean;
+  errorMessage?: string | null;
+  createdAt: string;
+}
+
+export interface PageVersionItem {
+  id: string;
+  pageId: string;
+  label: string;
+  document: PageDocument;
   createdAt: string;
 }
 

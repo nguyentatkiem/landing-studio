@@ -1,6 +1,6 @@
 # LandingStudio — All-in-One Drag & Drop SaaS Landing Page Builder
 
-Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engine kéo thả nhẹ với **React + `@dnd-kit` + `Zustand` + `Immer` + `Tailwind CSS`**, kết nối trực tiếp **Cloudflare Pages Functions + Cloudflare D1**.
+Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engine kéo thả nhẹ với **React + `@dnd-kit` + `Zustand` + `Immer` + `Tailwind CSS`**, chạy trên **Cloudflare Pages Functions + Cloudflare D1**.
 
 ## Tính năng đã hoàn thiện
 
@@ -9,14 +9,24 @@ Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engin
 - Visual Drag-and-Drop Editor với `@dnd-kit`, Undo/Redo 50 bước, Inline Text Editing, Layer Tree, Responsive Desktop/Tablet/Mobile, Export HTML/CSS/JS độc lập & Import/Export JSON.
 
 ### Giai đoạn 2 — Full SaaS Cloud & Kho Nội Dung Mở Rộng
-- **Cloudflare D1 Database (`landing-studio-db`) & Pages Functions API**:
-  - Đăng ký / Đăng nhập đa người dùng (mã hóa PBKDF2-SHA256 + Session Token).
-  - Đồng bộ dự án, xuất bản link `/p/:slug` công khai toàn cầu kèm đếm lượt xem và thu Lead khách hàng tự động vào D1.
-- **20 Atomic Blocks & 21 Pre-built Sections** phân loại 8 nhóm (`Navbar`, `Hero`, `Social Proof`, `Features`, `Pricing`, `FAQ Accordion`, `Conversion`, `Footer`).
-- **6 Complete Industry Templates**: SaaS Launch, Flash Sale E-Commerce, Khóa học/Workshop, Bất Động Sản, Agency B2B, Trang trắng.
-- **6 Global Theme Presets** (đổi bộ màu & font toàn trang trong 1 click).
-- **Asset Manager (Kho Media)**: Kéo thả upload ảnh tự động nén sang **WebP** siêu nhẹ (lưu D1/R2 kèm CDN cache vĩnh viễn `/api/media/:id`) + kho ảnh Stock miễn phí.
-- **Saved Personal Blocks**: Lưu bất kỳ khối nào thành khối cá nhân để tái sử dụng ở mọi dự án.
+- **Cloudflare D1 Database & Auth**: Đăng ký/Đăng nhập đa người dùng (`PBKDF2-SHA256`), đồng bộ dự án, xuất bản `/p/:slug` toàn cầu, đếm lượt xem & thu Lead CRM.
+- **20 Atomic Blocks, 21 Pre-built Sections, 6 Template ngành & 6 Theme Presets**.
+- **Asset Manager**: Upload ảnh tự động nén **WebP** + CDN Cache `/api/media/:id` + Kho ảnh Stock miễn phí.
+- **Saved Personal Blocks**: Lưu khối cá nhân để kéo thả tái sử dụng trên mọi dự án.
+
+### Giai đoạn 3 — Marketing, Chuyển đổi, Webhook & Xuất bản Nâng cao
+- **Conversion Widgets** (chạy cả trên Preview, Live Page & file HTML xuất ra):
+  - Thanh thông báo ghim (**Sticky Bar** Top/Bottom).
+  - Nút liên hệ nổi (**Floating CTA**: Hotline gọi ngay, Zalo, Messenger).
+  - **Popup chuyển đổi** (Delay X giây, Exit-Intent chuẩn bị thoát trang, hoặc Cuộn xuống 45%).
+  - **Social Proof Toast** (Thông báo khách vừa đặt hàng xoay vòng).
+- **Webhook & Thông báo Lead (Cloudflare Edge)**:
+  - Đẩy Lead tự động về **Google Sheets / Make / n8n / CRM**, **Telegram Bot** và **Zalo/Slack/Lark**.
+  - Nút **Gửi thử Webhook ngay** trong Editor + **Lịch sử gửi Webhook (Webhook Logs)** trên Dashboard.
+- **Tracking Pixel & SEO nâng cao**:
+  - 1-click dán **GA4, Meta Pixel, TikTok Pixel, Google Tag Manager**, tự động bắn sự kiện chuyển đổi `Lead` khi submit form, hỗ trợ Custom `<head>` / `<body>` code, Canonical URL, `noindex` và **Schema JSON-LD**.
+- **Custom Domain & Lịch sử Phiên bản (Versioning)**:
+  - Gắn tên miền riêng (CNAME trỏ Cloudflare Pages tự nhận diện `/api/public/by-domain`) + lưu Snapshot & **Khôi phục phiên bản cũ (1-click Rollback)**.
 
 ## Lệnh phát triển & Triển khai
 
@@ -29,5 +39,4 @@ pnpm deploy
 
 ## Lộ trình tiếp theo
 
-- **Giai đoạn 3**: Webhook tự động (Google Sheets / Telegram / Zalo), Popup / Sticky Bar / Floating CTA, Tracking Pixel (GA4, Meta, TikTok), Custom Domain SSL.
-- **Giai đoạn 4**: AI Landing Page Generator, A/B Testing, Export mã nguồn React/Next.js + Tailwind.
+- **Giai đoạn 4**: AI Landing Page Generator (tạo trang từ prompt), A/B Testing chia traffic 50/50, Export mã nguồn React/Next.js + Tailwind.

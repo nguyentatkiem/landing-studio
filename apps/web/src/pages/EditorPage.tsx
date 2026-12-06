@@ -23,11 +23,12 @@ import {
   type BlockType,
   type PageDocument,
 } from '@landing-studio/core';
-import { BlockNodeRenderer } from '@landing-studio/blocks';
+import { BlockNodeRenderer, ConversionWidgetsOverlay } from '@landing-studio/blocks';
 import { downloadTextFile, exportPageToHtml, exportPageToJson } from '@landing-studio/exporter';
 import { LeftSidebar } from '../components/editor/LeftSidebar';
 import { RightInspector } from '../components/editor/RightInspector';
 import { TopToolbar } from '../components/editor/TopToolbar';
+import { MarketingSettingsModal } from '../components/editor/MarketingSettingsModal';
 import { AssetManagerModal } from '../components/AssetManagerModal';
 import { saasApi } from '../lib/api';
 
@@ -70,6 +71,7 @@ export const EditorPage: React.FC = () => {
   const [activeDragLabel, setActiveDragLabel] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; link?: string } | null>(null);
   const [assetPickerOpen, setAssetPickerOpen] = useState(false);
+  const [marketingOpen, setMarketingOpen] = useState(false);
   const assetCallbackRef = useRef<((url: string) => void) | null>(null);
 
   const token = useWorkspaceStore((s) => s.token);
@@ -342,6 +344,7 @@ export const EditorPage: React.FC = () => {
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
       <TopToolbar
+        onOpenMarketing={() => setMarketingOpen(true)}
         onSave={handleSave}
         onPublish={handlePublish}
         onExportHtml={() => {
@@ -387,7 +390,8 @@ export const EditorPage: React.FC = () => {
               className={`mx-auto min-h-[720px] overflow-x-clip rounded-xl shadow-2xl ring-1 ring-slate-700/70 transition-all duration-200 ${canvasWidthClass}`}
             >
               {isPreview ? (
-                <div>
+                <div className="relative">
+                  <ConversionWidgetsOverlay doc={doc} previewMode={true} />
                   {doc.root.map((node) => (
                     <BlockNodeRenderer
                       key={node.id}
@@ -451,6 +455,16 @@ export const EditorPage: React.FC = () => {
           ) : null}
         </DragOverlay>
       </DndContext>
+
+      <MarketingSettingsModal
+        open={marketingOpen}
+        onClose={() => setMarketingOpen(false)}
+        onOpenAssetPicker={(cb) => {
+          assetCallbackRef.current = cb;
+          setAssetPickerOpen(true);
+        }}
+        onNotify={(msg) => showToast(msg)}
+      />
 
       <AssetManagerModal
         open={assetPickerOpen}

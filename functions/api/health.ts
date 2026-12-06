@@ -13,9 +13,10 @@ export const onRequestGet = async ({ env }: PagesContext) => {
   return json({
     status: 'ok',
     service: 'landing-studio-api',
-    phase: 2,
+    phase: 3,
     db: dbStatus,
     r2: env.ASSETS_BUCKET ? 'connected' : 'd1-fallback',
+    features: ['auth', 'd1-pages', 'leads', 'webhooks', 'versions', 'custom-domain', 'assets'],
     timestamp: new Date().toISOString(),
   });
 };

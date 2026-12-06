@@ -10,11 +10,13 @@ import {
   removeNodeById,
 } from './tree';
 import { createDefaultBlock, createPageFromTemplate } from './templates';
+import { resolvePageSettings } from './settings';
 import type {
   BlockNode,
   BlockType,
   PageDocument,
   PageMeta,
+  PageSettings,
   StyleProperties,
   ThemeConfig,
   ViewportMode,
@@ -34,8 +36,10 @@ export interface EditorState {
 
   loadDocument: (doc: PageDocument) => void;
   setPageName: (name: string) => void;
+  setPageSlug: (slug: string) => void;
   updateMeta: (meta: Partial<PageMeta>) => void;
   updateTheme: (theme: Partial<ThemeConfig>) => void;
+  updateSettings: (updater: (settings: PageSettings) => void) => void;
 
   setSelectedId: (id: string | null) => void;
   setHoveredId: (id: string | null) => void;
@@ -103,6 +107,16 @@ export const useEditorStore = create<EditorState>()(
         state.doc.updatedAt = new Date().toISOString();
       }),
 
+    setPageSlug: (slug) =>
+      set((state) => {
+        state.doc.slug = slug
+          .toLowerCase()
+          .replace(/[^a-z0-9-]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        state.isDirty = true;
+        state.doc.updatedAt = new Date().toISOString();
+      }),
+
     updateMeta: (meta) =>
       set((state) => {
         Object.assign(state.doc.meta, meta);
@@ -113,6 +127,15 @@ export const useEditorStore = create<EditorState>()(
     updateTheme: (theme) =>
       set((state) => {
         Object.assign(state.doc.theme, theme);
+        state.isDirty = true;
+        state.doc.updatedAt = new Date().toISOString();
+      }),
+
+    updateSettings: (updater) =>
+      set((state) => {
+        const resolved = resolvePageSettings(state.doc);
+        updater(resolved);
+        state.doc.settings = resolved;
         state.isDirty = true;
         state.doc.updatedAt = new Date().toISOString();
       }),
