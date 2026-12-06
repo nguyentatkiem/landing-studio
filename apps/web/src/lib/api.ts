@@ -2,9 +2,11 @@ import {
   useWorkspaceStore,
   type AbTestRecord,
   type ActivityLogItem,
+  type AffiliateDashboardData,
   type AiGeneratedCopy,
   type AnalyticsSummary,
   type AuthUser,
+  type BillingOrder,
   type BlockNode,
   type LeadStatus,
   type MediaAsset,
@@ -37,7 +39,7 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
 
 export const saasApi = {
   // Auth
-  register: (payload: { name: string; email: string; password: string }) =>
+  register: (payload: { name: string; email: string; password: string; refCode?: string }) =>
     apiFetch<{ token: string; user: AuthUser }>('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -295,6 +297,74 @@ export const saasApi = {
   removeMember: (id: string) =>
     apiFetch<{ ok: boolean }>(`/api/team/${encodeURIComponent(id)}`, {
       method: 'DELETE',
+    }),
+
+  // Phase 11: VietQR Billing, Affiliate 30% & Super Admin
+  getBilling: () =>
+    apiFetch<{
+      orders: BillingOrder[];
+      usage: { livePages: number; leadsLast30Days: number };
+      bank: { bankId: string; bankName: string; accountNo: string; accountName: string };
+    }>('/api/billing/checkout'),
+
+  createVietQrOrder: (payload: { plan: 'pro' | 'agency'; billingCycle: 'monthly' | 'yearly' }) =>
+    apiFetch<{
+      order: BillingOrder;
+      qrUrl: string;
+      bank: { bankId: string; bankName: string; accountNo: string; accountName: string };
+    }>('/api/billing/checkout', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  confirmVietQrOrder: (confirmOrderId: string) =>
+    apiFetch<{ ok: boolean; plan?: string }>('/api/billing/webhook', {
+      method: 'POST',
+      body: JSON.stringify({ confirmOrderId }),
+    }),
+
+  getAffiliate: () => apiFetch<AffiliateDashboardData>('/api/affiliate'),
+
+  getAdminOverview: () =>
+    apiFetch<{
+      kpis: {
+        totalUsers: number;
+        totalPages: number;
+        livePages: number;
+        totalLeads: number;
+        totalRevenueVnd: number;
+      };
+      users: Array<{
+        id: string;
+        email: string;
+        name: string;
+        plan: string;
+        role: string;
+        referredBy?: string | null;
+        createdAt: string;
+      }>;
+      orders: Array<{
+        id: string;
+        userId: string;
+        userEmail: string;
+        plan: string;
+        billingCycle: string;
+        amountVnd: number;
+        transferCode: string;
+        status: string;
+        createdAt: string;
+      }>;
+    }>('/api/admin/overview'),
+
+  adminUpdate: (payload: {
+    targetUserId?: string;
+    plan?: string;
+    role?: string;
+    approveOrderId?: string;
+  }) =>
+    apiFetch<{ ok: boolean }>('/api/admin/overview', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
     }),
 };
 

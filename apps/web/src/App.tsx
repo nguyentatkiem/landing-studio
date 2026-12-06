@@ -14,6 +14,9 @@ const EditorPage = lazy(() =>
 const TemplatesPage = lazy(() =>
   import('./pages/TemplatesPage').then((m) => ({ default: m.TemplatesPage }))
 );
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
+);
 
 function RouteFallback() {
   return (
@@ -47,6 +50,7 @@ export const App: React.FC = () => {
           <Route path="/register" element={<AuthPage initialMode="register" />} />
           <Route path="/templates" element={<TemplatesPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="/editor/:id" element={<EditorPage />} />
           <Route path="/p/:slug" element={<LivePage />} />
           <Route path="/preview/:id" element={<LivePage />} />

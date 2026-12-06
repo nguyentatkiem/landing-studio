@@ -371,7 +371,35 @@ export interface AuthUser {
   email: string;
   name: string;
   plan: string;
+  role?: 'user' | 'admin';
   createdAt: string;
+}
+
+export interface BillingOrder {
+  id: string;
+  plan: string;
+  billingCycle: 'monthly' | 'yearly';
+  amountVnd: number;
+  transferCode: string;
+  status: 'pending' | 'paid' | 'cancelled';
+  provider: string;
+  paidAt?: string | null;
+  createdAt: string;
+}
+
+export interface AffiliateDashboardData {
+  code: string;
+  commissionRate: number;
+  totalReferrals: number;
+  totalEarnedVnd: number;
+  referrals: Array<{
+    id: string;
+    referredEmail: string;
+    referredName: string;
+    commissionVnd: number;
+    status: string;
+    createdAt: string;
+  }>;
 }
 
 export interface MediaAsset {

@@ -1,4 +1,5 @@
 export * from './types';
+export * from './plans';
 export * from './settings';
 export * from './tree';
 export * from './templates';

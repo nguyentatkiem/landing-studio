@@ -11,6 +11,7 @@ import {
   FilePlus2,
   FlaskConical,
   Folder,
+  Gift,
   Globe,
   Images,
   Layers,
@@ -44,6 +45,7 @@ import { AuthModal } from '../components/AuthModal';
 import { QrShareModal } from '../components/QrShareModal';
 import { TemplateMarketplaceModal } from '../components/TemplateMarketplaceModal';
 import { AccountSettingsModal } from '../components/dashboard/AccountSettingsModal';
+import { AffiliatePanel } from '../components/dashboard/AffiliatePanel';
 import { AnalyticsPanel } from '../components/dashboard/AnalyticsPanel';
 import { LeadCrmPanel } from '../components/dashboard/LeadCrmPanel';
 import { TeamWorkspacePanel } from '../components/dashboard/TeamWorkspacePanel';
@@ -51,7 +53,7 @@ import { saasApi, syncWorkspaceFromCloud } from '../lib/api';
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'pages' | 'analytics' | 'leads' | 'assets' | 'ab' | 'team'>('pages');
+  const [activeTab, setActiveTab] = useState<'pages' | 'analytics' | 'leads' | 'assets' | 'ab' | 'team' | 'affiliate'>('pages');
   const [search, setSearch] = useState('');
   const [projectFilter, setProjectFilter] = useState<'all' | 'live' | 'draft' | 'favorite'>('all');
   const [folderFilter, setFolderFilter] = useState<string>('all');
@@ -233,6 +235,15 @@ export const DashboardPage: React.FC = () => {
           <div className="flex items-center gap-2">
             {user ? (
               <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-2.5 py-1.5">
+                {user.role === 'admin' && (
+                  <Link
+                    to="/admin"
+                    title="Super Admin SaaS"
+                    className="rounded-lg bg-amber-500/20 px-2 py-1 text-[10px] font-black text-amber-300 hover:bg-amber-500 hover:text-slate-950"
+                  >
+                    ADMIN
+                  </Link>
+                )}
                 <Cloud className="h-4 w-4 text-emerald-400" />
                 <div className="hidden text-left sm:block">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-white">
@@ -421,6 +432,15 @@ export const DashboardPage: React.FC = () => {
               }`}
             >
               <Shield className="h-4 w-4" /> Team & Nhật ký
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('affiliate')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                activeTab === 'affiliate' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Gift className="h-4 w-4" /> Affiliate 30%
             </button>
           </div>
 
@@ -725,6 +745,9 @@ export const DashboardPage: React.FC = () => {
         )}
         {/* Team Collaboration & Activity Logs Tab (Phase 10) */}
         {activeTab === 'team' && <TeamWorkspacePanel />}
+
+        {/* Affiliate 30% Partner Dashboard (Phase 11) */}
+        {activeTab === 'affiliate' && <AffiliatePanel />}
       </main>
 
       <TemplateMarketplaceModal

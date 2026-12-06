@@ -13,12 +13,16 @@ export const onRequestGet = async ({ env }: PagesContext) => {
   return json({
     status: 'ok',
     service: 'landing-studio-api',
-    phase: 10,
+    phase: 11,
     db: dbStatus,
     ai: env.AI ? 'connected' : 'fallback',
     r2: env.ASSETS_BUCKET ? 'connected' : 'd1-fallback',
     features: [
       'auth',
+      'vietqr-billing',
+      'plan-quotas',
+      'affiliate-30',
+      'super-admin',
       'saas-homepage',
       'dedicated-auth-pages',
       'public-templates-gallery',

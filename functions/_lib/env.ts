@@ -47,6 +47,7 @@ export interface AuthUser {
   email: string;
   name: string;
   plan: string;
+  role: 'user' | 'admin';
   createdAt: string;
 }
 
@@ -104,7 +105,7 @@ export async function getAuthUser(request: Request, env: Env): Promise<AuthUser 
   if (!token || !env.DB) return null;
 
   const row = await env.DB.prepare(
-    `SELECT u.id, u.email, u.name, u.plan, u.created_at as createdAt, s.expires_at as expiresAt
+    `SELECT u.id, u.email, u.name, u.plan, u.role, u.created_at as createdAt, s.expires_at as expiresAt
      FROM sessions s
      INNER JOIN users u ON u.id = s.user_id
      WHERE s.token = ?1`
@@ -123,6 +124,7 @@ export async function getAuthUser(request: Request, env: Env): Promise<AuthUser 
     email: row.email,
     name: row.name,
     plan: row.plan,
+    role: (row.role === 'admin' ? 'admin' : 'user'),
     createdAt: row.createdAt,
   };
 }

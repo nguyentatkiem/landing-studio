@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   BarChart3,
@@ -165,10 +165,22 @@ const TESTIMONIALS = [
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const user = useWorkspaceStore((s) => s.user);
   const token = useWorkspaceStore((s) => s.token);
   const createProject = useWorkspaceStore((s) => s.createProject);
   const saveProject = useWorkspaceStore((s) => s.saveProject);
+
+  useEffect(() => {
+    const ref = searchParams.get('ref');
+    if (ref) {
+      try {
+        localStorage.setItem('ls_ref_code', ref.trim().toUpperCase());
+      } catch {
+        // ignore
+      }
+    }
+  }, [searchParams]);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroPreviewVp, setHeroPreviewVp] = useState<'desktop' | 'mobile'>('desktop');

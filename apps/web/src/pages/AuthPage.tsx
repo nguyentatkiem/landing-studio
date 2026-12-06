@@ -38,6 +38,17 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode }) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const nextPath = searchParams.get('next') || '/dashboard';
+  const refParam = searchParams.get('ref');
+
+  useEffect(() => {
+    if (refParam) {
+      try {
+        localStorage.setItem('ls_ref_code', refParam.trim().toUpperCase());
+      } catch {
+        // ignore
+      }
+    }
+  }, [refParam]);
 
   const user = useWorkspaceStore((s) => s.user);
   const setAuth = useWorkspaceStore((s) => s.setAuth);
@@ -68,9 +79,16 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode }) => {
     setError(null);
     setLoading(true);
     try {
+      const storedRef = (() => {
+        try {
+          return localStorage.getItem('ls_ref_code') || undefined;
+        } catch {
+          return undefined;
+        }
+      })();
       const res =
         mode === 'register'
-          ? await saasApi.register({ name: name.trim(), email: email.trim(), password })
+          ? await saasApi.register({ name: name.trim(), email: email.trim(), password, refCode: storedRef })
           : await saasApi.login({ email: email.trim(), password });
       setAuth(res.user, res.token);
       await syncWorkspaceFromCloud();

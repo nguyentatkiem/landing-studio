@@ -72,6 +72,21 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
       return errorJson('Không có quyền chỉnh sửa trang này', 403);
     }
 
+    // Phase 11: Enforce Starter plan live page quota (max 3 live pages on free plan)
+    if (doc.status === 'published' && user.plan === 'free') {
+      const liveCnt = await env.DB.prepare(
+        `SELECT COUNT(*) as cnt FROM pages WHERE user_id = ?1 AND status = 'published' AND id != ?2`
+      )
+        .bind(user.id, doc.id)
+        .first<{ cnt: number }>();
+      if ((liveCnt?.cnt || 0) >= 3) {
+        return errorJson(
+          'Gói Starter miễn phí giới hạn tối đa 3 trang đang Live. Vui lòng nâng cấp gói Pro bằng VietQR để xuất bản không giới hạn!',
+          402
+        );
+      }
+    }
+
     const payload = JSON.stringify({ ...doc, slug, updatedAt: now });
 
     if (existing) {

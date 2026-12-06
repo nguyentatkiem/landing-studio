@@ -17,7 +17,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     }
 
     const user = await env.DB.prepare(
-      `SELECT id, email, name, plan, password_hash as passwordHash, salt, created_at as createdAt
+      `SELECT id, email, name, plan, role, password_hash as passwordHash, salt, created_at as createdAt
        FROM users WHERE email = ?1`
     )
       .bind(email)
@@ -26,6 +26,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
         email: string;
         name: string;
         plan: string;
+        role: string | null;
         passwordHash: string;
         salt: string;
         createdAt: string;
@@ -48,6 +49,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
         email: user.email,
         name: user.name,
         plan: user.plan,
+        role: user.role === 'admin' ? 'admin' : 'user',
         createdAt: user.createdAt,
       },
     });
