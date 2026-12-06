@@ -1,6 +1,15 @@
 import { errorJson, json, randomHex, type PagesContext } from '../../../_lib/env';
 import { dispatchLeadWebhooks } from '../../../_lib/webhooks';
 
+function extractPhone(data: Record<string, string>): string | null {
+  for (const [k, v] of Object.entries(data)) {
+    if (/(phone|sdt|tel|điện thoại|zalo)/i.test(k) && v && v.trim()) {
+      return v.replace(/[\s.-]/g, '').replace(/^\+84/, '0');
+    }
+  }
+  return null;
+}
+
 export const onRequestPost = async ({ request, env, params }: PagesContext<{ slug: string }>) => {
   if (!env.DB) return errorJson('Database chưa kết nối', 503);
 
@@ -23,7 +32,34 @@ export const onRequestPost = async ({ request, env, params }: PagesContext<{ slu
       utmCampaign?: string;
       device?: string;
     };
-    const leadData = body.data || {};
+    const rawData = body.data || {};
+
+    // Phase 12 Anti-Spam 1: Silent honeypot bot trap
+    if (rawData._hp && String(rawData._hp).trim().length > 0) {
+      return json({ ok: true, id: 'filtered_bot' }, 200);
+    }
+    const leadData: Record<string, string> = {};
+    for (const [k, v] of Object.entries(rawData)) {
+      if (k !== '_hp') leadData[k] = String(v ?? '').slice(0, 500);
+    }
+
+    // Phase 12 Anti-Spam 2: Duplicate phone throttle (10 min window per page)
+    const phone = extractPhone(leadData);
+    if (phone && phone.length >= 9) {
+      const tenMinAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      const recent = await env.DB.prepare(
+        `SELECT id FROM leads WHERE page_id = ?1 AND created_at >= ?2 AND data_json LIKE ?3 LIMIT 1`
+      )
+        .bind(page.id, tenMinAgo, `%${phone}%`)
+        .first();
+      if (recent && !leadData._isUpsell) {
+        return errorJson(
+          'Số điện thoại này vừa gửi đăng ký cách đây ít phút. Nhân viên đang liên hệ với bạn!',
+          429
+        );
+      }
+    }
+
     const leadId = `lead_${randomHex(8)}`;
     const now = new Date().toISOString();
     const utmSource = (body.utmSource || 'direct').slice(0, 64);
@@ -52,7 +88,6 @@ export const onRequestPost = async ({ request, env, params }: PagesContext<{ slu
       )
       .run();
 
-    // Also record form_submit event for funnel analytics
     await env.DB.prepare(
       `INSERT INTO page_events (id, page_id, user_id, event_type, utm_source, utm_medium, utm_campaign, device, referrer, country, created_at)
        VALUES (?1, ?2, ?3, 'form_submit', ?4, ?5, ?6, ?7, '', ?8, ?9)`
@@ -70,7 +105,6 @@ export const onRequestPost = async ({ request, env, params }: PagesContext<{ slu
       )
       .run();
 
-    // Track A/B conversion counter if visitor came from an active A/B test
     if (body.abTestId && (body.variant === 'A' || body.variant === 'B')) {
       const col = body.variant === 'B' ? 'leads_b' : 'leads_a';
       await env.DB.prepare(`UPDATE ab_tests SET ${col} = ${col} + 1 WHERE id = ?1`)
@@ -85,6 +119,7 @@ export const onRequestPost = async ({ request, env, params }: PagesContext<{ slu
       pageName: page.name,
       slug: page.slug,
       webhooks: parsedDoc?.settings?.webhooks,
+      posConnectors: parsedDoc?.settings?.posConnectors,
       leadData: enrichedData,
     });
 

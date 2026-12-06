@@ -80,6 +80,30 @@ Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engin
 - **Team Workspace & Activity Logs (`/api/team`)**: Mời thành viên phân quyền `Admin`/`Editor`/`Viewer` + nhật ký hoạt động trên Cloudflare D1.
 - **Vite Code-Splitting & Route Lazy Loading**: Chia nhỏ bundle vendor & dữ liệu 54 template giúp tải trang cực nhanh.
 
+### Giai đoạn 11 — Thương Mại Hóa SaaS, Thanh Toán VietQR, Quota, Affiliate 30% & Super Admin
+- **Thanh toán tự động VietQR + SePay/Casso Webhook** (`/api/billing/checkout`, `/api/billing/webhook`): Tạo mã QR chuyển khoản động, kiểm soát quota gói `Starter` / `Pro` / `Agency`.
+- **Chương trình Đối tác Affiliate 30%** (`/api/affiliate`): Tự cấp mã giới thiệu `?ref=CODE`, tự động tính hoa hồng 30% khi khách nâng gói.
+- **Super Admin Control Tower (`/admin`)**: Quản trị doanh thu, duyệt đơn VietQR, quản lý người dùng và nâng gói.
+
+### Giai đoạn 12 — TMĐT Việt Nam Chuyên Sâu (Tỉnh/Huyện/Xã + VietQR), Ads DTR, Funnel Upsell & Anti-Spam
+- **Block #36 `vn-checkout`**: Form đặt hàng TMĐT VN có chọn **Tỉnh/Thành → Quận/Huyện → Phường/Xã**, kiểm tra SĐT VN (`03/05/07/08/09`), tính Freeship tự động, chọn COD hoặc quét VietQR ngay trên trang.
+- **Dynamic Text Replacement (DTR)**: Tự động thay tiêu đề/nội dung theo từ khóa Ads (`{{kw|...}}`, `{{city|...}}`).
+- **Multi-Step Funnel & 1-Click Upsell**: Popup Upsell đếm ngược xuất hiện ngay sau khi đặt hàng + chuyển hướng trang Cảm ơn.
+- **Anti-Spam Lead Guard**: Honeypot chống bot + chặn trùng SĐT trong 10 phút.
+
+### Giai đoạn 13 — AI Thế Hệ Mới (URL Cloner, Flux Image Generator & AI Sales Chatbot 24/7)
+- **Clone từ URL bất kỳ (`/api/ai/clone-url`)**: Dán link website/sản phẩm → AI trích xuất & dựng lại Landing Page kéo thả.
+- **Tạo ảnh AI Flux (`/api/ai/generate-image`)**: Sinh ảnh quảng cáo ngay trong Kho Media bằng Cloudflare Workers AI (`flux-1-schnell`).
+- **AI Sales Chatbot 24/7 (`/api/public/:slug/chat`)**: Bong bóng tư vấn AI đọc hiểu nội dung trang + xin SĐT đẩy thẳng vào CRM.
+
+### Giai đoạn 14 — Click Heatmap, Scroll Depth & Global Header/Footer Sync
+- **Click Heatmap & Scroll Depth Retention (`/api/public/:slug/heatmap`, `/api/analytics/heatmap`)**: Bản đồ nhiệt tọa độ click & biểu đồ độ sâu cuộn trang (`25/50/75/100%`) ngay trong Analytics Pro.
+- **Global Navbar & Footer Sync**: 1-click đồng bộ Header/Footer sang toàn bộ dự án khác trong Workspace.
+
+### Giai đoạn 15 — Kết Nối POS Việt Nam (Pancake/Haravan/Sapo/KiotViet/Zalo ZNS) & Khôi Phục Mật Khẩu
+- **POS & ZNS Connectors**: Payload chuẩn cho **Pancake POS**, **Haravan/Sapo**, **KiotViet** và **Zalo OA ZNS**.
+- **Khôi phục mật khẩu (`/api/auth/forgot-password`)**: Luồng Quên mật khẩu an toàn ngay trên trang `/login`.
+
 ## Lệnh phát triển & Triển khai
 
 ```bash

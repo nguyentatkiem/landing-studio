@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import {
   Activity,
+  Bot,
   CheckCircle2,
+  Flame,
   Globe,
   History,
   Image as ImageIcon,
   Layers,
   Loader2,
   Megaphone,
+  Plug,
   Plus,
   RotateCcw,
   Save,
@@ -40,7 +43,9 @@ export const MarketingSettingsModal: React.FC<MarketingSettingsModalProps> = ({
   onOpenAssetPicker,
   onNotify,
 }) => {
-  const [tab, setTab] = useState<'widgets' | 'popups' | 'webhooks' | 'tracking' | 'seo' | 'domain'>('widgets');
+  const [tab, setTab] = useState<
+    'widgets' | 'popups' | 'funnel' | 'chatbot' | 'webhooks' | 'pos' | 'tracking' | 'seo' | 'domain'
+  >('widgets');
   const [testingWebhook, setTestingWebhook] = useState(false);
   const [testResults, setTestResults] = useState<
     Array<{ targetType: string; ok: boolean; statusCode: number | null; errorMessage?: string }> | null
@@ -124,7 +129,10 @@ export const MarketingSettingsModal: React.FC<MarketingSettingsModalProps> = ({
   const tabs = [
     { id: 'widgets', label: 'Chuyển đổi & Popup', icon: Megaphone },
     { id: 'popups', label: 'Multi-Popup Builder', icon: Layers },
+    { id: 'funnel', label: 'Funnel Upsell & DTR', icon: Flame },
+    { id: 'chatbot', label: 'AI Chatbot 24/7', icon: Bot },
     { id: 'webhooks', label: 'Webhook & Telegram', icon: Webhook },
+    { id: 'pos', label: 'POS VN (Pancake/ZNS)', icon: Plug },
     { id: 'tracking', label: 'Tracking & Pixel', icon: Activity },
     { id: 'seo', label: 'SEO & Schema', icon: Search },
     { id: 'domain', label: 'Domain & Phiên bản', icon: Globe },
@@ -137,7 +145,7 @@ export const MarketingSettingsModal: React.FC<MarketingSettingsModalProps> = ({
         <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
           <div>
             <h2 className="text-base font-extrabold text-white">
-              Marketing, Tích hợp & Xuất bản Nâng cao (Phase 3)
+              Marketing, Funnel Upsell, AI Chatbot & Tích Hợp POS VN
             </h2>
             <p className="text-xs text-slate-400">
               Cấu hình áp dụng đồng thời cho Trang Live (<code>/p/{doc.slug}</code>) và file Xuất HTML
@@ -1130,6 +1138,337 @@ export const MarketingSettingsModal: React.FC<MarketingSettingsModalProps> = ({
                       ))}
                     </div>
                   )}
+                </section>
+              </div>
+            )}
+
+            {/* PHASE 12: FUNNEL UPSELL & DYNAMIC TEXT REPLACEMENT (DTR) */}
+            {tab === 'funnel' && (
+              <div className="space-y-5">
+                <section className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-bold text-white">
+                        1. Phễu Upsell 1-Click Sau Khi Đặt Hàng (ClickFunnels Style)
+                      </h3>
+                      <p className="text-slate-400">
+                        Bật Popup ưu đãi mua thêm giảm sâu xuất hiện ngay khi khách vừa điền Form (tăng 30–60% AOV)
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(settings.funnel?.upsellEnabled)}
+                      onChange={(e) =>
+                        updateSettings((s) => {
+                          s.funnel = { ...(s.funnel || {}), upsellEnabled: e.target.checked };
+                        })
+                      }
+                      className="h-5 w-5 accent-indigo-500"
+                    />
+                  </div>
+
+                  {settings.funnel?.upsellEnabled && (
+                    <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
+                      <div className="sm:col-span-2">
+                        <label className="mb-1 block text-slate-400">Tiêu đề ưu đãi Upsell</label>
+                        <input
+                          type="text"
+                          value={settings.funnel.upsellTitle || ''}
+                          onChange={(e) =>
+                            updateSettings((s) => {
+                              s.funnel = { ...(s.funnel || {}), upsellTitle: e.target.value };
+                            })
+                          }
+                          placeholder="Mua thêm Combo VIP giảm 50% chỉ 199K!"
+                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="mb-1 block text-slate-400">Mô tả ngắn</label>
+                        <textarea
+                          rows={2}
+                          value={settings.funnel.upsellSubtitle || ''}
+                          onChange={(e) =>
+                            updateSettings((s) => {
+                              s.funnel = { ...(s.funnel || {}), upsellSubtitle: e.target.value };
+                            })
+                          }
+                          placeholder="Thêm vào đơn vừa đặt chỉ với 1 chạm, miễn phí vận chuyển!"
+                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-slate-400">Giá Upsell</label>
+                        <input
+                          type="text"
+                          value={settings.funnel.upsellPrice || ''}
+                          onChange={(e) =>
+                            updateSettings((s) => {
+                              s.funnel = { ...(s.funnel || {}), upsellPrice: e.target.value };
+                            })
+                          }
+                          placeholder="199.000đ"
+                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-slate-400">Giá gốc gạch ngang</label>
+                        <input
+                          type="text"
+                          value={settings.funnel.upsellOriginalPrice || ''}
+                          onChange={(e) =>
+                            updateSettings((s) => {
+                              s.funnel = { ...(s.funnel || {}), upsellOriginalPrice: e.target.value };
+                            })
+                          }
+                          placeholder="450.000đ"
+                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="border-t border-slate-800 pt-3">
+                    <label className="mb-1 block text-slate-400">
+                      Link chuyển hướng trang Cảm Ơn (Thank You Page URL — tùy chọn)
+                    </label>
+                    <input
+                      type="url"
+                      value={settings.funnel?.thankYouRedirectUrl || ''}
+                      onChange={(e) =>
+                        updateSettings((s) => {
+                          s.funnel = { ...(s.funnel || {}), thankYouRedirectUrl: e.target.value };
+                        })
+                      }
+                      placeholder="https://landing-studio-eoi.pages.dev/p/cam-on"
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    />
+                  </div>
+                </section>
+
+                <section className="rounded-2xl border border-indigo-500/30 bg-indigo-500/10 p-4">
+                  <h3 className="text-sm font-bold text-indigo-200">
+                    2. Cá Nhân Hóa Tiêu Đề Theo Từ Khóa Ads (Dynamic Text Replacement)
+                  </h3>
+                  <p className="mt-1 leading-relaxed text-slate-300">
+                    Chèn cú pháp <code>{'{{kw|Mặc định}}'}</code> hoặc <code>{'{{city|Toàn Quốc}}'}</code> vào bất kỳ Tiêu đề, Đoạn văn hay Nút bấm nào trên Canvas. Khi chạy quảng cáo Google/Facebook với link:
+                  </p>
+                  <div className="mt-2 rounded-lg bg-slate-950 p-2.5 font-mono text-[11px] text-emerald-300">
+                    /p/{doc.slug}?kw=Nha+Khoa+Quận+1&amp;city=TP.HCM
+                  </div>
+                  <p className="mt-2 text-slate-400">
+                    Hệ thống tự động thay chữ hiển thị tương ứng theo đúng từ khóa khách hàng vừa tìm kiếm!
+                  </p>
+                </section>
+              </div>
+            )}
+
+            {/* PHASE 13: AI SALES CHATBOT 24/7 */}
+            {tab === 'chatbot' && (
+              <div className="space-y-4">
+                <section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-bold text-white">
+                        🤖 Trợ Lý AI Tư Vấn Chốt Đơn 24/7 (Cloudflare Workers AI)
+                      </h3>
+                      <p className="text-slate-400">
+                        Bong bóng Chat AI tự đọc hiểu toàn bộ nội dung Landing Page để trả lời giá/bảo hành & xin SĐT đẩy vào CRM
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(settings.aiChatbot?.enabled)}
+                      onChange={(e) =>
+                        updateSettings((s) => {
+                          s.aiChatbot = {
+                            botName: s.aiChatbot?.botName || 'Trợ Lý AI 24/7',
+                            welcomeMessage:
+                              s.aiChatbot?.welcomeMessage ||
+                              'Xin chào! Bạn cần tư vấn giá ưu đãi hay thông tin chi tiết về sản phẩm này?',
+                            knowledgeBase: s.aiChatbot?.knowledgeBase || '',
+                            ...s.aiChatbot,
+                            enabled: e.target.checked,
+                          };
+                        })
+                      }
+                      className="h-5 w-5 accent-indigo-500"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-slate-400">Tên trợ lý AI</label>
+                      <input
+                        type="text"
+                        value={settings.aiChatbot?.botName || 'Trợ Lý AI 24/7'}
+                        onChange={(e) =>
+                          updateSettings((s) => {
+                            s.aiChatbot = {
+                              enabled: s.aiChatbot?.enabled ?? false,
+                              welcomeMessage: s.aiChatbot?.welcomeMessage || '',
+                              ...s.aiChatbot,
+                              botName: e.target.value,
+                            };
+                          })
+                        }
+                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-slate-400">Màu bong bóng chat</label>
+                      <input
+                        type="color"
+                        value={settings.aiChatbot?.primaryColor || doc.theme.primaryColor}
+                        onChange={(e) =>
+                          updateSettings((s) => {
+                            s.aiChatbot = {
+                              enabled: s.aiChatbot?.enabled ?? false,
+                              botName: s.aiChatbot?.botName || 'Trợ Lý AI 24/7',
+                              welcomeMessage: s.aiChatbot?.welcomeMessage || '',
+                              ...s.aiChatbot,
+                              primaryColor: e.target.value,
+                            };
+                          })
+                        }
+                        className="h-9 w-16 rounded-lg border border-slate-700 bg-slate-950"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-slate-400">Lời chào mở đầu</label>
+                      <input
+                        type="text"
+                        value={settings.aiChatbot?.welcomeMessage || ''}
+                        onChange={(e) =>
+                          updateSettings((s) => {
+                            s.aiChatbot = {
+                              enabled: s.aiChatbot?.enabled ?? false,
+                              botName: s.aiChatbot?.botName || 'Trợ Lý AI 24/7',
+                              ...s.aiChatbot,
+                              welcomeMessage: e.target.value,
+                            };
+                          })
+                        }
+                        placeholder="Chào bạn! Mình có thể hỗ trợ báo giá & ưu đãi hôm nay cho bạn nhé."
+                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-slate-400">
+                        Kiến thức sản phẩm bổ sung cho AI (Bảng giá chi tiết, chính sách ship, khuyến mãi)
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={settings.aiChatbot?.knowledgeBase || ''}
+                        onChange={(e) =>
+                          updateSettings((s) => {
+                            s.aiChatbot = {
+                              enabled: s.aiChatbot?.enabled ?? false,
+                              botName: s.aiChatbot?.botName || 'Trợ Lý AI 24/7',
+                              welcomeMessage: s.aiChatbot?.welcomeMessage || '',
+                              ...s.aiChatbot,
+                              knowledgeBase: e.target.value,
+                            };
+                          })
+                        }
+                        placeholder="VD: Freeship đơn từ 500K, giao nội thành HN/HCM trong 2h, bảo hành 1 đổi 1 12 tháng..."
+                        className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white"
+                      />
+                    </div>
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* PHASE 15: VIETNAMESE POS & ZNS ECOSYSTEM CONNECTORS */}
+            {tab === 'pos' && (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-emerald-200">
+                  Tự động đồng bộ đơn hàng từ Landing Page sang các phần mềm bán hàng Việt Nam & gửi tin nhắn xác nhận Zalo OA ZNS ngay khi khách bấm Đặt hàng.
+                </div>
+
+                <section className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                  <h3 className="text-sm font-bold text-white">1. Pancake POS (Đẩy đơn tự động)</h3>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <input
+                      type="url"
+                      value={settings.posConnectors?.pancakeWebhookUrl || ''}
+                      onChange={(e) =>
+                        updateSettings((s) => {
+                          s.posConnectors = { ...(s.posConnectors || {}), pancakeWebhookUrl: e.target.value };
+                        })
+                      }
+                      placeholder="https://pos.pages.fm/api/v1/shops/{shop_id}/orders"
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    />
+                    <input
+                      type="text"
+                      value={settings.posConnectors?.pancakeApiKey || ''}
+                      onChange={(e) =>
+                        updateSettings((s) => {
+                          s.posConnectors = { ...(s.posConnectors || {}), pancakeApiKey: e.target.value };
+                        })
+                      }
+                      placeholder="Pancake API Key (x-api-key)"
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    />
+                  </div>
+                </section>
+
+                <section className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                  <h3 className="text-sm font-bold text-white">2. Haravan / Sapo & KiotViet</h3>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <input
+                      type="url"
+                      value={settings.posConnectors?.haravanSapoWebhookUrl || ''}
+                      onChange={(e) =>
+                        updateSettings((s) => {
+                          s.posConnectors = { ...(s.posConnectors || {}), haravanSapoWebhookUrl: e.target.value };
+                        })
+                      }
+                      placeholder="Haravan / Sapo Order Webhook URL"
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    />
+                    <input
+                      type="url"
+                      value={settings.posConnectors?.kiotVietWebhookUrl || ''}
+                      onChange={(e) =>
+                        updateSettings((s) => {
+                          s.posConnectors = { ...(s.posConnectors || {}), kiotVietWebhookUrl: e.target.value };
+                        })
+                      }
+                      placeholder="KiotViet Order Sync Webhook URL"
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    />
+                  </div>
+                </section>
+
+                <section className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                  <h3 className="text-sm font-bold text-white">3. Zalo OA ZNS (Tin nhắn xác nhận đơn)</h3>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <input
+                      type="url"
+                      value={settings.posConnectors?.zaloZnsWebhookUrl || ''}
+                      onChange={(e) =>
+                        updateSettings((s) => {
+                          s.posConnectors = { ...(s.posConnectors || {}), zaloZnsWebhookUrl: e.target.value };
+                        })
+                      }
+                      placeholder="Zalo ZNS Gateway / Make / n8n Endpoint"
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    />
+                    <input
+                      type="text"
+                      value={settings.posConnectors?.zaloZnsTemplateId || ''}
+                      onChange={(e) =>
+                        updateSettings((s) => {
+                          s.posConnectors = { ...(s.posConnectors || {}), zaloZnsTemplateId: e.target.value };
+                        })
+                      }
+                      placeholder="ZNS Template ID (VD: 284910)"
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    />
+                  </div>
                 </section>
               </div>
             )}

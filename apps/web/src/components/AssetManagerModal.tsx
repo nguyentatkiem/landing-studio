@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Check, Copy, ImagePlus, Loader2, Sparkles, Trash2, UploadCloud, X } from 'lucide-react';
+import { Check, Copy, ImagePlus, Loader2, Sparkles, Trash2, UploadCloud, Wand2, X } from 'lucide-react';
 import { createNodeId, useWorkspaceStore } from '@landing-studio/core';
 import { compressImageToWebP, saasApi } from '../lib/api';
 
@@ -62,7 +62,9 @@ interface AssetManagerPanelProps {
 
 export const AssetManagerPanel: React.FC<AssetManagerPanelProps> = ({ onSelectUrl }) => {
   const fileRef = useRef<HTMLInputElement>(null);
-  const [tab, setTab] = useState<'uploads' | 'stock'>('uploads');
+  const [tab, setTab] = useState<'uploads' | 'stock' | 'ai'>('uploads');
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [generatingAi, setGeneratingAi] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -114,6 +116,23 @@ export const AssetManagerPanel: React.FC<AssetManagerPanelProps> = ({ onSelectUr
       } catch {
         // ignore
       }
+    }
+  };
+
+  const handleGenerateAiImage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!aiPrompt.trim()) return;
+    setError(null);
+    setGeneratingAi(true);
+    try {
+      const { asset } = await saasApi.aiGenerateImage(aiPrompt.trim());
+      addAsset(asset);
+      setAiPrompt('');
+      setTab('uploads');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Lỗi AI sinh ảnh, vui lòng thử lại');
+    } finally {
+      setGeneratingAi(false);
     }
   };
 
@@ -187,7 +206,40 @@ export const AssetManagerPanel: React.FC<AssetManagerPanelProps> = ({ onSelectUr
         >
           <Sparkles className="h-3.5 w-3.5" /> Kho Stock miễn phí ({STOCK_LIBRARY.length})
         </button>
+        <button
+          type="button"
+          onClick={() => setTab('ai')}
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${
+            tab === 'ai' ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <Wand2 className="h-3.5 w-3.5" /> Tạo ảnh AI (Flux)
+        </button>
       </div>
+
+      {tab === 'ai' && (
+        <form onSubmit={handleGenerateAiImage} className="space-y-3 rounded-2xl border border-fuchsia-500/30 bg-fuchsia-950/20 p-4">
+          <div className="text-xs font-extrabold text-white">
+            ✨ Sinh ảnh quảng cáo & Banner bằng Cloudflare Workers AI (Flux-1-Schnell)
+          </div>
+          <textarea
+            rows={3}
+            required
+            value={aiPrompt}
+            onChange={(e) => setAiPrompt(e.target.value)}
+            placeholder="Mô tả ảnh bằng tiếng Anh hoặc tiếng Việt (VD: Luxury skincare serum bottle on marble podium with warm sunlight, studio product photography)..."
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white outline-none focus:border-fuchsia-500"
+          />
+          <button
+            type="submit"
+            disabled={generatingAi}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
+          >
+            {generatingAi ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
+            {generatingAi ? 'AI đang vẽ ảnh...' : 'Tạo ảnh & Lưu vào Kho Media'}
+          </button>
+        </form>
+      )}
 
       {/* Uploads Grid */}
       {tab === 'uploads' && (

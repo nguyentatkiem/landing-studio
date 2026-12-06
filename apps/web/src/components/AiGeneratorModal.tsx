@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, Sparkles, Wand2, X } from 'lucide-react';
+import { Globe, Loader2, Sparkles, Wand2, X } from 'lucide-react';
 import { buildPageFromAiCopy, useWorkspaceStore } from '@landing-studio/core';
 import { saasApi } from '../lib/api';
 
@@ -17,6 +17,8 @@ interface AiGeneratorModalProps {
 
 export const AiGeneratorModal: React.FC<AiGeneratorModalProps> = ({ open, onClose }) => {
   const navigate = useNavigate();
+  const [mode, setMode] = useState<'prompt' | 'url'>('prompt');
+  const [sourceUrl, setSourceUrl] = useState('');
   const [prompt, setPrompt] = useState('');
   const [industry, setIndustry] = useState('saas');
   const [tone, setTone] = useState('chuyên nghiệp, thuyết phục cao');
@@ -31,16 +33,20 @@ export const AiGeneratorModal: React.FC<AiGeneratorModalProps> = ({ open, onClos
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!prompt.trim()) return;
+    if (mode === 'prompt' && !prompt.trim()) return;
+    if (mode === 'url' && !sourceUrl.trim()) return;
     setError(null);
     setLoading(true);
     try {
-      const { copy } = await saasApi.aiGeneratePage({
-        prompt: prompt.trim(),
-        industry,
-        tone,
-        language,
-      });
+      const { copy } =
+        mode === 'url'
+          ? await saasApi.aiCloneUrl({ url: sourceUrl.trim(), language })
+          : await saasApi.aiGeneratePage({
+              prompt: prompt.trim(),
+              industry,
+              tone,
+              language,
+            });
       const generatedDoc = buildPageFromAiCopy(copy);
       saveProject(generatedDoc);
       if (token) {
@@ -53,6 +59,7 @@ export const AiGeneratorModal: React.FC<AiGeneratorModalProps> = ({ open, onClos
       }
       onClose();
       setPrompt('');
+      setSourceUrl('');
       navigate(`/editor/${generatedDoc.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Lỗi AI tạo trang, vui lòng thử lại');
@@ -88,41 +95,84 @@ export const AiGeneratorModal: React.FC<AiGeneratorModalProps> = ({ open, onClos
         </div>
 
         <form onSubmit={handleGenerate} className="space-y-4 p-5 text-xs">
+          {/* Mode Switcher: Prompt vs URL Cloner (Phase 13) */}
+          <div className="grid grid-cols-2 rounded-xl border border-slate-800 bg-slate-950 p-1">
+            <button
+              type="button"
+              onClick={() => setMode('prompt')}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
+                mode === 'prompt' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" /> Tạo từ Mô tả AI
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('url')}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
+                mode === 'url' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Globe className="h-3.5 w-3.5" /> Clone từ URL Website
+            </button>
+          </div>
+
           {error && (
             <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-rose-300">
               {error}
             </div>
           )}
 
-          <div>
-            <label className="mb-1.5 block font-semibold text-slate-200">
-              Bạn muốn bán sản phẩm / dịch vụ gì? (Càng chi tiết AI viết càng hay)
-            </label>
-            <textarea
-              rows={4}
-              required
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              placeholder="Ví dụ: Nền tảng phần mềm kế toán tự động bằng AI cho doanh nghiệp vừa và nhỏ, giảm 70% chi phí nhân sự, dùng thử miễn phí 14 ngày..."
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-white placeholder-slate-500 outline-none focus:border-indigo-500"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-semibold text-slate-400">Gợi ý nhanh (Click để điền):</span>
-            <div className="flex flex-wrap gap-1.5">
-              {EXAMPLE_PROMPTS.map((ex, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => setPrompt(ex)}
-                  className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-left text-[11px] text-slate-300 transition hover:border-indigo-500 hover:text-white"
-                >
-                  ✨ {ex.slice(0, 56)}...
-                </button>
-              ))}
+          {mode === 'url' ? (
+            <div className="space-y-2.5">
+              <label className="block font-semibold text-slate-200">
+                Dán URL trang sản phẩm / website bất kỳ (AI sẽ phân tích & dựng lại thành Landing Page kéo thả)
+              </label>
+              <input
+                type="url"
+                required
+                value={sourceUrl}
+                onChange={(e) => setSourceUrl(e.target.value)}
+                placeholder="https://example.com/san-pham-cua-ban"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none focus:border-indigo-500"
+              />
+              <p className="text-[11px] text-slate-400">
+                Cloudflare Edge sẽ trích xuất tiêu đề, mô tả, điểm nổi bật từ URL và dùng Workers AI viết lại bố cục chuẩn chuyển đổi cao.
+              </p>
             </div>
-          </div>
+          ) : (
+            <>
+              <div>
+                <label className="mb-1.5 block font-semibold text-slate-200">
+                  Bạn muốn bán sản phẩm / dịch vụ gì? (Càng chi tiết AI viết càng hay)
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  placeholder="Ví dụ: Nền tảng phần mềm kế toán tự động bằng AI cho doanh nghiệp vừa và nhỏ, giảm 70% chi phí nhân sự, dùng thử miễn phí 14 ngày..."
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-white placeholder-slate-500 outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-semibold text-slate-400">Gợi ý nhanh (Click để điền):</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {EXAMPLE_PROMPTS.map((ex, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setPrompt(ex)}
+                      className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-left text-[11px] text-slate-300 transition hover:border-indigo-500 hover:text-white"
+                    >
+                      ✨ {ex.slice(0, 56)}...
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>

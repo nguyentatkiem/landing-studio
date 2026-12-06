@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Copy,
   Crown,
+  Download,
   Loader2,
   Lock,
   QrCode,
@@ -18,6 +19,7 @@ import {
   type BillingCycle,
   type BillingOrder,
 } from '@landing-studio/core';
+import { downloadTextFile } from '@landing-studio/exporter';
 import { saasApi } from '../../lib/api';
 
 interface AccountSettingsModalProps {
@@ -428,13 +430,40 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ open
                   className="w-full rounded-xl border border-slate-800 bg-slate-950/50 px-3.5 py-2.5 text-sm text-slate-500"
                 />
               </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-indigo-500 disabled:opacity-50"
-              >
-                {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Lưu thay đổi
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-indigo-500 disabled:opacity-50"
+                >
+                  {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Lưu thay đổi
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const state = useWorkspaceStore.getState();
+                    const backup = JSON.stringify(
+                      {
+                        exportedAt: new Date().toISOString(),
+                        user: state.user,
+                        projects: state.projects,
+                        leads: state.leads,
+                        savedBlocks: state.savedBlocks,
+                      },
+                      null,
+                      2
+                    );
+                    downloadTextFile(
+                      `landingstudio-workspace-backup-${new Date().toISOString().slice(0, 10)}.json`,
+                      backup,
+                      'application/json;charset=utf-8'
+                    );
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800"
+                >
+                  <Download className="h-3.5 w-3.5" /> Sao lưu toàn Workspace (.json)
+                </button>
+              </div>
             </form>
           )}
 

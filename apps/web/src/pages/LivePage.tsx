@@ -1,8 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Loader2, Pencil } from 'lucide-react';
-import { useWorkspaceStore, type PageDocument, type ViewportMode } from '@landing-studio/core';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, CheckCircle2, Flame, Loader2, Pencil, X } from 'lucide-react';
+import {
+  applyDynamicTextToPage,
+  useWorkspaceStore,
+  type PageDocument,
+  type ViewportMode,
+} from '@landing-studio/core';
 import { BlockNodeRenderer, ConversionWidgetsOverlay } from '@landing-studio/blocks';
+import { AiChatbotOverlay } from '../components/AiChatbotOverlay';
 import { saasApi } from '../lib/api';
 import { injectLiveTrackingAndSeo, trackLeadConversion } from '../lib/tracking';
 
@@ -27,6 +33,7 @@ interface LivePageProps {
 
 export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
   const { slug, id } = useParams<{ slug?: string; id?: string }>();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const variantQuery = searchParams.get('variant');
   const viewport = useResponsiveViewport();
@@ -42,6 +49,13 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
     variant?: 'A' | 'B' | null;
   }>({});
   const [loading, setLoading] = useState<boolean>(Boolean(slug || customDomainHost));
+
+  // Phase 12: Funnel 1-Click Upsell State
+  const [upsellOpen, setUpsellOpen] = useState(false);
+  const [upsellSeconds, setUpsellSeconds] = useState(300);
+  const [upsellAccepted, setUpsellAccepted] = useState(false);
+  const lastLeadPhoneRef = useRef<string>('');
+  const maxScrollRef = useRef<number>(0);
 
   useEffect(() => {
     let active = true;
@@ -74,7 +88,7 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
         }
       })
       .catch(() => {
-        // Fallback to local workspace page if not yet published to D1
+        // Fallback to local workspace page
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -85,7 +99,14 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
     };
   }, [slug, customDomainHost, variantQuery]);
 
-  const page = cloudPage ?? localPage;
+  const rawPage = cloudPage ?? localPage;
+
+  // Phase 12: Apply Dynamic Text Replacement (DTR) from Ads URL query params (?kw=...&city=...)
+  const page = useMemo(
+    () => (rawPage ? applyDynamicTextToPage(rawPage, location.search) : undefined),
+    [rawPage, location.search]
+  );
+
   const utmSource = searchParams.get('utm_source') || 'direct';
   const utmMedium = searchParams.get('utm_medium') || '';
   const utmCampaign = searchParams.get('utm_campaign') || '';
@@ -97,11 +118,21 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
     return cleanup;
   }, [page]);
 
-  // Phase 8: Track real-time pageview + CTA click telemetry on published pages
+  // Countdown tick for Upsell Modal
+  useEffect(() => {
+    if (!upsellOpen || upsellAccepted) return;
+    const timer = window.setInterval(() => {
+      setUpsellSeconds((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [upsellOpen, upsellAccepted]);
+
+  // Phase 8 & 14: Track real-time pageview, CTA click & Click Heatmap + Scroll Depth
   useEffect(() => {
     const targetSlug = cloudPage?.slug || slug;
     if (!cloudPage || !targetSlug) return;
     const dev = window.innerWidth <= 640 ? 'mobile' : window.innerWidth <= 1024 ? 'tablet' : 'desktop';
+
     saasApi
       .trackPublicEvent(targetSlug, {
         eventType: 'pageview',
@@ -113,10 +144,19 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
       })
       .catch(() => {});
 
+    const onScroll = () => {
+      const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const depth = Math.min(100, Math.round((window.scrollY / docHeight) * 100));
+      if (depth > maxScrollRef.current) maxScrollRef.current = depth;
+    };
+
+    let clickTracked = 0;
     const onDocClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-ls-badge]')) return;
+
       const btn = target?.closest('a, button');
-      if (btn && !btn.closest('[data-ls-badge]')) {
+      if (btn) {
         saasApi
           .trackPublicEvent(targetSlug, {
             eventType: 'cta_click',
@@ -127,9 +167,30 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
           })
           .catch(() => {});
       }
+
+      // Record up to 8 heatmap points per visitor session
+      if (clickTracked < 8) {
+        clickTracked += 1;
+        const xPct = Number(((e.clientX / Math.max(1, window.innerWidth)) * 100).toFixed(1));
+        const totalH = Math.max(1, document.documentElement.scrollHeight);
+        const yPct = Number((((e.clientY + window.scrollY) / totalH) * 100).toFixed(1));
+        saasApi
+          .trackHeatmapPoint(targetSlug, {
+            xPct,
+            yPct,
+            scrollDepth: Math.max(maxScrollRef.current, Math.round(yPct)),
+            device: dev,
+          })
+          .catch(() => {});
+      }
     };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('click', onDocClick);
-    return () => document.removeEventListener('click', onDocClick);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('click', onDocClick);
+    };
   }, [cloudPage?.slug, slug, utmSource, utmMedium, utmCampaign]);
 
   if (loading && !page) {
@@ -157,10 +218,16 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
     );
   }
 
+  const funnel = page.settings?.funnel;
+
   const handleFormSubmit = async (data: Record<string, string>) => {
     trackLeadConversion();
     const dev = window.innerWidth <= 640 ? 'mobile' : window.innerWidth <= 1024 ? 'tablet' : 'desktop';
     const targetSlug = cloudPage?.slug || slug;
+
+    const phoneFound = Object.entries(data).find(([k]) => /(phone|sdt|tel)/i.test(k))?.[1];
+    if (phoneFound) lastLeadPhoneRef.current = phoneFound;
+
     if (cloudPage && targetSlug) {
       try {
         await saasApi.submitPublicLead(targetSlug, data, {
@@ -177,7 +244,34 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
     if (localPage) {
       addLead(page.id, page.name, data, { utmSource, utmCampaign, device: dev });
     }
+
+    // Phase 12: Multi-Step Funnel Upsell or Thank-You Redirect
+    if (!data._isUpsell) {
+      if (funnel?.upsellEnabled) {
+        setUpsellSeconds(funnel.upsellCountdownSec || 300);
+        setUpsellAccepted(false);
+        setUpsellOpen(true);
+      } else if (funnel?.thankYouRedirectUrl?.trim()) {
+        const dest = funnel.thankYouRedirectUrl.trim();
+        window.setTimeout(() => {
+          window.location.href = dest;
+        }, 900);
+      }
+    }
   };
+
+  const handleAcceptUpsell = async () => {
+    await handleFormSubmit({
+      _isUpsell: 'true',
+      phone: lastLeadPhoneRef.current || 'Khách vừa đặt đơn',
+      upsellOffer: funnel?.upsellTitle || 'Ưu đãi Upsell 1-Click',
+      upsellPrice: funnel?.upsellPrice || '',
+    });
+    setUpsellAccepted(true);
+  };
+
+  const mm = String(Math.floor(upsellSeconds / 60)).padStart(2, '0');
+  const ss = String(upsellSeconds % 60).padStart(2, '0');
 
   return (
     <div
@@ -189,6 +283,7 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
       className="min-h-screen"
     >
       <ConversionWidgetsOverlay doc={page} onFormSubmit={handleFormSubmit} />
+      <AiChatbotOverlay doc={page} onLeadCaptured={handleFormSubmit} />
 
       {page.root.map((node) => (
         <BlockNodeRenderer
@@ -201,8 +296,107 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
         />
       ))}
 
+      {/* Phase 12: Post-Submit 1-Click Funnel Upsell Modal */}
+      {upsellOpen && funnel && (
+        <div
+          data-ls-badge="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm"
+        >
+          <div className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-amber-400/50 bg-white text-slate-900 shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setUpsellOpen(false)}
+              className="absolute top-3 right-3 rounded-full bg-slate-100 p-1.5 text-slate-500 hover:bg-slate-200"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="bg-gradient-to-r from-rose-600 to-amber-500 px-5 py-3 text-center text-xs font-black text-white">
+              <Flame className="mr-1 inline h-4 w-4" />
+              ƯU ĐÃI ĐỘC QUYỀN CHỈ HIỆN 1 LẦN SAU KHI ĐẶT HÀNG • CÒN {mm}:{ss}
+            </div>
+
+            <div className="p-6 text-center">
+              {upsellAccepted ? (
+                <div className="py-6">
+                  <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
+                  <h3 className="mt-3 text-xl font-black text-slate-900">
+                    Đã Thêm Ưu Đãi Vào Đơn Hàng Của Bạn!
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-600">
+                    Nhân viên sẽ gộp chung vào đơn vừa đặt và miễn phí vận chuyển cho bạn.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUpsellOpen(false);
+                      if (funnel.thankYouRedirectUrl?.trim()) {
+                        window.location.href = funnel.thankYouRedirectUrl.trim();
+                      }
+                    }}
+                    className="mt-5 rounded-xl bg-slate-900 px-6 py-2.5 text-xs font-bold text-white"
+                  >
+                    Hoàn tất
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {funnel.upsellImage && (
+                    <img
+                      src={funnel.upsellImage}
+                      alt="Upsell"
+                      className="mx-auto mb-4 h-44 w-full rounded-2xl object-cover"
+                    />
+                  )}
+                  <h3 className="text-xl font-black text-slate-900">
+                    {funnel.upsellTitle || 'Mua Thêm Gói VIP Giảm Ngay 50% Chỉ Hôm Nay!'}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                    {funnel.upsellSubtitle ||
+                      'Đơn hàng chính của bạn đã được ghi nhận. Nâng cấp thêm combo này chỉ với 1 chạm — không cần nhập lại thông tin!'}
+                  </p>
+                  <div className="mt-4 flex items-baseline justify-center gap-3">
+                    <span className="text-3xl font-black text-rose-600">
+                      {funnel.upsellPrice || '199.000đ'}
+                    </span>
+                    {funnel.upsellOriginalPrice && (
+                      <span className="text-sm text-slate-400 line-through">
+                        {funnel.upsellOriginalPrice}
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAcceptUpsell}
+                    style={{ backgroundColor: page.theme.primaryColor }}
+                    className="mt-5 w-full rounded-2xl py-3.5 text-sm font-black text-white shadow-xl transition hover:opacity-95"
+                  >
+                    ⚡ {funnel.upsellCta || 'ĐỒNG Ý THÊM VÀO ĐƠN (1-CLICK)'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUpsellOpen(false);
+                      if (funnel.thankYouRedirectUrl?.trim()) {
+                        window.location.href = funnel.thankYouRedirectUrl.trim();
+                      }
+                    }}
+                    className="mt-3 text-xs font-semibold text-slate-400 underline hover:text-slate-600"
+                  >
+                    Không cảm ơn, tôi chỉ lấy đơn vừa đặt
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {localPage && !customDomainHost && (
-        <div data-ls-badge="true" className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-xs text-slate-200 shadow-lg backdrop-blur">
+        <div
+          data-ls-badge="true"
+          className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-xs text-slate-200 shadow-lg backdrop-blur"
+        >
           <span className="font-semibold text-indigo-300">
             LandingStudio{abContext.variant ? ` • Bản ${abContext.variant}` : ''}
           </span>

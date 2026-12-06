@@ -30,6 +30,7 @@ import {
   OrderBumpWidget,
   PricingToggleWidget,
   ProductShowcaseWidget,
+  VnCheckoutWidget,
 } from './Phase10Blocks';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -852,6 +853,17 @@ export const BlockContent: React.FC<BlockContentProps> = ({
           css={css}
           theme={theme}
           isEditor={isEditor}
+        />
+      );
+
+    case 'vn-checkout':
+      return (
+        <VnCheckoutWidget
+          node={node}
+          css={css}
+          theme={theme}
+          isEditor={isEditor}
+          onFormSubmit={onFormSubmit}
         />
       );
   }

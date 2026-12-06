@@ -1045,6 +1045,46 @@ export function createDefaultBlock(type: BlockType): BlockNode {
           },
         },
       };
+
+    case 'vn-checkout':
+      return {
+        id,
+        type: 'vn-checkout',
+        name: 'Form Chốt Đơn TMĐT VN (Tỉnh/Huyện/Xã + VietQR)',
+        props: {
+          heading: '🛒 Đặt Hàng Nhanh — Giao Tận Nhà Toàn Quốc',
+          subtitle: 'Kiểm tra hàng thoải mái trước khi thanh toán • Miễn phí vận chuyển cho đơn từ 500K',
+          freeShipThreshold: 500000,
+          shippingFee: 30000,
+          bankId: 'MB',
+          accountNo: '0988886688',
+          accountName: 'SHOP CHINH HANG',
+          products: [
+            { name: 'Combo 1 Hộp Dùng Thử', price: 390000, originalPrice: 550000 },
+            { name: 'Combo 2 Hộp Tiết Kiệm (Freeship)', price: 690000, originalPrice: 1100000 },
+            { name: 'Liệu Trình 3 Hộp + Quà VIP', price: 950000, originalPrice: 1650000 },
+          ],
+          submitText: 'Hoàn tất đặt hàng ngay',
+        },
+        styles: {
+          base: {
+            width: '100%',
+            maxWidth: '780px',
+            marginLeft: 'auto',
+            marginRight: 'auto',
+            backgroundColor: '#ffffff',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: '#e2e8f0',
+            borderRadius: '20px',
+            paddingTop: '28px',
+            paddingBottom: '28px',
+            paddingLeft: '24px',
+            paddingRight: '24px',
+            boxShadow: '0 20px 40px -15px rgba(15,23,42,0.12)',
+          },
+        },
+      };
   }
 }
 

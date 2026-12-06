@@ -49,6 +49,7 @@ export const BLOCK_DEFINITIONS: BlockDefinition[] = [
   { type: 'product-showcase', label: 'Thẻ Sản Phẩm', category: 'conversion', description: 'Chọn biến thể, số lượng & đặt nhanh', icon: 'ShoppingBag' },
   { type: 'pricing-toggle', label: 'Bảng Giá Toggle', category: 'conversion', description: 'Chuyển đổi Tháng/Năm giảm 30%', icon: 'CreditCard' },
   { type: 'order-bump', label: 'Combo Mua Kèm', category: 'conversion', description: 'Tick chọn mua kèm tăng giá trị đơn', icon: 'Gift' },
+  { type: 'vn-checkout', label: 'Checkout VN', category: 'conversion', description: 'Tỉnh/Huyện/Xã + SĐT VN + COD/VietQR', icon: 'ShoppingBag' },
   { type: 'google-map', label: 'Bản Đồ Showroom', category: 'media', description: 'Nhúng Google Maps + Giờ mở cửa', icon: 'MapPin' },
   { type: 'marquee-ticker', label: 'Chữ Chạy Marquee', category: 'content', description: 'Thanh ưu đãi chạy vô hạn bắt mắt', icon: 'Sparkles' },
 ];

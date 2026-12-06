@@ -86,13 +86,22 @@ export const AnalyticsPanel: React.FC = () => {
   const [pageId, setPageId] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [cloudData, setCloudData] = useState<AnalyticsSummary | null>(null);
+  const [heatmap, setHeatmap] = useState<{
+    totalPoints: number;
+    points: Array<{ xPct: number; yPct: number; scrollDepth: number; device: string }>;
+    scrollDepth: { d25: number; d50: number; d75: number; d100: number };
+  } | null>(null);
 
   const loadAnalytics = async () => {
     if (!token) return;
     setLoading(true);
     try {
-      const res = await saasApi.getAnalytics({ days, pageId: pageId || undefined });
+      const [res, hm] = await Promise.all([
+        saasApi.getAnalytics({ days, pageId: pageId || undefined }),
+        saasApi.getHeatmap(pageId || undefined).catch(() => null),
+      ]);
       setCloudData(res);
+      setHeatmap(hm);
     } catch {
       setCloudData(null);
     } finally {
@@ -400,6 +409,69 @@ export const AnalyticsPanel: React.FC = () => {
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+      </div>
+
+      {/* Phase 14: Click Heatmap & Scroll Depth Retention */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 lg:col-span-7">
+          <div className="flex items-center justify-between">
+            <h4 className="text-xs font-extrabold tracking-wider text-slate-200 uppercase">
+              🔥 Bản Đồ Nhiệt Click (Click Heatmap)
+            </h4>
+            <span className="font-mono text-[11px] text-slate-400">
+              {heatmap?.totalPoints || 0} điểm click ghi nhận
+            </span>
+          </div>
+          <div className="relative mt-4 h-56 w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+            {/* Wireframe guides */}
+            <div className="pointer-events-none absolute inset-x-6 top-4 h-8 rounded bg-slate-900/90" />
+            <div className="pointer-events-none absolute inset-x-10 top-16 h-16 rounded bg-slate-900/60" />
+            <div className="pointer-events-none absolute inset-x-10 top-36 h-14 rounded bg-slate-900/40" />
+            {(heatmap?.points || []).map((pt, idx) => (
+              <span
+                key={idx}
+                style={{ left: `${pt.xPct}%`, top: `${pt.yPct}%` }}
+                className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-rose-500/45 blur-[2px] ring-2 ring-amber-300/60"
+              />
+            ))}
+            {(!heatmap || heatmap.points.length === 0) && (
+              <div className="flex h-full items-center justify-center px-6 text-center text-xs text-slate-500">
+                Mở trang Live <code>/p/slug</code> và tương tác — các điểm nhiệt click thực tế sẽ hiển thị trực tiếp trên bản đồ này.
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 lg:col-span-5">
+          <h4 className="text-xs font-extrabold tracking-wider text-slate-200 uppercase">
+            Độ Sâu Cuộn Trang (Scroll Depth)
+          </h4>
+          <p className="mt-1 text-[11px] text-slate-400">
+            Biết chính xác khách hàng cuộn tới đâu trước khi rời trang hoặc chốt đơn
+          </p>
+          <div className="mt-5 space-y-3.5">
+            {[
+              { label: 'Cuộn tới 25% (Hero & Mở đầu)', val: heatmap?.scrollDepth.d25 || 0, color: 'bg-indigo-500' },
+              { label: 'Cuộn tới 50% (Tính năng & Reviews)', val: heatmap?.scrollDepth.d50 || 0, color: 'bg-cyan-500' },
+              { label: 'Cuộn tới 75% (Bảng giá & Ưu đãi)', val: heatmap?.scrollDepth.d75 || 0, color: 'bg-amber-400' },
+              { label: 'Cuộn tới 100% (Form & Footer)', val: heatmap?.scrollDepth.d100 || 0, color: 'bg-emerald-500' },
+            ].map((row) => {
+              const denom = Math.max(1, heatmap?.totalPoints || 1);
+              const pct = Math.min(100, Math.round((row.val / denom) * 100));
+              return (
+                <div key={row.label}>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-slate-300">{row.label}</span>
+                    <span className="font-mono font-bold text-white">{pct}%</span>
+                  </div>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-800">
+                    <div style={{ width: `${Math.max(3, pct)}%` }} className={`h-full rounded-full ${row.color}`} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

@@ -1,6 +1,12 @@
 import React from 'react';
-import { Check, Palette, Sparkles, Wand2, X } from 'lucide-react';
-import { useEditorStore, type BlockNode, type ThemeConfig } from '@landing-studio/core';
+import { Check, Layers, Palette, Sparkles, Wand2, X } from 'lucide-react';
+import {
+  cloneNodeWithNewIds,
+  useEditorStore,
+  useWorkspaceStore,
+  type BlockNode,
+  type ThemeConfig,
+} from '@landing-studio/core';
 
 interface BrandKitModalProps {
   open: boolean;
@@ -74,8 +80,39 @@ export const BrandKitModal: React.FC<BrandKitModalProps> = ({ open, onClose, onN
   const doc = useEditorStore((s) => s.doc);
   const updateTheme = useEditorStore((s) => s.updateTheme);
   const updateBlockStyle = useEditorStore((s) => s.updateBlockStyle);
+  const projects = useWorkspaceStore((s) => s.projects);
+  const saveProject = useWorkspaceStore((s) => s.saveProject);
 
   if (!open) return null;
+
+  const handleSyncGlobalHeaderFooter = () => {
+    const navNode = doc.root.find((n) => n.type === 'navbar');
+    const footerNode = doc.root.find((n) => n.type === 'section' && n.props?.tag === 'footer');
+    if (!navNode && !footerNode) {
+      onNotify('Trang hiện tại chưa có Navbar hoặc Footer để đồng bộ.');
+      return;
+    }
+    let updatedCount = 0;
+    for (const proj of projects) {
+      if (proj.id === doc.id) continue;
+      const nextRoot = [...proj.root];
+      if (navNode) {
+        const navIdx = nextRoot.findIndex((n) => n.type === 'navbar');
+        const clonedNav = cloneNodeWithNewIds(navNode);
+        if (navIdx >= 0) nextRoot[navIdx] = clonedNav;
+        else nextRoot.unshift(clonedNav);
+      }
+      if (footerNode) {
+        const ftIdx = nextRoot.findIndex((n) => n.type === 'section' && n.props?.tag === 'footer');
+        const clonedFt = cloneNodeWithNewIds(footerNode);
+        if (ftIdx >= 0) nextRoot[ftIdx] = clonedFt;
+        else nextRoot.push(clonedFt);
+      }
+      saveProject({ ...proj, root: nextRoot });
+      updatedCount += 1;
+    }
+    onNotify(`Đã đồng bộ Global Navbar & Footer sang ${updatedCount} trang khác trong Workspace!`);
+  };
 
   const handleSyncAllButtons = () => {
     const ids = collectButtonIds(doc.root);
@@ -246,6 +283,26 @@ export const BrandKitModal: React.FC<BrandKitModalProps> = ({ open, onClose, onN
               className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500"
             >
               <Wand2 className="h-3.5 w-3.5" /> Áp dụng ngay
+            </button>
+          </div>
+
+          {/* Phase 14: Global Navbar & Footer Sync */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 p-4">
+            <div className="flex items-center gap-2.5">
+              <Layers className="h-5 w-5 text-cyan-300" />
+              <div>
+                <div className="text-xs font-extrabold text-white">Đồng bộ Global Header & Footer</div>
+                <div className="text-[11px] text-cyan-200/80">
+                  Sao chép Navbar & Footer của trang này sang toàn bộ dự án khác (dùng cho Multi-Page Site).
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleSyncGlobalHeaderFooter}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-600 px-4 py-2 text-xs font-bold text-white hover:bg-cyan-500"
+            >
+              Đồng bộ toàn Workspace
             </button>
           </div>
         </div>

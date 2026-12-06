@@ -366,6 +366,56 @@ export const saasApi = {
       method: 'PATCH',
       body: JSON.stringify(payload),
     }),
+
+  // Phase 13: AI URL Cloner, Flux Image Generator & 24/7 Chatbot
+  aiCloneUrl: (payload: { url: string; language?: 'vi' | 'en' }) =>
+    apiFetch<{ copy: AiGeneratedCopy; engine: string; sourceUrl: string }>('/api/ai/clone-url', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  aiGenerateImage: (prompt: string) =>
+    apiFetch<{ asset: MediaAsset; engine: string }>('/api/ai/generate-image', {
+      method: 'POST',
+      body: JSON.stringify({ prompt }),
+    }),
+
+  sendChatbotMessage: (
+    slug: string,
+    payload: {
+      message: string;
+      history: Array<{ role: 'user' | 'assistant'; content: string }>;
+      botName?: string;
+    }
+  ) =>
+    apiFetch<{ reply: string; engine: string }>(`/api/public/${encodeURIComponent(slug)}/chat`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  // Phase 14: Heatmap & Scroll Depth
+  trackHeatmapPoint: (
+    slug: string,
+    payload: { xPct: number; yPct: number; scrollDepth: number; device: string }
+  ) =>
+    apiFetch<{ ok: boolean }>(`/api/public/${encodeURIComponent(slug)}/heatmap`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  getHeatmap: (pageId?: string) =>
+    apiFetch<{
+      totalPoints: number;
+      points: Array<{ xPct: number; yPct: number; scrollDepth: number; device: string }>;
+      scrollDepth: { d25: number; d50: number; d75: number; d100: number };
+    }>(`/api/analytics/heatmap${pageId ? `?pageId=${encodeURIComponent(pageId)}` : ''}`),
+
+  // Phase 15: Password Recovery
+  forgotPassword: (payload: { email: string; resetCode?: string; newPassword?: string }) =>
+    apiFetch<{ ok: boolean; demoResetCode?: string; message: string }>('/api/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };
 
 export async function syncWorkspaceFromCloud(): Promise<void> {

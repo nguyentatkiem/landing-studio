@@ -60,6 +60,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [forgotMode, setForgotMode] = useState(false);
+  const [resetCode, setResetCode] = useState('');
+  const [resetInfo, setResetInfo] = useState<string | null>(null);
 
   useEffect(() => {
     setMode(initialMode);
@@ -95,6 +98,32 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode }) => {
       navigate(nextPath, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Có lỗi xảy ra, vui lòng kiểm tra lại thông tin.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleForgotSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setResetInfo(null);
+    setLoading(true);
+    try {
+      const res = await saasApi.forgotPassword({
+        email: email.trim(),
+        resetCode: resetCode.trim() || undefined,
+        newPassword: resetCode.trim() ? password : undefined,
+      });
+      setResetInfo(res.message);
+      if (res.demoResetCode) {
+        setResetCode(res.demoResetCode);
+      } else {
+        setForgotMode(false);
+        setResetCode('');
+        setPassword('');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Lỗi khôi phục mật khẩu');
     } finally {
       setLoading(false);
     }
@@ -294,7 +323,47 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode }) => {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-bold text-slate-300">Mật khẩu</label>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="text-xs font-bold text-slate-300">
+                  {forgotMode ? 'Mật khẩu mới' : 'Mật khẩu'}
+                </label>
+                {mode === 'login' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForgotMode((v) => !v);
+                      setError(null);
+                      setResetInfo(null);
+                    }}
+                    className="text-[11px] font-bold text-indigo-400 hover:underline"
+                  >
+                    {forgotMode ? 'Quay lại đăng nhập' : 'Quên mật khẩu?'}
+                  </button>
+                )}
+              </div>
+              {forgotMode && (
+                <div className="mb-3 space-y-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-3 text-xs">
+                  <p className="text-indigo-200">
+                    Nhập Email để nhận mã khôi phục 6 ký tự, sau đó nhập Mã + Mật khẩu mới.
+                  </p>
+                  {resetInfo && <div className="font-bold text-emerald-300">{resetInfo}</div>}
+                  <input
+                    type="text"
+                    value={resetCode}
+                    onChange={(e) => setResetCode(e.target.value)}
+                    placeholder="Mã khôi phục 6 ký tự (để trống nếu chưa lấy mã)"
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white"
+                  />
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleForgotSubmit}
+                    className="w-full rounded-lg bg-indigo-600 py-2 text-xs font-bold text-white hover:bg-indigo-500"
+                  >
+                    {resetCode.trim() ? 'Đặt lại mật khẩu ngay' : 'Lấy mã khôi phục'}
+                  </button>
+                </div>
+              )}
               <div className="relative">
                 <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input

@@ -436,6 +436,28 @@ export function buildMarqueeTickerSection(): BlockNode {
   };
 }
 
+export function buildVnCheckoutSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Form Chốt Đơn TMĐT VN (Tỉnh/Huyện/Xã + VietQR)',
+    props: { tag: 'section', anchorId: 'checkout' },
+    styles: {
+      base: { width: '100%', paddingTop: '68px', paddingBottom: '68px', paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#f8fafc', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+    },
+    children: [
+      {
+        id: createNodeId('container'),
+        type: 'container',
+        name: 'VN Checkout Wrapper',
+        props: {},
+        styles: { base: { width: '100%', maxWidth: '820px' } },
+        children: [createDefaultBlock('vn-checkout')],
+      },
+    ],
+  };
+}
+
 export const PHASE6_STARTER_SECTIONS: StarterSectionPreset[] = [
   { id: 'before-after-sec', label: 'So sánh Before / After', description: 'Kéo thanh trượt so sánh ảnh Trước – Sau', category: 'features', build: buildBeforeAfterSection },
   { id: 'lucky-spin-sec', label: '🎰 Vòng Quay May Mắn', description: 'Quay thưởng voucher kéo Lead cực mạnh', category: 'conversion', build: buildLuckySpinSection },
@@ -448,6 +470,7 @@ export const PHASE6_STARTER_SECTIONS: StarterSectionPreset[] = [
   { id: 'product-showcase-sec', label: '🛍️ Thẻ Sản Phẩm + Biến Thể', description: 'Gallery ảnh + Chọn Combo/SL + Đặt mua nhanh', category: 'conversion', build: buildProductShowcaseSection },
   { id: 'pricing-toggle-sec', label: 'Bảng Giá Tháng / Năm -30%', description: 'Chuyển đổi chu kỳ thanh toán tương tác', category: 'pricing', build: buildPricingToggleSection },
   { id: 'order-bump-sec', label: '🎁 Combo Mua Kèm (Order Bump)', description: 'Checkbox mua kèm tự cộng tổng tiền tăng AOV', category: 'conversion', build: buildOrderBumpSection },
+  { id: 'vn-checkout-sec', label: '🇻🇳 Checkout TMĐT VN (Tỉnh/Huyện/Xã + VietQR)', description: 'Chọn địa chỉ VN, kiểm tra SĐT, COD hoặc VietQR', category: 'conversion', build: buildVnCheckoutSection },
   { id: 'google-map-sec', label: '📍 Bản Đồ Showroom Google Maps', description: 'Nhúng bản đồ + Hotline + Giờ mở cửa', category: 'features', build: buildGoogleMapSection },
   { id: 'marquee-ticker-sec', label: '⚡ Thanh Chữ Chạy Marquee', description: 'Dải ưu đãi chạy ngang vô hạn cực thu hút', category: 'hero', build: buildMarqueeTickerSection },
 ];

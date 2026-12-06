@@ -530,6 +530,20 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
       const items: string[] = Array.isArray(node.props.items) ? node.props.items : [];
       return `<div class="${cls}" style="overflow:hidden;white-space:nowrap;padding:12px 16px;font-size:12px;font-weight:800;text-align:center">${items.map((x) => `<span style="margin:0 18px">${escapeHtml(x)}</span>`).join('')}</div>`;
     }
+
+    case 'vn-checkout': {
+      return `<div class="${cls}" style="text-align:left">
+  <h3 style="margin:0;font-size:22px;font-weight:900;text-align:center">${escapeHtml(node.props.heading || 'Đặt Hàng Nhanh Toàn Quốc')}</h3>
+  <p style="margin:6px 0 18px;font-size:13px;color:#64748b;text-align:center">${escapeHtml(node.props.subtitle || '')}</p>
+  <form class="ls-lead-form" data-success="Đặt hàng thành công! Shop sẽ gọi xác nhận ngay.">
+    <input name="fullName" required placeholder="Họ và tên *" class="ls-input" style="margin-bottom:10px" />
+    <input name="phone" type="tel" required placeholder="Số điện thoại Việt Nam *" class="ls-input" style="margin-bottom:10px" />
+    <input name="address" required placeholder="Địa chỉ nhận hàng (Số nhà, Phường/Xã, Quận/Huyện, Tỉnh/TP) *" class="ls-input" style="margin-bottom:14px" />
+    <button type="submit" class="ls-submit" style="background:${escapeHtml(doc.theme.primaryColor)}">${escapeHtml(node.props.submitText || 'Hoàn tất đặt hàng ngay')}</button>
+    <div class="ls-form-msg" style="display:none"></div>
+  </form>
+</div>`;
+    }
   }
 }
 

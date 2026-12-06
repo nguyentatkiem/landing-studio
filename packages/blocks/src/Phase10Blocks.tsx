@@ -11,7 +11,13 @@ import {
   ShoppingBag,
   Star,
 } from 'lucide-react';
-import type { BlockNode, ThemeConfig } from '@landing-studio/core';
+import {
+  buildVietQrUrl,
+  isValidVnPhone,
+  VN_LOCATIONS,
+  type BlockNode,
+  type ThemeConfig,
+} from '@landing-studio/core';
 
 interface Phase10WidgetProps {
   node: BlockNode;
@@ -496,6 +502,320 @@ export const MarqueeTickerWidget: React.FC<Phase10WidgetProps> = ({ node, css })
           </span>
         ))}
       </div>
+    </div>
+  );
+};
+
+export const VnCheckoutWidget: React.FC<Phase10WidgetProps> = ({
+  node,
+  css,
+  theme,
+  isEditor,
+  onFormSubmit,
+}) => {
+  const products: Array<{ name: string; price: number; originalPrice?: number }> =
+    Array.isArray(node.props.products) && node.props.products.length > 0
+      ? node.props.products
+      : [{ name: 'Combo Tiêu Chuẩn', price: 390000, originalPrice: 550000 }];
+
+  const freeShipThreshold = Number(node.props.freeShipThreshold ?? 500000);
+  const baseShippingFee = Number(node.props.shippingFee ?? 30000);
+
+  const [prodIdx, setProdIdx] = useState(0);
+  const [qty, setQty] = useState(1);
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [provinceIdx, setProvinceIdx] = useState(0);
+  const [district, setDistrict] = useState(() => Object.keys(VN_LOCATIONS[0].districts)[0]);
+  const [ward, setWard] = useState(() => Object.values(VN_LOCATIONS[0].districts)[0][0]);
+  const [street, setStreet] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<'cod' | 'vietqr'>('cod');
+  const [honeypot, setHoneypot] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [submittedOrder, setSubmittedOrder] = useState<{ code: string; total: number } | null>(null);
+
+  const currentProvince = VN_LOCATIONS[provinceIdx] || VN_LOCATIONS[0];
+  const districtNames = Object.keys(currentProvince.districts);
+  const wardList = currentProvince.districts[district] || Object.values(currentProvince.districts)[0] || [];
+
+  const selectedProduct = products[prodIdx] || products[0];
+  const subtotal = selectedProduct.price * qty;
+  const shippingFee = subtotal >= freeShipThreshold ? 0 : baseShippingFee;
+  const grandTotal = subtotal + shippingFee;
+
+  const handleProvinceChange = (nextIdx: number) => {
+    setProvinceIdx(nextIdx);
+    const prov = VN_LOCATIONS[nextIdx] || VN_LOCATIONS[0];
+    const firstDist = Object.keys(prov.districts)[0];
+    setDistrict(firstDist);
+    setWard(prov.districts[firstDist][0] || '');
+  };
+
+  const handleDistrictChange = (nextDist: string) => {
+    setDistrict(nextDist);
+    setWard((currentProvince.districts[nextDist] || [])[0] || '');
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isEditor) return;
+    setError(null);
+    if (!isValidVnPhone(phone)) {
+      setError('Vui lòng nhập số điện thoại Việt Nam hợp lệ (10 số bắt đầu bằng 03/05/07/08/09).');
+      return;
+    }
+    const orderCode = `DH${Date.now().toString().slice(-6)}`;
+    onFormSubmit?.({
+      orderCode,
+      fullName: fullName.trim(),
+      phone: phone.trim(),
+      product: `${selectedProduct.name} × ${qty}`,
+      address: `${street.trim()}, ${ward}, ${district}, ${currentProvince.name}`,
+      paymentMethod: paymentMethod === 'vietqr' ? 'Chuyển khoản VietQR' : 'Thanh toán khi nhận hàng (COD)',
+      total: formatVnd(grandTotal),
+      _hp: honeypot,
+    });
+    setSubmittedOrder({ code: orderCode, total: grandTotal });
+  };
+
+  const qrUrl = submittedOrder
+    ? buildVietQrUrl({
+        bankId: String(node.props.bankId || 'MB'),
+        accountNo: String(node.props.accountNo || '0988886688'),
+        accountName: String(node.props.accountName || 'SHOP CHINH HANG'),
+        amount: submittedOrder.total,
+        addInfo: `${submittedOrder.code} ${phone.replace(/\D/g, '').slice(-4)}`,
+      })
+    : '';
+
+  return (
+    <div style={css} className="text-left">
+      <div className="text-center">
+        <h3 className="text-2xl font-black text-slate-900">
+          {node.props.heading || '🛒 Đặt Hàng Nhanh — Giao Tận Nhà Toàn Quốc'}
+        </h3>
+        {node.props.subtitle && (
+          <p className="mt-1.5 text-xs text-slate-500">{node.props.subtitle}</p>
+        )}
+      </div>
+
+      {submittedOrder ? (
+        <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
+          <div className="text-lg font-black text-emerald-800">
+            🎉 Đặt Hàng Thành Công! Mã đơn: #{submittedOrder.code}
+          </div>
+          <p className="mt-1 text-xs text-emerald-700">
+            Tổng thanh toán: <strong>{formatVnd(submittedOrder.total)}</strong> • Nhân viên sẽ gọi xác nhận cho số <strong>{phone}</strong> trong 10 phút.
+          </p>
+          {paymentMethod === 'vietqr' && (
+            <div className="mt-4 inline-flex flex-col items-center rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm">
+              <img src={qrUrl} alt="VietQR Thanh Toán" className="h-48 w-48 object-contain" />
+              <span className="mt-2 text-[11px] font-bold text-slate-700">
+                Quét mã VietQR để thanh toán nhanh đơn #{submittedOrder.code}
+              </span>
+            </div>
+          )}
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          {/* Hidden Honeypot Anti-Bot */}
+          <input
+            type="text"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px' }}
+          />
+
+          {/* Step 1: Product Variants */}
+          <div>
+            <div className="mb-2 text-xs font-extrabold text-slate-800">1. Chọn gói sản phẩm:</div>
+            <div className="space-y-2">
+              {products.map((p, idx) => (
+                <button
+                  key={p.name}
+                  type="button"
+                  onClick={() => setProdIdx(idx)}
+                  className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
+                    idx === prodIdx
+                      ? 'border-indigo-600 bg-indigo-50/70 font-bold text-slate-900 ring-1 ring-indigo-500'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300'
+                  }`}
+                >
+                  <span>{p.name}</span>
+                  <div className="text-right">
+                    <span className="font-black text-rose-600">{formatVnd(p.price)}</span>
+                    {p.originalPrice && p.originalPrice > p.price && (
+                      <span className="ml-2 text-[10px] text-slate-400 line-through">
+                        {formatVnd(p.originalPrice)}
+                      </span>
+                    )}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Step 2: Contact + Quantity */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+            <div className="sm:col-span-5">
+              <label className="mb-1 block text-xs font-bold text-slate-700">Họ và tên *</label>
+              <input
+                type="text"
+                required={!isEditor}
+                disabled={isEditor}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Nguyễn Văn A"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500"
+              />
+            </div>
+            <div className="sm:col-span-5">
+              <label className="mb-1 block text-xs font-bold text-slate-700">Số điện thoại VN *</label>
+              <input
+                type="tel"
+                required={!isEditor}
+                disabled={isEditor}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="09xx xxx xxx"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-xs font-bold text-slate-700">SL</label>
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={qty}
+                onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-center text-sm font-bold text-slate-900 outline-none"
+              />
+            </div>
+          </div>
+
+          {/* Step 3: Vietnam Cascading Address */}
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-bold text-slate-700">Tỉnh / Thành phố *</label>
+              <select
+                value={provinceIdx}
+                onChange={(e) => handleProvinceChange(Number(e.target.value))}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-900 outline-none focus:border-indigo-500"
+              >
+                {VN_LOCATIONS.map((p, idx) => (
+                  <option key={p.name} value={idx}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold text-slate-700">Quận / Huyện *</label>
+              <select
+                value={district}
+                onChange={(e) => handleDistrictChange(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-900 outline-none focus:border-indigo-500"
+              >
+                {districtNames.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold text-slate-700">Phường / Xã *</label>
+              <select
+                value={ward}
+                onChange={(e) => setWard(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-900 outline-none focus:border-indigo-500"
+              >
+                {wardList.map((w) => (
+                  <option key={w} value={w}>
+                    {w}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <input
+              type="text"
+              required={!isEditor}
+              disabled={isEditor}
+              value={street}
+              onChange={(e) => setStreet(e.target.value)}
+              placeholder="Số nhà, tên đường, tòa nhà / căn hộ..."
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          {/* Step 4: COD vs VietQR */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setPaymentMethod('cod')}
+              className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
+                paymentMethod === 'cod'
+                  ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                  : 'border-slate-200 bg-white text-slate-600'
+              }`}
+            >
+              🚚 Thanh toán khi nhận hàng (COD)
+            </button>
+            <button
+              type="button"
+              onClick={() => setPaymentMethod('vietqr')}
+              className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
+                paymentMethod === 'vietqr'
+                  ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
+                  : 'border-slate-200 bg-white text-slate-600'
+              }`}
+            >
+              🏦 Chuyển khoản nhanh VietQR
+            </button>
+          </div>
+
+          {/* Summary */}
+          <div className="rounded-xl bg-slate-50 p-3.5 text-xs">
+            <div className="flex justify-between text-slate-600">
+              <span>Tạm tính ({qty} sản phẩm):</span>
+              <span>{formatVnd(subtotal)}</span>
+            </div>
+            <div className="mt-1 flex justify-between text-slate-600">
+              <span>Phí giao hàng:</span>
+              <span className={shippingFee === 0 ? 'font-bold text-emerald-600' : ''}>
+                {shippingFee === 0 ? 'MIỄN PHÍ (Freeship)' : formatVnd(shippingFee)}
+              </span>
+            </div>
+            <div className="mt-2 flex justify-between border-t border-slate-200 pt-2 text-sm font-black text-slate-900">
+              <span>Tổng thanh toán:</span>
+              <span style={{ color: theme.primaryColor }} className="text-lg">
+                {formatVnd(grandTotal)}
+              </span>
+            </div>
+          </div>
+
+          {error && (
+            <div className="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            style={{ backgroundColor: theme.primaryColor }}
+            className="w-full rounded-xl py-3.5 text-sm font-black text-white shadow-lg transition hover:opacity-95"
+          >
+            {node.props.submitText || 'Hoàn tất đặt hàng ngay'} • {formatVnd(grandTotal)}
+          </button>
+        </form>
+      )}
     </div>
   );
 };

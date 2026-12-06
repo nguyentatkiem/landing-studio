@@ -35,7 +35,8 @@ export type BlockType =
   | 'pricing-toggle'
   | 'order-bump'
   | 'google-map'
-  | 'marquee-ticker';
+  | 'marquee-ticker'
+  | 'vn-checkout';
 
 export interface FreeformBox {
   x: number;
@@ -252,11 +253,43 @@ export interface CustomPopupItem {
   ctaHref?: string;
 }
 
+export interface FunnelSettings {
+  thankYouRedirectUrl?: string;
+  upsellEnabled?: boolean;
+  upsellTitle?: string;
+  upsellSubtitle?: string;
+  upsellPrice?: string;
+  upsellOriginalPrice?: string;
+  upsellImage?: string;
+  upsellCta?: string;
+  upsellCountdownSec?: number;
+}
+
+export interface AiChatbotSettings {
+  enabled: boolean;
+  botName: string;
+  welcomeMessage: string;
+  knowledgeBase?: string;
+  primaryColor?: string;
+}
+
+export interface PosConnectorsSettings {
+  pancakeWebhookUrl?: string;
+  pancakeApiKey?: string;
+  haravanSapoWebhookUrl?: string;
+  kiotVietWebhookUrl?: string;
+  zaloZnsWebhookUrl?: string;
+  zaloZnsTemplateId?: string;
+}
+
 export interface PageSettings {
   tracking: TrackingSettings;
   webhooks: WebhookSettings;
   widgets: ConversionWidgetsConfig;
   popups?: CustomPopupItem[];
+  funnel?: FunnelSettings;
+  aiChatbot?: AiChatbotSettings;
+  posConnectors?: PosConnectorsSettings;
   customDomain?: string;
 }
 

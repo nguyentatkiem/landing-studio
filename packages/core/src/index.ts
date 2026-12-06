@@ -1,5 +1,7 @@
 export * from './types';
 export * from './plans';
+export * from './vnLocations';
+export * from './dtr';
 export * from './settings';
 export * from './tree';
 export * from './templates';
