@@ -14,6 +14,16 @@ import type { BlockNode, StyleProperties, ThemeConfig } from '@landing-studio/co
 import { stylePropertiesToCss } from './styleUtils';
 import { ShapeDivider } from './ShapeDivider';
 import { RichTextToolbar } from './RichTextToolbar';
+import {
+  BeforeAfterWidget,
+  ComparisonTableWidget,
+  LuckySpinWidget,
+  ProgressBarWidget,
+  ShopeeReviewsWidget,
+  TabsWidget,
+  TimelineWidget,
+  VideoReelsWidget,
+} from './ConversionBlocks';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   zap: Zap,
@@ -398,6 +408,19 @@ export const BlockContent: React.FC<BlockContentProps> = ({
         transition: 'transform 0.15s ease, opacity 0.15s ease',
         ...css,
       };
+
+      const actionType = node.props.actionType || 'link';
+      const computedHref =
+        actionType === 'phone'
+          ? `tel:${String(node.props.href || '').replace(/\s+/g, '')}`
+          : actionType === 'zalo'
+          ? String(node.props.href || '').startsWith('http')
+            ? node.props.href
+            : `https://zalo.me/${String(node.props.href || '').replace(/\s+/g, '')}`
+          : actionType === 'popup'
+          ? '#popup'
+          : node.props.href || '#';
+
       return (
         <div style={{ display: 'flex', justifyContent: justify, width: '100%' }}>
           {isEditor ? (
@@ -417,9 +440,23 @@ export const BlockContent: React.FC<BlockContentProps> = ({
             </span>
           ) : (
             <a
-              href={node.props.href || '#'}
-              target={node.props.openInNewTab ? '_blank' : undefined}
-              rel={node.props.openInNewTab ? 'noreferrer' : undefined}
+              href={computedHref}
+              target={node.props.openInNewTab || actionType === 'zalo' ? '_blank' : undefined}
+              rel={node.props.openInNewTab || actionType === 'zalo' ? 'noreferrer' : undefined}
+              onClick={(e) => {
+                if (actionType === 'popup' && node.props.popupId) {
+                  e.preventDefault();
+                  window.dispatchEvent(
+                    new CustomEvent('ls:open-popup', { detail: { popupId: node.props.popupId } })
+                  );
+                } else if (actionType === 'scroll' && node.props.href) {
+                  const targetEl = document.querySelector(node.props.href);
+                  if (targetEl) {
+                    e.preventDefault();
+                    targetEl.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }
+              }}
               style={btnStyle}
               className="hover:opacity-90 active:scale-[0.99]"
             >
@@ -726,5 +763,37 @@ export const BlockContent: React.FC<BlockContentProps> = ({
           onFormSubmit={onFormSubmit}
         />
       );
+
+    case 'before-after':
+      return <BeforeAfterWidget node={node} css={css} />;
+
+    case 'lucky-spin':
+      return (
+        <LuckySpinWidget
+          node={node}
+          css={css}
+          theme={theme}
+          isEditor={isEditor}
+          onFormSubmit={onFormSubmit}
+        />
+      );
+
+    case 'shopee-reviews':
+      return <ShopeeReviewsWidget node={node} css={css} />;
+
+    case 'video-reels':
+      return <VideoReelsWidget node={node} css={css} />;
+
+    case 'comparison-table':
+      return <ComparisonTableWidget node={node} css={css} theme={theme} />;
+
+    case 'timeline':
+      return <TimelineWidget node={node} css={css} theme={theme} />;
+
+    case 'progress-bar':
+      return <ProgressBarWidget node={node} css={css} />;
+
+    case 'tabs':
+      return <TabsWidget node={node} css={css} theme={theme} />;
   }
 };

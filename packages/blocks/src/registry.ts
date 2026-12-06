@@ -38,6 +38,14 @@ export const BLOCK_DEFINITIONS: BlockDefinition[] = [
   // Conversion
   { type: 'countdown', label: 'Đếm ngược', category: 'conversion', description: 'Đồng hồ đếm ngược thúc đẩy mua', icon: 'Timer' },
   { type: 'form', label: 'Form Lead', category: 'conversion', description: 'Form thu thập thông tin khách hàng', icon: 'ClipboardList' },
+  { type: 'before-after', label: 'Trước / Sau', category: 'conversion', description: 'Kéo so sánh ảnh Before & After', icon: 'SlidersHorizontal' },
+  { type: 'lucky-spin', label: 'Vòng quay', category: 'conversion', description: 'Vòng quay may mắn tặng Voucher', icon: 'Gift' },
+  { type: 'shopee-reviews', label: 'Review 4.9★', category: 'conversion', description: 'Đánh giá kiểu Shopee kèm ảnh zoom', icon: 'Star' },
+  { type: 'video-reels', label: 'Reels 9:16', category: 'conversion', description: 'Lưới video dọc TikTok / Shorts', icon: 'Clapperboard' },
+  { type: 'comparison-table', label: 'So sánh ✓/✕', category: 'conversion', description: 'Bảng so sánh ưu thế với đối thủ', icon: 'Table2' },
+  { type: 'timeline', label: 'Lộ trình', category: 'conversion', description: 'Quy trình / Lộ trình từng bước', icon: 'GitCommitHorizontal' },
+  { type: 'progress-bar', label: 'Khan hiếm', category: 'conversion', description: 'Thanh tiến độ suất còn lại', icon: 'Gauge' },
+  { type: 'tabs', label: 'Tab Switcher', category: 'conversion', description: 'Chuyển tab thông số / bảng size', icon: 'FolderKanban' },
 ];
 
 export const BLOCK_CATEGORY_LABELS: Record<BlockDefinition['category'], string> = {

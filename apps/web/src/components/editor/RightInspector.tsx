@@ -25,6 +25,7 @@ import {
   findParentAndIndex,
   resolveFreeformBox,
   resolveNodeStyles,
+  resolvePageSettings,
   useEditorStore,
   type AttentionAnimation,
   type BlockNode,
@@ -666,57 +667,111 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               </div>
             )}
 
-            {node.type === 'button' && (
-              <div className="space-y-3">
-                <div>
-                  <label className="mb-1 block text-slate-400">Chữ trên nút</label>
-                  <input
-                    type="text"
-                    value={node.props.label || ''}
-                    onChange={(e) => updateBlockProps(node.id, { label: e.target.value })}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-slate-400">Đường dẫn (Link / #anchor)</label>
-                  <input
-                    type="text"
-                    value={node.props.href || ''}
-                    onChange={(e) => updateBlockProps(node.id, { href: e.target.value })}
-                    placeholder="#register hoặc https://..."
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
-                  />
-                </div>
-                <label className="flex items-center gap-2 text-slate-300">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(node.props.openInNewTab)}
-                    onChange={(e) => updateBlockProps(node.id, { openInNewTab: e.target.checked })}
-                    className="rounded border-slate-700"
-                  />
-                  Mở trong tab mới
-                </label>
-                <div>
-                  <label className="mb-1 block text-slate-400">Vị trí nút</label>
-                  <div className="grid grid-cols-3 gap-1">
-                    {(['left', 'center', 'right'] as const).map((a) => (
-                      <button
-                        key={a}
-                        type="button"
-                        onClick={() => updateBlockProps(node.id, { align: a })}
-                        className={`rounded-lg py-1.5 capitalize ${
-                          (node.props.align || 'center') === a
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-slate-900 text-slate-400'
-                        }`}
+            {node.type === 'button' && (() => {
+              const customPopups = resolvePageSettings(doc).popups ?? [];
+              const actionType = node.props.actionType || 'link';
+              return (
+                <div className="space-y-3">
+                  <div>
+                    <label className="mb-1 block text-slate-400">Chữ trên nút</label>
+                    <input
+                      type="text"
+                      value={node.props.label || ''}
+                      onChange={(e) => updateBlockProps(node.id, { label: e.target.value })}
+                      className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-semibold text-indigo-300">
+                      Hành động khi Click (Click Action)
+                    </label>
+                    <select
+                      value={actionType}
+                      onChange={(e) => updateBlockProps(node.id, { actionType: e.target.value })}
+                      className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100"
+                    >
+                      <option value="link">Mở đường dẫn URL / #anchor</option>
+                      <option value="popup">Mở Popup (Multi-Popup Builder)</option>
+                      <option value="scroll">Cuộn mượt tới Section (#id)</option>
+                      <option value="phone">Gọi điện thoại (Hotline)</option>
+                      <option value="zalo">Mở Chat Zalo</option>
+                    </select>
+                  </div>
+
+                  {actionType === 'popup' ? (
+                    <div>
+                      <label className="mb-1 block text-slate-400">Chọn Popup cần mở</label>
+                      <select
+                        value={node.props.popupId || customPopups[0]?.id || ''}
+                        onChange={(e) => updateBlockProps(node.id, { popupId: e.target.value })}
+                        className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100"
                       >
-                        {a}
-                      </button>
-                    ))}
+                        <option value="">-- Chọn Popup --</option>
+                        {customPopups.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="mt-1 text-[10px] text-slate-500">
+                        Tạo thêm Popup trong nút <strong>Marketing → Multi-Popup</strong>.
+                      </p>
+                    </div>
+                  ) : (
+                    <div>
+                      <label className="mb-1 block text-slate-400">
+                        {actionType === 'phone'
+                          ? 'Số điện thoại'
+                          : actionType === 'zalo'
+                          ? 'SĐT hoặc link Zalo'
+                          : actionType === 'scroll'
+                          ? 'Selector đích (vd: #register)'
+                          : 'Đường dẫn (Link / #anchor)'}
+                      </label>
+                      <input
+                        type="text"
+                        value={node.props.href || ''}
+                        onChange={(e) => updateBlockProps(node.id, { href: e.target.value })}
+                        placeholder={actionType === 'phone' ? '0901234567' : '#register'}
+                        className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
+                      />
+                    </div>
+                  )}
+
+                  {actionType === 'link' && (
+                    <label className="flex items-center gap-2 text-slate-300">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(node.props.openInNewTab)}
+                        onChange={(e) => updateBlockProps(node.id, { openInNewTab: e.target.checked })}
+                        className="rounded border-slate-700"
+                      />
+                      Mở trong tab mới
+                    </label>
+                  )}
+
+                  <div>
+                    <label className="mb-1 block text-slate-400">Vị trí nút</label>
+                    <div className="grid grid-cols-3 gap-1">
+                      {(['left', 'center', 'right'] as const).map((a) => (
+                        <button
+                          key={a}
+                          type="button"
+                          onClick={() => updateBlockProps(node.id, { align: a })}
+                          className={`rounded-lg py-1.5 capitalize ${
+                            (node.props.align || 'center') === a
+                              ? 'bg-indigo-600 text-white'
+                              : 'bg-slate-900 text-slate-400'
+                          }`}
+                        >
+                          {a}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {node.type === 'image' && (
               <div className="space-y-3">
@@ -1177,6 +1232,431 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                     ))}
                   </div>
                 </div>
+              </div>
+            )}
+
+            {node.type === 'before-after' && (
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="mb-1 block text-slate-400">Nhãn Trước</label>
+                    <input
+                      type="text"
+                      value={node.props.beforeLabel || ''}
+                      onChange={(e) => updateBlockProps(node.id, { beforeLabel: e.target.value })}
+                      className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-slate-400">Nhãn Sau</label>
+                    <input
+                      type="text"
+                      value={node.props.afterLabel || ''}
+                      onChange={(e) => updateBlockProps(node.id, { afterLabel: e.target.value })}
+                      className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-white"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenAssetPicker((url) => updateBlockProps(node.id, { beforeImage: url }))}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-slate-800 py-2 font-semibold text-indigo-300 hover:bg-slate-700"
+                >
+                  <ImageIcon className="h-3.5 w-3.5" /> Chọn ảnh TRƯỚC từ Kho Media
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenAssetPicker((url) => updateBlockProps(node.id, { afterImage: url }))}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 py-2 font-semibold text-white hover:bg-indigo-500"
+                >
+                  <ImageIcon className="h-3.5 w-3.5" /> Chọn ảnh SAU từ Kho Media
+                </button>
+              </div>
+            )}
+
+            {node.type === 'lucky-spin' && (
+              <div className="space-y-3">
+                <div>
+                  <label className="mb-1 block text-slate-400">Mô tả trên vòng quay</label>
+                  <input
+                    type="text"
+                    value={node.props.subtitle || ''}
+                    onChange={(e) => updateBlockProps(node.id, { subtitle: e.target.value })}
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-slate-400">Chữ nút Quay</label>
+                  <input
+                    type="text"
+                    value={node.props.buttonText || ''}
+                    onChange={(e) => updateBlockProps(node.id, { buttonText: e.target.value })}
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-white"
+                  />
+                </div>
+                <div className="space-y-1.5 border-t border-slate-800 pt-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-300">Các ô giải thưởng</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const list = Array.isArray(node.props.prizes) ? node.props.prizes : [];
+                        updateBlockProps(node.id, {
+                          prizes: [...list, { label: 'Voucher 100K', color: '#ec4899' }],
+                        });
+                      }}
+                      className="rounded bg-indigo-600/20 px-2 py-0.5 text-[10px] font-bold text-indigo-300"
+                    >
+                      + Thêm ô
+                    </button>
+                  </div>
+                  {(Array.isArray(node.props.prizes) ? node.props.prizes : []).map((p: any, i: number) => (
+                    <div key={i} className="flex items-center gap-1.5">
+                      <input
+                        type="color"
+                        value={p.color || '#6366f1'}
+                        onChange={(e) => {
+                          const next = [...node.props.prizes];
+                          next[i] = { ...next[i], color: e.target.value };
+                          updateBlockProps(node.id, { prizes: next });
+                        }}
+                        className="h-7 w-7 cursor-pointer rounded border border-slate-700 bg-transparent"
+                      />
+                      <input
+                        type="text"
+                        value={p.label}
+                        onChange={(e) => {
+                          const next = [...node.props.prizes];
+                          next[i] = { ...next[i], label: e.target.value };
+                          updateBlockProps(node.id, { prizes: next });
+                        }}
+                        className="min-w-0 flex-1 rounded border border-slate-800 bg-slate-900 px-2 py-1 text-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateBlockProps(node.id, {
+                            prizes: node.props.prizes.filter((_: any, idx: number) => idx !== i),
+                          })
+                        }
+                        className="text-slate-500 hover:text-rose-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {node.type === 'progress-bar' && (
+              <div className="space-y-3">
+                <div>
+                  <label className="mb-1 block text-slate-400">Thông điệp khan hiếm</label>
+                  <input
+                    type="text"
+                    value={node.props.label || ''}
+                    onChange={(e) => updateBlockProps(node.id, { label: e.target.value })}
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-white"
+                  />
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <label className="mb-1 block text-[10px] text-slate-400">Đã bán</label>
+                    <input
+                      type="number"
+                      value={node.props.current ?? 43}
+                      onChange={(e) => updateBlockProps(node.id, { current: Number(e.target.value) })}
+                      className="w-full rounded border border-slate-800 bg-slate-900 px-2 py-1.5 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[10px] text-slate-400">Tổng suất</label>
+                    <input
+                      type="number"
+                      value={node.props.total ?? 50}
+                      onChange={(e) => updateBlockProps(node.id, { total: Number(e.target.value) })}
+                      className="w-full rounded border border-slate-800 bg-slate-900 px-2 py-1.5 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[10px] text-slate-400">Màu thanh</label>
+                    <input
+                      type="color"
+                      value={node.props.barColor || '#e11d48'}
+                      onChange={(e) => updateBlockProps(node.id, { barColor: e.target.value })}
+                      className="h-8 w-full cursor-pointer rounded border border-slate-700 bg-transparent"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {node.type === 'comparison-table' && (
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={node.props.usTitle || ''}
+                    onChange={(e) => updateBlockProps(node.id, { usTitle: e.target.value })}
+                    placeholder="Cột Chúng tôi"
+                    className="rounded border border-slate-800 bg-slate-900 px-2 py-1.5 text-white"
+                  />
+                  <input
+                    type="text"
+                    value={node.props.themTitle || ''}
+                    onChange={(e) => updateBlockProps(node.id, { themTitle: e.target.value })}
+                    placeholder="Cột Đối thủ"
+                    className="rounded border border-slate-800 bg-slate-900 px-2 py-1.5 text-white"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-300">Các dòng tiêu chí</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const rows = Array.isArray(node.props.rows) ? node.props.rows : [];
+                        updateBlockProps(node.id, {
+                          rows: [...rows, { feature: 'Tiêu chí mới', us: true, them: false }],
+                        });
+                      }}
+                      className="rounded bg-indigo-600/20 px-2 py-0.5 text-[10px] font-bold text-indigo-300"
+                    >
+                      + Thêm dòng
+                    </button>
+                  </div>
+                  {(Array.isArray(node.props.rows) ? node.props.rows : []).map((r: any, idx: number) => (
+                    <div key={idx} className="flex items-center gap-1 rounded border border-slate-800 bg-slate-900 p-1.5">
+                      <input
+                        type="text"
+                        value={r.feature}
+                        onChange={(e) => {
+                          const next = [...node.props.rows];
+                          next[idx] = { ...next[idx], feature: e.target.value };
+                          updateBlockProps(node.id, { rows: next });
+                        }}
+                        className="min-w-0 flex-1 bg-transparent text-white outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = [...node.props.rows];
+                          next[idx] = { ...next[idx], us: !next[idx].us };
+                          updateBlockProps(node.id, { rows: next });
+                        }}
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${r.us ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}`}
+                      >
+                        {r.us ? '✓' : '✕'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = [...node.props.rows];
+                          next[idx] = { ...next[idx], them: !next[idx].them };
+                          updateBlockProps(node.id, { rows: next });
+                        }}
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${r.them ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300'}`}
+                      >
+                        {r.them ? '✓' : '✕'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateBlockProps(node.id, {
+                            rows: node.props.rows.filter((_: any, i: number) => i !== idx),
+                          })
+                        }
+                        className="text-slate-500 hover:text-rose-400"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {node.type === 'timeline' && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-slate-300">Các bước lộ trình</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const steps = Array.isArray(node.props.steps) ? node.props.steps : [];
+                      updateBlockProps(node.id, {
+                        steps: [...steps, { step: `0${steps.length + 1}`, title: 'Bước mới', desc: 'Mô tả chi tiết.' }],
+                      });
+                    }}
+                    className="rounded bg-indigo-600/20 px-2 py-0.5 text-[10px] font-bold text-indigo-300"
+                  >
+                    + Thêm bước
+                  </button>
+                </div>
+                {(Array.isArray(node.props.steps) ? node.props.steps : []).map((s: any, idx: number) => (
+                  <div key={idx} className="space-y-1 rounded-lg border border-slate-800 bg-slate-900 p-2">
+                    <div className="flex gap-1">
+                      <input
+                        type="text"
+                        value={s.title}
+                        onChange={(e) => {
+                          const next = [...node.props.steps];
+                          next[idx] = { ...next[idx], title: e.target.value };
+                          updateBlockProps(node.id, { steps: next });
+                        }}
+                        className="min-w-0 flex-1 bg-transparent font-bold text-white outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateBlockProps(node.id, {
+                            steps: node.props.steps.filter((_: any, i: number) => i !== idx),
+                          })
+                        }
+                        className="text-slate-500 hover:text-rose-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={s.desc}
+                      onChange={(e) => {
+                        const next = [...node.props.steps];
+                        next[idx] = { ...next[idx], desc: e.target.value };
+                        updateBlockProps(node.id, { steps: next });
+                      }}
+                      className="w-full rounded border border-slate-800 bg-slate-950 p-1.5 text-slate-300"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {node.type === 'tabs' && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-slate-300">Danh sách Tab</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const tabs = Array.isArray(node.props.tabs) ? node.props.tabs : [];
+                      updateBlockProps(node.id, {
+                        tabs: [...tabs, { label: `Tab ${tabs.length + 1}`, title: 'Tiêu đề tab', content: 'Nội dung chi tiết.' }],
+                      });
+                    }}
+                    className="rounded bg-indigo-600/20 px-2 py-0.5 text-[10px] font-bold text-indigo-300"
+                  >
+                    + Thêm Tab
+                  </button>
+                </div>
+                {(Array.isArray(node.props.tabs) ? node.props.tabs : []).map((t: any, idx: number) => (
+                  <div key={idx} className="space-y-1.5 rounded-lg border border-slate-800 bg-slate-900 p-2">
+                    <div className="flex gap-1">
+                      <input
+                        type="text"
+                        value={t.label}
+                        onChange={(e) => {
+                          const next = [...node.props.tabs];
+                          next[idx] = { ...next[idx], label: e.target.value };
+                          updateBlockProps(node.id, { tabs: next });
+                        }}
+                        className="min-w-0 flex-1 bg-transparent font-bold text-indigo-300 outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateBlockProps(node.id, {
+                            tabs: node.props.tabs.filter((_: any, i: number) => i !== idx),
+                          })
+                        }
+                        className="text-slate-500 hover:text-rose-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      value={t.title}
+                      onChange={(e) => {
+                        const next = [...node.props.tabs];
+                        next[idx] = { ...next[idx], title: e.target.value };
+                        updateBlockProps(node.id, { tabs: next });
+                      }}
+                      className="w-full rounded border border-slate-800 bg-slate-950 px-2 py-1 text-white"
+                    />
+                    <textarea
+                      rows={2}
+                      value={t.content}
+                      onChange={(e) => {
+                        const next = [...node.props.tabs];
+                        next[idx] = { ...next[idx], content: e.target.value };
+                        updateBlockProps(node.id, { tabs: next });
+                      }}
+                      className="w-full rounded border border-slate-800 bg-slate-950 p-1.5 text-slate-300"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {(node.type === 'shopee-reviews' || node.type === 'video-reels') && (
+              <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-slate-300">
+                {node.type === 'shopee-reviews' && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="mb-1 block text-[10px] text-slate-400">Điểm TB</label>
+                      <input
+                        type="number"
+                        step="0.1"
+                        max="5"
+                        min="1"
+                        value={node.props.averageRating ?? 4.9}
+                        onChange={(e) => updateBlockProps(node.id, { averageRating: Number(e.target.value) })}
+                        className="w-full rounded border border-slate-800 bg-slate-950 px-2 py-1 text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[10px] text-slate-400">Tổng đánh giá</label>
+                      <input
+                        type="number"
+                        value={node.props.totalReviews ?? 2486}
+                        onChange={(e) => updateBlockProps(node.id, { totalReviews: Number(e.target.value) })}
+                        className="w-full rounded border border-slate-800 bg-slate-950 px-2 py-1 text-white"
+                      />
+                    </div>
+                  </div>
+                )}
+                {node.type === 'video-reels' && (
+                  <div className="space-y-2">
+                    {(Array.isArray(node.props.items) ? node.props.items : []).map((it: any, idx: number) => (
+                      <div key={idx} className="space-y-1 rounded border border-slate-800 bg-slate-950 p-2">
+                        <input
+                          type="text"
+                          value={it.title}
+                          onChange={(e) => {
+                            const next = [...node.props.items];
+                            next[idx] = { ...next[idx], title: e.target.value };
+                            updateBlockProps(node.id, { items: next });
+                          }}
+                          className="w-full bg-transparent font-bold text-white outline-none"
+                        />
+                        <input
+                          type="text"
+                          value={it.videoUrl || ''}
+                          onChange={(e) => {
+                            const next = [...node.props.items];
+                            next[idx] = { ...next[idx], videoUrl: e.target.value };
+                            updateBlockProps(node.id, { items: next });
+                          }}
+                          placeholder="Link MP4 hoặc YouTube/TikTok Embed"
+                          className="w-full rounded border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 

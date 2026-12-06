@@ -1,4 +1,5 @@
 import { createNodeId, slugify } from './tree';
+import { createPhase6IndustryTemplate, PHASE6_STARTER_SECTIONS } from './phase6Templates';
 import type { BlockNode, BlockType, PageDocument, TemplateId, ThemeConfig, ThemePreset } from './types';
 
 export const DEFAULT_THEME: ThemeConfig = {
@@ -536,6 +537,260 @@ export function createDefaultBlock(type: BlockType): BlockNode {
             borderWidth: '1px',
             borderStyle: 'solid',
             borderColor: 'rgba(129, 140, 248, 0.35)',
+          },
+        },
+      };
+
+    case 'before-after':
+      return {
+        id,
+        type: 'before-after',
+        name: 'So sánh Trước / Sau',
+        props: {
+          beforeImage: 'https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1000&q=80',
+          afterImage: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1000&q=80',
+          beforeLabel: 'TRƯỚC',
+          afterLabel: 'SAU 14 NGÀY',
+          initialPosition: 50,
+        },
+        styles: {
+          base: {
+            width: '100%',
+            maxWidth: '820px',
+            height: '440px',
+            borderRadius: '20px',
+            marginLeft: 'auto',
+            marginRight: 'auto',
+            boxShadow: '0 20px 40px -12px rgba(15,23,42,0.2)',
+          },
+          mobile: { height: '280px' },
+        },
+      };
+
+    case 'lucky-spin':
+      return {
+        id,
+        type: 'lucky-spin',
+        name: 'Vòng Quay May Mắn',
+        props: {
+          buttonText: 'QUAY NGAY',
+          subtitle: 'Mỗi khách hàng có 1 lượt quay nhận mã giảm giá trực tiếp!',
+          prizes: [
+            { label: 'Giảm 50%', color: '#e11d48' },
+            { label: 'Freeship', color: '#f59e0b' },
+            { label: 'Voucher 200K', color: '#6366f1' },
+            { label: 'Quà 300K', color: '#10b981' },
+            { label: 'Giảm 30%', color: '#8b5cf6' },
+            { label: 'Mua 1 Tặng 1', color: '#0ea5e9' },
+          ],
+        },
+        styles: {
+          base: {
+            width: '100%',
+            maxWidth: '680px',
+            backgroundColor: 'rgba(255,255,255,0.08)',
+            borderRadius: '24px',
+            paddingTop: '32px',
+            paddingBottom: '32px',
+            paddingLeft: '24px',
+            paddingRight: '24px',
+            marginLeft: 'auto',
+            marginRight: 'auto',
+          },
+        },
+      };
+
+    case 'shopee-reviews':
+      return {
+        id,
+        type: 'shopee-reviews',
+        name: 'Đánh Giá Shopee (4.9★)',
+        props: {
+          averageRating: 4.9,
+          totalReviews: 2486,
+          reviews: [
+            {
+              author: 'ngocanh_96',
+              rating: 5,
+              variant: 'Phân loại: Combo Tiết Kiệm',
+              comment: 'Giao hàng siêu nhanh, đóng gói cực kỳ cẩn thận. Dùng thử thấy hiệu quả ngay từ tuần đầu tiên, chắc chắn sẽ ủng hộ shop dài dài!',
+              date: '2 ngày trước',
+              images: ['https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=400&q=80'],
+            },
+            {
+              author: 'minhquan.hn',
+              rating: 5,
+              variant: 'Phân loại: Bản Pro Chính Hãng',
+              comment: 'Chất lượng vượt xa tầm giá, nhân viên tư vấn nhiệt tình 10 điểm. Đáng đồng tiền bát gạo!',
+              date: '5 ngày trước',
+              images: ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=400&q=80'],
+            },
+            {
+              author: 'thuytrang.sg',
+              rating: 5,
+              variant: 'Phân loại: Full Box Quà Tặng',
+              comment: 'Đặt lần thứ 3 cho cả gia đình dùng. Hàng chính hãng check mã QR chuẩn đét nhé mọi người.',
+              date: '1 tuần trước',
+              images: [],
+            },
+          ],
+        },
+        styles: {
+          base: {
+            width: '100%',
+            backgroundColor: '#ffffff',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: '#e2e8f0',
+            borderRadius: '20px',
+            paddingTop: '28px',
+            paddingBottom: '28px',
+            paddingLeft: '24px',
+            paddingRight: '24px',
+          },
+        },
+      };
+
+    case 'video-reels':
+      return {
+        id,
+        type: 'video-reels',
+        name: 'Video Reels 9:16',
+        props: {
+          items: [
+            {
+              title: 'Review thực tế sau 7 ngày',
+              author: '@linhchi.beauty',
+              views: '142K',
+              poster: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80',
+              videoUrl: '',
+            },
+            {
+              title: 'Unbox & Test lực hút thực tế',
+              author: '@namtech.review',
+              views: '89.5K',
+              poster: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=600&q=80',
+              videoUrl: '',
+            },
+            {
+              title: 'Khách hàng phản hồi bất ngờ',
+              author: '@hanhphuc.home',
+              views: '210K',
+              poster: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80',
+              videoUrl: '',
+            },
+          ],
+        },
+        styles: { base: { width: '100%' } },
+      };
+
+    case 'comparison-table':
+      return {
+        id,
+        type: 'comparison-table',
+        name: 'Bảng So Sánh ✓ / ✕',
+        props: {
+          usTitle: 'Sản phẩm của chúng tôi',
+          themTitle: 'Giải pháp thông thường',
+          rows: [
+            { feature: 'Hiệu quả rõ rệt ngay tuần đầu', us: true, them: false },
+            { feature: 'Bảo hành 1 đổi 1 chính hãng 12 tháng', us: true, them: false },
+            { feature: 'Miễn phí vận chuyển & kiểm tra hàng', us: true, them: false },
+            { feature: 'Hỗ trợ chuyên gia 1-1 suốt quá trình dùng', us: true, them: false },
+            { feature: 'Chi phí minh bạch, không phát sinh', us: true, them: true },
+          ],
+        },
+        styles: {
+          base: {
+            width: '100%',
+            backgroundColor: '#ffffff',
+            borderRadius: '18px',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: '#e2e8f0',
+          },
+        },
+      };
+
+    case 'timeline':
+      return {
+        id,
+        type: 'timeline',
+        name: 'Lộ Trình / Quy Trình',
+        props: {
+          steps: [
+            { step: '01', title: 'Đăng ký & Tư vấn 1-1', desc: 'Chuyên viên tiếp nhận nhu cầu và phân tích giải pháp phù hợp nhất chỉ trong 15 phút.' },
+            { step: '02', title: 'Thiết kế lộ trình riêng', desc: 'Xây dựng phương án tối ưu chi phí, minh bạch từng hạng mục và cam kết thời gian.' },
+            { step: '03', title: 'Triển khai nhanh chóng', desc: 'Thực hiện chuẩn quy trình chuyên nghiệp, cập nhật tiến độ liên tục cho khách hàng.' },
+            { step: '04', title: 'Nghiệm thu & Bảo hành dài hạn', desc: 'Bàn giao hoàn thiện, hướng dẫn chi tiết và đồng hành bảo hành trọn đời.' },
+          ],
+        },
+        styles: { base: { width: '100%' } },
+      };
+
+    case 'progress-bar':
+      return {
+        id,
+        type: 'progress-bar',
+        name: 'Thanh Khan Hiếm Suất',
+        props: {
+          label: '🔥 Đã có 43/50 suất ưu đãi được đăng ký hôm nay — Chỉ còn 7 suất!',
+          current: 43,
+          total: 50,
+          barColor: '#e11d48',
+        },
+        styles: {
+          base: {
+            width: '100%',
+            backgroundColor: '#ffffff',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: '#fecdd3',
+            borderRadius: '14px',
+            paddingTop: '16px',
+            paddingBottom: '16px',
+            paddingLeft: '20px',
+            paddingRight: '20px',
+          },
+        },
+      };
+
+    case 'tabs':
+      return {
+        id,
+        type: 'tabs',
+        name: 'Tab Switcher',
+        props: {
+          tabs: [
+            {
+              label: 'Chi tiết nổi bật',
+              title: 'Công nghệ & Chất liệu đạt chuẩn quốc tế',
+              content: 'Sản phẩm được nghiên cứu tối ưu cho người Việt, kiểm định chất lượng nghiêm ngặt từng lô sản xuất trước khi giao tới tay khách hàng.',
+            },
+            {
+              label: 'Hướng dẫn / Bảng Size',
+              title: 'Dễ dàng lựa chọn & sử dụng trong 2 phút',
+              content: 'Size S (45–53kg) • Size M (54–62kg) • Size L (63–72kg) • Size XL (73–85kg). Hỗ trợ đổi size tận nhà miễn phí trong 30 ngày.',
+            },
+            {
+              label: 'Chính sách bảo hành',
+              title: 'Cam kết 1 đổi 1 & Hoàn tiền minh bạch',
+              content: 'Kiểm tra hàng thoải mái trước khi thanh toán. Bảo hành chính hãng 12 tháng, hoàn tiền 100% nếu phát hiện hàng kém chất lượng.',
+            },
+          ],
+        },
+        styles: {
+          base: {
+            width: '100%',
+            backgroundColor: '#ffffff',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: '#e2e8f0',
+            borderRadius: '18px',
+            paddingTop: '24px',
+            paddingBottom: '24px',
+            paddingLeft: '24px',
+            paddingRight: '24px',
           },
         },
       };
@@ -1691,6 +1946,8 @@ export const STARTER_SECTIONS: StarterSectionPreset[] = [
   // Footer
   { id: 'footer-dark', label: 'Footer Dark Pro', description: 'Chân trang nền tối hiện đại', category: 'footer', build: buildFooterSection },
   { id: 'footer-light', label: 'Footer Sáng Tối Giản', description: 'Chân trang trắng gọn gàng', category: 'footer', build: buildFooterLightSection },
+  // Phase 6 Conversion Arsenal Sections
+  ...PHASE6_STARTER_SECTIONS,
 ];
 
 export const SECTION_CATEGORY_LABELS: Record<StarterSectionPreset['category'], string> = {
@@ -1707,6 +1964,9 @@ export const SECTION_CATEGORY_LABELS: Record<StarterSectionPreset['category'], s
 /* ==================== 6 COMPLETE INDUSTRY TEMPLATES ==================== */
 
 export function createPageFromTemplate(templateId: TemplateId, customName?: string): PageDocument {
+  const phase6 = createPhase6IndustryTemplate(templateId, customName);
+  if (phase6) return phase6;
+
   const now = new Date().toISOString();
   const id = createNodeId('page');
 

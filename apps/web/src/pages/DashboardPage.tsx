@@ -26,7 +26,6 @@ import {
   Users,
   Wand2,
   Webhook,
-  X,
   XCircle,
 } from 'lucide-react';
 import {
@@ -39,58 +38,8 @@ import { downloadTextFile, exportPageToHtml } from '@landing-studio/exporter';
 import { AuthModal } from '../components/AuthModal';
 import { AiGeneratorModal } from '../components/AiGeneratorModal';
 import { AssetManagerPanel } from '../components/AssetManagerModal';
+import { TemplateMarketplaceModal } from '../components/TemplateMarketplaceModal';
 import { saasApi, syncWorkspaceFromCloud } from '../lib/api';
-
-const TEMPLATE_OPTIONS: Array<{
-  id: TemplateId;
-  title: string;
-  desc: string;
-  badge: string;
-  gradient: string;
-}> = [
-  {
-    id: 'saas-launch',
-    title: 'Ra Mắt SaaS / Phần Mềm',
-    desc: 'Navbar, Hero, Logo đối tác, Tính năng 3 cột, KPI, Bảng giá, Đánh giá, FAQ & Form.',
-    badge: 'Đầy đủ nhất',
-    gradient: 'from-indigo-600 to-violet-700',
-  },
-  {
-    id: 'ecommerce-sale',
-    title: 'Flash Sale Bán Hàng',
-    desc: 'Tối ưu chốt đơn nhanh với ảnh sản phẩm, thẻ ưu đãi, đánh giá 5 sao & đếm ngược.',
-    badge: 'Chuyển đổi cao',
-    gradient: 'from-rose-600 to-orange-600',
-  },
-  {
-    id: 'course-webinar',
-    title: 'Khóa Học / Workshop AI',
-    desc: 'Thu học viên trực tuyến với quy trình 3 bước, FAQ hỏi đáp và form giữ suất.',
-    badge: 'Giáo dục',
-    gradient: 'from-emerald-600 to-cyan-700',
-  },
-  {
-    id: 'real-estate',
-    title: 'Dự Án Bất Động Sản',
-    desc: 'Tông màu sang trọng Luxury Gold, thư viện ảnh dự án, thông số KPI & form nhận bảng giá.',
-    badge: 'Mới • BĐS',
-    gradient: 'from-amber-700 to-stone-900',
-  },
-  {
-    id: 'agency-portfolio',
-    title: 'Agency / Dịch Vụ B2B',
-    desc: 'Hero Split 2 cột, Showcase sản phẩm, Gallery dự án nổi bật & CTA đặt lịch tư vấn.',
-    badge: 'Mới • Agency',
-    gradient: 'from-slate-800 to-indigo-900',
-  },
-  {
-    id: 'blank',
-    title: 'Trang Trắng (Blank)',
-    desc: 'Tự do kéo thả từng khối từ kho 21 Pre-built Sections và 20 Block lõi.',
-    badge: 'Tự do',
-    gradient: 'from-slate-700 to-slate-800',
-  },
-];
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
@@ -99,8 +48,6 @@ export const DashboardPage: React.FC = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showAiModal, setShowAiModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [selectedTemplate, setSelectedTemplate] = useState<TemplateId>('saas-launch');
   const [webhookLogs, setWebhookLogs] = useState<WebhookLogItem[]>([]);
   const [abTests, setAbTests] = useState<AbTestRecord[]>([]);
 
@@ -142,9 +89,8 @@ export const DashboardPage: React.FC = () => {
       p.slug.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const created = createProject(newName.trim() || 'Landing Page Mới', selectedTemplate);
+  const handleCreateFromMarketplace = async (name: string, templateId: TemplateId) => {
+    const created = createProject(name.trim() || 'Landing Page Mới', templateId);
     if (token) {
       try {
         const res = await saasApi.upsertPage(created);
@@ -154,7 +100,6 @@ export const DashboardPage: React.FC = () => {
       }
     }
     setShowCreateModal(false);
-    setNewName('');
     navigate(`/editor/${created.id}`);
   };
 
@@ -230,12 +175,12 @@ export const DashboardPage: React.FC = () => {
                 <span className="text-base font-extrabold tracking-tight text-white">
                   LandingStudio
                 </span>
-                <span className="hidden rounded-full bg-gradient-to-r from-indigo-500/25 to-fuchsia-500/25 px-2 py-0.5 text-[10px] font-bold text-indigo-200 ring-1 ring-indigo-400/30 sm:inline-flex">
-                  ALL-IN-ONE SAAS • PHASE 5 PRO CANVAS
+                <span className="hidden rounded-full bg-gradient-to-r from-indigo-500/25 to-rose-500/25 px-2 py-0.5 text-[10px] font-bold text-indigo-100 ring-1 ring-indigo-400/30 sm:inline-flex">
+                  ALL-IN-ONE SAAS • PHASE 6 LADIPAGE ARSENAL
                 </span>
               </div>
               <p className="hidden text-[11px] text-slate-400 md:block">
-                Free-Form (x,y) • Resize 8 góc • Smart Guides • Rich Text • Workers AI • A/B Test
+                16 Template VN • 30 Block & 30 Section • Vòng quay • Before/After • Free-Form • AI
               </p>
             </div>
           </div>
@@ -535,7 +480,7 @@ export const DashboardPage: React.FC = () => {
                 <FilePlus2 className="h-6 w-6" />
               </div>
               <span className="text-sm font-bold">Tạo Landing Page mới</span>
-              <span className="text-xs text-slate-500">Chọn từ 6 Template ngành dựng sẵn</span>
+              <span className="text-xs text-slate-500">Chọn từ 16 Template ngành VN có xem trước</span>
             </button>
           </div>
         )}
@@ -709,90 +654,11 @@ export const DashboardPage: React.FC = () => {
         )}
       </main>
 
-      {/* Create Project Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-          <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
-              <h2 className="text-base font-extrabold text-white">
-                Tạo Landing Page mới (6 Template chuẩn ngành)
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreate} className="flex-1 overflow-y-auto p-5">
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                  Tên Landing Page
-                </label>
-                <input
-                  type="text"
-                  autoFocus
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="Ví dụ: Chiến dịch Flash Sale Tết 2026"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-indigo-500"
-                />
-              </div>
-
-              <div className="mt-5">
-                <label className="mb-2 block text-xs font-semibold text-slate-300">
-                  Chọn mẫu khởi tạo
-                </label>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {TEMPLATE_OPTIONS.map((tpl) => {
-                    const active = selectedTemplate === tpl.id;
-                    return (
-                      <button
-                        key={tpl.id}
-                        type="button"
-                        onClick={() => setSelectedTemplate(tpl.id)}
-                        className={`flex flex-col overflow-hidden rounded-xl border text-left transition ${
-                          active
-                            ? 'border-indigo-500 bg-indigo-500/10 ring-2 ring-indigo-500/40'
-                            : 'border-slate-800 bg-slate-950/70 hover:border-slate-700'
-                        }`}
-                      >
-                        <div className={`bg-gradient-to-r ${tpl.gradient} px-3.5 py-2.5`}>
-                          <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold text-white">
-                            {tpl.badge}
-                          </span>
-                        </div>
-                        <div className="p-3.5">
-                          <div className="text-sm font-bold text-white">{tpl.title}</div>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-400">{tpl.desc}</p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="mt-6 flex justify-end gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white hover:bg-indigo-500"
-                >
-                  <Plus className="h-4 w-4" /> Tạo & Mở Editor
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <TemplateMarketplaceModal
+        open={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onCreate={handleCreateFromMarketplace}
+      />
 
       <AuthModal open={showAuthModal} onClose={() => setShowAuthModal(false)} />
       <AiGeneratorModal open={showAiModal} onClose={() => setShowAiModal(false)} />

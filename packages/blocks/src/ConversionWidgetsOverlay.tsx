@@ -6,20 +6,43 @@ interface ConversionWidgetsOverlayProps {
   doc: PageDocument;
   /** When true, positions overlays cleanly inside a preview container */
   previewMode?: boolean;
+  onFormSubmit?: (data: Record<string, string>) => void;
 }
 
 export const ConversionWidgetsOverlay: React.FC<ConversionWidgetsOverlayProps> = ({
   doc,
   previewMode = false,
+  onFormSubmit,
 }) => {
-  const { widgets } = resolvePageSettings(doc);
+  const settings = resolvePageSettings(doc);
+  const { widgets } = settings;
+  const customPopups = settings.popups ?? [];
   const { stickyBar, floatingCta, popup, socialProof } = widgets;
 
   const [stickyClosed, setStickyClosed] = useState(false);
   const [popupOpen, setPopupOpen] = useState(false);
   const [popupDismissed, setPopupDismissed] = useState(false);
+  const [activeCustomPopupId, setActiveCustomPopupId] = useState<string | null>(null);
+  const [customFormValues, setCustomFormValues] = useState<{ fullName: string; phone: string }>({
+    fullName: '',
+    phone: '',
+  });
+  const [customFormSent, setCustomFormSent] = useState(false);
   const [proofIndex, setProofIndex] = useState(0);
   const [proofVisible, setProofVisible] = useState(false);
+
+  // Listen to Button Click Actions ("ls:open-popup")
+  useEffect(() => {
+    const handler = (ev: Event) => {
+      const customEv = ev as CustomEvent<{ popupId?: string }>;
+      if (customEv.detail?.popupId) {
+        setActiveCustomPopupId(customEv.detail.popupId);
+        setCustomFormSent(false);
+      }
+    };
+    window.addEventListener('ls:open-popup', handler);
+    return () => window.removeEventListener('ls:open-popup', handler);
+  }, []);
 
   // Popup triggers (delay / exit-intent / scroll)
   useEffect(() => {
@@ -253,6 +276,111 @@ export const ConversionWidgetsOverlay: React.FC<ConversionWidgetsOverlayProps> =
           </div>
         </div>
       )}
+
+      {/* 5. Multi-Popup Triggered by Button Click Action */}
+      {(() => {
+        const activeCustom = activeCustomPopupId
+          ? customPopups.find((p) => p.id === activeCustomPopupId)
+          : null;
+        if (!activeCustom) return null;
+        return (
+          <div
+            onClick={() => setActiveCustomPopupId(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white text-center shadow-2xl"
+            >
+              <button
+                type="button"
+                aria-label="Đóng"
+                onClick={() => setActiveCustomPopupId(null)}
+                className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-slate-900/60 text-white hover:bg-slate-900"
+              >
+                <X className="h-4 w-4" />
+              </button>
+              {activeCustom.imageUrl && (
+                <img src={activeCustom.imageUrl} alt={activeCustom.title} className="h-40 w-full object-cover" />
+              )}
+              <div className="p-6">
+                {activeCustom.badgeText && (
+                  <span
+                    style={{
+                      backgroundColor: `${doc.theme.primaryColor}18`,
+                      color: doc.theme.primaryColor,
+                    }}
+                    className="inline-block rounded-full px-3 py-1 text-xs font-bold"
+                  >
+                    {activeCustom.badgeText}
+                  </span>
+                )}
+                <h3 className="mt-3 text-xl font-extrabold text-slate-900">{activeCustom.title}</h3>
+                <p className="mt-1.5 text-sm text-slate-600">{activeCustom.description}</p>
+
+                {activeCustom.includeForm ? (
+                  customFormSent ? (
+                    <div className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm font-bold text-emerald-700">
+                      ✓ {activeCustom.successMessage || 'Đăng ký thành công!'}
+                    </div>
+                  ) : (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        onFormSubmit?.({
+                          fullName: customFormValues.fullName,
+                          phone: customFormValues.phone,
+                          popupSource: activeCustom.name,
+                        });
+                        setCustomFormSent(true);
+                        setCustomFormValues({ fullName: '', phone: '' });
+                      }}
+                      className="mt-4 space-y-2.5 text-left"
+                    >
+                      <input
+                        type="text"
+                        required
+                        placeholder="Họ và tên của bạn"
+                        value={customFormValues.fullName}
+                        onChange={(e) =>
+                          setCustomFormValues((v) => ({ ...v, fullName: e.target.value }))
+                        }
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500"
+                      />
+                      <input
+                        type="tel"
+                        required
+                        placeholder="Số điện thoại (Zalo)"
+                        value={customFormValues.phone}
+                        onChange={(e) =>
+                          setCustomFormValues((v) => ({ ...v, phone: e.target.value }))
+                        }
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500"
+                      />
+                      <button
+                        type="submit"
+                        style={{ backgroundColor: doc.theme.primaryColor }}
+                        className="w-full rounded-xl py-3 text-sm font-bold text-white shadow-lg hover:opacity-95"
+                      >
+                        {activeCustom.submitText || 'Gửi thông tin ngay'}
+                      </button>
+                    </form>
+                  )
+                ) : (
+                  <a
+                    href={activeCustom.ctaHref || '#register'}
+                    onClick={() => setActiveCustomPopupId(null)}
+                    style={{ backgroundColor: doc.theme.primaryColor }}
+                    className="mt-5 inline-flex w-full items-center justify-center rounded-xl py-3 text-sm font-bold text-white"
+                  >
+                    {activeCustom.ctaLabel || 'Tiếp tục'}
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </>
   );
 };

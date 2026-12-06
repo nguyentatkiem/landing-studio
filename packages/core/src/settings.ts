@@ -1,5 +1,21 @@
 import type { PageDocument, PageSettings } from './types';
 
+export const DEFAULT_CUSTOM_POPUPS = [
+  {
+    id: 'popup_order',
+    name: 'Popup Đặt Hàng / Tư Vấn Nhanh',
+    badgeText: '⚡ ƯU ĐÃI ĐỘC QUYỀN HÔM NAY',
+    title: 'Đăng ký nhận ưu đãi giảm ngay 40%',
+    description: 'Để lại SĐT để chuyên viên liên hệ giữ suất khuyến mãi & miễn phí vận chuyển.',
+    imageUrl: '',
+    includeForm: true,
+    submitText: 'Xác nhận giữ ưu đãi',
+    successMessage: 'Đăng ký thành công! Chúng tôi sẽ gọi lại trong 10 phút.',
+    ctaLabel: 'Nhận ngay',
+    ctaHref: '#register',
+  },
+];
+
 export const DEFAULT_PAGE_SETTINGS: PageSettings = {
   tracking: {
     ga4Id: '',
@@ -54,6 +70,7 @@ export const DEFAULT_PAGE_SETTINGS: PageSettings = {
       ],
     },
   },
+  popups: DEFAULT_CUSTOM_POPUPS,
   customDomain: '',
 };
 
@@ -72,6 +89,7 @@ export function resolvePageSettings(doc: Pick<PageDocument, 'settings'>): PageSe
         items: s?.widgets?.socialProof?.items ?? DEFAULT_PAGE_SETTINGS.widgets.socialProof.items,
       },
     },
+    popups: s?.popups ?? DEFAULT_CUSTOM_POPUPS,
     customDomain: s?.customDomain ?? '',
   };
 }

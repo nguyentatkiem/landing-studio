@@ -391,7 +391,14 @@ export const EditorPage: React.FC = () => {
             >
               {isPreview ? (
                 <div className="relative">
-                  <ConversionWidgetsOverlay doc={doc} previewMode={true} />
+                  <ConversionWidgetsOverlay
+                    doc={doc}
+                    previewMode={true}
+                    onFormSubmit={(data) => {
+                      addLead(doc.id, doc.name, data);
+                      showToast('Đã lưu Lead từ Popup vào Dashboard!');
+                    }}
+                  />
                   {doc.root.map((node) => (
                     <BlockNodeRenderer
                       key={node.id}

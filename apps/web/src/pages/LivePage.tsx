@@ -143,7 +143,7 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
       }}
       className="min-h-screen"
     >
-      <ConversionWidgetsOverlay doc={page} />
+      <ConversionWidgetsOverlay doc={page} onFormSubmit={handleFormSubmit} />
 
       {page.root.map((node) => (
         <BlockNodeRenderer

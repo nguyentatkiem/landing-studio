@@ -179,6 +179,30 @@ ${pad}</div>`;
 
     case 'form':
       return `${pad}<LeadForm title=${jsxText(node.props.title || '')} subtitle=${jsxText(node.props.subtitle || '')} submitText=${jsxText(node.props.submitText || 'Gửi ngay')} successMessage=${jsxText(node.props.successMessage || 'Đăng ký thành công!')} primaryColor=${jsxText(doc.theme.primaryColor)} fields={${JSON.stringify(node.props.fields || [])}} style={${styleExpr}} />`;
+
+    case 'before-after':
+      return `${pad}<div style={${styleExpr}} className="relative overflow-hidden rounded-2xl"><img src=${jsxText(node.props.afterImage || '')} alt="After" className="h-full w-full object-cover" /></div>`;
+
+    case 'lucky-spin':
+      return `${pad}<div style={${styleExpr}} className="rounded-3xl p-6 text-center text-white"><p className="mb-3 text-sm opacity-85">{${jsxText(node.props.subtitle || '')}}</p><button type="button" className="rounded-full bg-amber-400 px-8 py-3 text-sm font-extrabold text-slate-950">🎰 {${jsxText(node.props.buttonText || 'QUAY NGAY')}}</button></div>`;
+
+    case 'shopee-reviews':
+      return `${pad}<div style={${styleExpr}} className="rounded-2xl border border-slate-200 bg-white p-6"><div className="text-2xl font-black text-rose-600">{${Number(node.props.averageRating || 4.9).toFixed(1)}} / 5 ★★★★★</div><p className="mt-1 text-xs text-slate-500">({${Number(node.props.totalReviews || 2486)}} đánh giá xác thực)</p></div>`;
+
+    case 'video-reels':
+      return `${pad}<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">{${JSON.stringify(node.props.items || [])}.map((it: any, i: number) => <div key={i} className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-slate-900"><img src={it.poster} alt={it.title} className="h-full w-full object-cover" /></div>)}</div>`;
+
+    case 'comparison-table':
+      return `${pad}<div style={${styleExpr}} className="overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table className="w-full text-left text-sm"><tbody>{${JSON.stringify(node.props.rows || [])}.map((r: any, i: number) => <tr key={i} className="border-t"><td className="p-3">{r.feature}</td><td className="p-3 text-center font-bold">{r.us ? '✓' : '✕'}</td><td className="p-3 text-center">{r.them ? '✓' : '✕'}</td></tr>)}</tbody></table></div>`;
+
+    case 'timeline':
+      return `${pad}<div className="space-y-3">{${JSON.stringify(node.props.steps || [])}.map((s: any, i: number) => <div key={i} className="flex gap-4 rounded-2xl border bg-white p-4"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 font-black text-white">{s.step}</div><div><h4 className="font-bold text-slate-900">{s.title}</h4><p className="text-sm text-slate-600">{s.desc}</p></div></div>)}</div>`;
+
+    case 'progress-bar':
+      return `${pad}<div style={${styleExpr}}><div className="mb-2 text-sm font-bold">{${jsxText(node.props.label || '')}}</div><div className="h-3 overflow-hidden rounded-full bg-rose-100"><div style={{ width: '${Math.min(100, Math.round((Number(node.props.current || 43) / Math.max(1, Number(node.props.total || 50))) * 100))}%', backgroundColor: ${jsxText(node.props.barColor || '#e11d48')} }} className="h-full" /></div></div>`;
+
+    case 'tabs':
+      return `${pad}<div style={${styleExpr}}>{${JSON.stringify(node.props.tabs || [])}.map((t: any, i: number) => <div key={i} className="mb-4"><h4 className="font-bold text-slate-900">{t.title}</h4><p className="text-sm text-slate-600">{t.content}</p></div>)}</div>`;
   }
 }
 

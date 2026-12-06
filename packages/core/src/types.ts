@@ -19,6 +19,14 @@ export type BlockType =
   | 'logo-cloud'
   | 'sticker'
   | 'shape'
+  | 'before-after'
+  | 'lucky-spin'
+  | 'shopee-reviews'
+  | 'video-reels'
+  | 'comparison-table'
+  | 'timeline'
+  | 'progress-bar'
+  | 'tabs'
   | 'divider'
   | 'spacer'
   | 'countdown'
@@ -225,10 +233,25 @@ export interface ConversionWidgetsConfig {
   socialProof: SocialProofWidget;
 }
 
+export interface CustomPopupItem {
+  id: string;
+  name: string;
+  badgeText: string;
+  title: string;
+  description: string;
+  imageUrl?: string;
+  includeForm: boolean;
+  submitText: string;
+  successMessage: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
 export interface PageSettings {
   tracking: TrackingSettings;
   webhooks: WebhookSettings;
   widgets: ConversionWidgetsConfig;
+  popups?: CustomPopupItem[];
   customDomain?: string;
 }
 
@@ -321,6 +344,16 @@ export type TemplateId =
   | 'blank'
   | 'saas-launch'
   | 'ecommerce-sale'
+  | 'skincare-beauty'
+  | 'dental-clinic'
+  | 'spa-aesthetic'
+  | 'fashion-brand'
+  | 'health-supplement'
+  | 'smart-home'
   | 'course-webinar'
+  | 'ielts-academy'
   | 'real-estate'
-  | 'agency-portfolio';
+  | 'auto-testdrive'
+  | 'interior-design'
+  | 'agency-portfolio'
+  | 'event-summit';

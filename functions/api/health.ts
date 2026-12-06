@@ -13,7 +13,7 @@ export const onRequestGet = async ({ env }: PagesContext) => {
   return json({
     status: 'ok',
     service: 'landing-studio-api',
-    phase: 5,
+    phase: 6,
     db: dbStatus,
     ai: env.AI ? 'connected' : 'fallback',
     r2: env.ASSETS_BUCKET ? 'connected' : 'd1-fallback',
@@ -33,6 +33,11 @@ export const onRequestGet = async ({ env }: PagesContext) => {
       'rich-text',
       'scroll-animations',
       'shape-dividers',
+      '30-blocks',
+      '16-industry-templates',
+      'multi-popup',
+      'lucky-spin',
+      'before-after',
     ],
     timestamp: new Date().toISOString(),
   });

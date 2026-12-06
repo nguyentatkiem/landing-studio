@@ -197,8 +197,23 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
     case 'button': {
       const align = node.props.align || 'center';
       const justify = align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center';
-      const target = node.props.openInNewTab ? ' target="_blank" rel="noreferrer"' : '';
-      return `<div style="display:flex;justify-content:${justify};width:100%"><a href="${escapeHtml(node.props.href || '#')}"${target} class="${cls} ls-btn">${escapeHtml(node.props.label || 'Button')}</a></div>`;
+      const actionType = node.props.actionType || 'link';
+      const href =
+        actionType === 'phone'
+          ? `tel:${String(node.props.href || '').replace(/\s+/g, '')}`
+          : actionType === 'zalo'
+          ? String(node.props.href || '').startsWith('http')
+            ? node.props.href
+            : `https://zalo.me/${String(node.props.href || '').replace(/\s+/g, '')}`
+          : actionType === 'popup'
+          ? '#popup'
+          : node.props.href || '#';
+      const popupAttr =
+        actionType === 'popup' && node.props.popupId
+          ? ` data-open-popup="${escapeHtml(node.props.popupId)}"`
+          : '';
+      const target = node.props.openInNewTab || actionType === 'zalo' ? ' target="_blank" rel="noreferrer"' : '';
+      return `<div style="display:flex;justify-content:${justify};width:100%"><a href="${escapeHtml(href)}"${popupAttr}${target} class="${cls}${attnCls} ls-btn"${animAttrs}>${escapeHtml(node.props.label || 'Button')}</a></div>`;
     }
 
     case 'image':
@@ -335,7 +350,7 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
         )
         .join('\n');
 
-      return `<div class="${cls}">
+      return `<div class="${cls}${attnCls}"${animAttrs}>
   <h3 style="margin:0;font-size:20px;font-weight:700;color:#0f172a">${escapeHtml(node.props.title || '')}</h3>
   <p style="margin:6px 0 20px;font-size:14px;color:#64748b">${escapeHtml(node.props.subtitle || '')}</p>
   <form class="ls-lead-form" data-success="${escapeHtml(node.props.successMessage || 'Đăng ký thành công!')}">
@@ -344,6 +359,119 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
     <div class="ls-form-msg" style="display:none"></div>
   </form>
 </div>`;
+    }
+
+    case 'before-after': {
+      const pos = Number(node.props.initialPosition ?? 50);
+      return `<div class="${cls} ls-ba-wrap" style="position:relative;overflow:hidden;user-select:none">
+  <img src="${escapeHtml(node.props.afterImage || '')}" alt="After" style="width:100%;height:100%;object-fit:cover;display:block" />
+  <div class="ls-ba-before" style="position:absolute;inset:0;clip-path:inset(0 ${100 - pos}% 0 0)"><img src="${escapeHtml(node.props.beforeImage || '')}" alt="Before" style="width:100%;height:100%;object-fit:cover;display:block" /></div>
+  <span style="position:absolute;top:12px;left:12px;background:rgba(15,23,42,.75);color:#fff;padding:4px 12px;border-radius:9999px;font-size:11px;font-weight:800">${escapeHtml(node.props.beforeLabel || 'TRƯỚC')}</span>
+  <span style="position:absolute;top:12px;right:12px;background:rgba(5,150,105,.9);color:#fff;padding:4px 12px;border-radius:9999px;font-size:11px;font-weight:800">${escapeHtml(node.props.afterLabel || 'SAU')}</span>
+  <div class="ls-ba-line" style="position:absolute;top:0;bottom:0;left:${pos}%;width:2px;background:#fff;pointer-events:none"></div>
+  <input type="range" min="5" max="95" value="${pos}" class="ls-ba-range" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0" />
+</div>`;
+    }
+
+    case 'lucky-spin': {
+      const prizes: Array<{ label: string; color: string }> = Array.isArray(node.props.prizes) ? node.props.prizes : [];
+      const labels = prizes.map((p) => p.label);
+      return `<div class="${cls} ls-spin-box" data-prizes="${escapeHtml(JSON.stringify(labels))}" style="text-align:center;color:#fff">
+  <p style="margin:0 0 18px;font-size:14px;opacity:.85">${escapeHtml(node.props.subtitle || '')}</p>
+  <button type="button" class="ls-spin-btn" style="background:#fbbf24;color:#0f172a;border:0;border-radius:9999px;padding:14px 32px;font-size:15px;font-weight:800;cursor:pointer">🎰 ${escapeHtml(node.props.buttonText || 'QUAY NGAY')}</button>
+  <div class="ls-spin-result" style="display:none;margin-top:16px;padding:14px;border-radius:14px;background:#fff;color:#0f172a;font-weight:700"></div>
+</div>`;
+    }
+
+    case 'shopee-reviews': {
+      const revs: Array<{ author: string; rating: number; variant?: string; comment: string; date?: string }> =
+        Array.isArray(node.props.reviews) ? node.props.reviews : [];
+      const revHtml = revs
+        .map(
+          (r) => `<div style="padding:14px 0;border-top:1px solid #f1f5f9">
+  <div style="display:flex;justify-content:space-between;font-size:13px"><strong>${escapeHtml(r.author)} <span style="color:#059669;font-size:11px">✓ Đã mua</span></strong><span style="color:#f59e0b">${'★'.repeat(r.rating || 5)}</span></div>
+  <div style="font-size:11px;color:#94a3b8;margin-top:2px">${escapeHtml(r.date || '')} ${r.variant ? `• ${escapeHtml(r.variant)}` : ''}</div>
+  <p style="margin:8px 0 0;font-size:14px;color:#334155;line-height:1.6">${escapeHtml(r.comment)}</p>
+</div>`
+        )
+        .join('\n');
+      return `<div class="${cls}">
+  <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:16px;text-align:center;margin-bottom:12px">
+    <div style="font-size:32px;font-weight:900;color:#e11d48">${Number(node.props.averageRating || 4.9).toFixed(1)} / 5 ★★★★★</div>
+    <div style="font-size:12px;color:#64748b">(${Number(node.props.totalReviews || 2486).toLocaleString('vi-VN')} đánh giá xác thực)</div>
+  </div>
+  ${revHtml}
+</div>`;
+    }
+
+    case 'video-reels': {
+      const items: Array<{ title: string; author: string; views: string; poster: string }> =
+        Array.isArray(node.props.items) ? node.props.items : [];
+      const cards = items
+        .map(
+          (it) => `<div style="position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#0f172a">
+  <img src="${escapeHtml(it.poster)}" alt="${escapeHtml(it.title)}" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy" />
+  <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(2,6,23,.9),transparent 55%)"></div>
+  <div style="position:absolute;top:10px;left:10px;background:rgba(2,6,23,.7);color:#fff;padding:3px 10px;border-radius:9999px;font-size:11px;font-weight:700">▶ ${escapeHtml(it.views)}</div>
+  <div style="position:absolute;left:12px;right:12px;bottom:12px;color:#fff"><div style="font-size:11px;color:#fcd34d;font-weight:700">${escapeHtml(it.author)}</div><div style="font-size:13px;font-weight:800">${escapeHtml(it.title)}</div></div>
+</div>`
+        )
+        .join('\n');
+      return `<div class="${cls} ls-gallery" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">${cards}</div>`;
+    }
+
+    case 'comparison-table': {
+      const rows: Array<{ feature: string; us: boolean; them: boolean }> = Array.isArray(node.props.rows)
+        ? node.props.rows
+        : [];
+      const body = rows
+        .map(
+          (r) => `<tr style="border-top:1px solid #f1f5f9"><td style="padding:12px 16px;font-size:14px">${escapeHtml(r.feature)}</td><td style="padding:12px;text-align:center;font-weight:800;color:${r.us ? '#059669' : '#e11d48'}">${r.us ? '✓' : '✕'}</td><td style="padding:12px;text-align:center;font-weight:800;color:${r.them ? '#059669' : '#e11d48'}">${r.them ? '✓' : '✕'}</td></tr>`
+        )
+        .join('\n');
+      return `<div class="${cls}" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr style="background:#f8fafc"><th style="padding:14px 16px">Tiêu chí</th><th style="padding:14px;text-align:center;color:${escapeHtml(doc.theme.primaryColor)}">${escapeHtml(node.props.usTitle || 'Chúng tôi')}</th><th style="padding:14px;text-align:center;color:#64748b">${escapeHtml(node.props.themTitle || 'Thông thường')}</th></tr></thead><tbody>${body}</tbody></table></div>`;
+    }
+
+    case 'timeline': {
+      const steps: Array<{ step: string; title: string; desc: string }> = Array.isArray(node.props.steps)
+        ? node.props.steps
+        : [];
+      const rows = steps
+        .map(
+          (s, i) => `<div style="display:flex;gap:16px;padding:18px;border:1px solid #e2e8f0;border-radius:16px;background:#fff;margin-bottom:12px">
+  <div style="width:42px;height:42px;border-radius:12px;background:${escapeHtml(doc.theme.primaryColor)};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0">${escapeHtml(s.step || `0${i + 1}`)}</div>
+  <div><h4 style="margin:0;font-size:16px;font-weight:800;color:#0f172a">${escapeHtml(s.title)}</h4><p style="margin:6px 0 0;font-size:14px;color:#475569;line-height:1.6">${escapeHtml(s.desc)}</p></div>
+</div>`
+        )
+        .join('\n');
+      return `<div class="${cls}">${rows}</div>`;
+    }
+
+    case 'progress-bar': {
+      const cur = Number(node.props.current || 43);
+      const tot = Math.max(1, Number(node.props.total || 50));
+      const pct = Math.min(100, Math.round((cur / tot) * 100));
+      return `<div class="${cls}">
+  <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px"><span>${escapeHtml(node.props.label || '')}</span><span style="color:#e11d48">${pct}%</span></div>
+  <div style="height:12px;border-radius:9999px;background:#ffe4e6;overflow:hidden"><div style="width:${pct}%;height:100%;background:${escapeHtml(node.props.barColor || '#e11d48')}"></div></div>
+</div>`;
+    }
+
+    case 'tabs': {
+      const tabs: Array<{ label: string; title: string; content: string }> = Array.isArray(node.props.tabs)
+        ? node.props.tabs
+        : [];
+      const btns = tabs
+        .map(
+          (t, i) => `<button type="button" class="ls-tab-btn${i === 0 ? ' active' : ''}" data-tab-idx="${i}" style="padding:8px 16px;border-radius:10px;border:0;font-size:13px;font-weight:700;cursor:pointer">${escapeHtml(t.label)}</button>`
+        )
+        .join('');
+      const panes = tabs
+        .map(
+          (t, i) => `<div class="ls-tab-pane" data-tab-idx="${i}" style="${i === 0 ? '' : 'display:none;'}padding-top:16px"><h4 style="margin:0;font-size:18px;font-weight:800">${escapeHtml(t.title)}</h4><p style="margin:8px 0 0;font-size:14px;color:#475569;line-height:1.65">${escapeHtml(t.content)}</p></div>`
+        )
+        .join('');
+      return `<div class="${cls} ls-tabs"><div style="display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #e2e8f0;padding-bottom:12px">${btns}</div>${panes}</div>`;
     }
   }
 }
@@ -590,6 +718,34 @@ ${widgets.html}
     });
   });
   ${widgets.js}
+  document.querySelectorAll('.ls-ba-wrap').forEach(function(w){
+    var range=w.querySelector('.ls-ba-range'), before=w.querySelector('.ls-ba-before'), line=w.querySelector('.ls-ba-line');
+    if(!range) return;
+    range.addEventListener('input', function(){ var v=range.value; before.style.clipPath='inset(0 '+(100-v)+'% 0 0)'; line.style.left=v+'%'; });
+  });
+  document.querySelectorAll('.ls-tabs').forEach(function(box){
+    var btns=box.querySelectorAll('.ls-tab-btn'), panes=box.querySelectorAll('.ls-tab-pane');
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var idx=btn.getAttribute('data-tab-idx');
+        btns.forEach(function(b){ b.classList.toggle('active', b===btn); });
+        panes.forEach(function(p){ p.style.display = p.getAttribute('data-tab-idx')===idx ? 'block' : 'none'; });
+      });
+    });
+  });
+  document.querySelectorAll('.ls-spin-box').forEach(function(box){
+    var btn=box.querySelector('.ls-spin-btn'), res=box.querySelector('.ls-spin-result');
+    var prizes=[]; try{ prizes=JSON.parse(box.getAttribute('data-prizes')||'[]'); }catch(e){}
+    if(!btn || !prizes.length) return;
+    btn.addEventListener('click', function(){
+      btn.disabled=true; btn.textContent='Đang quay...';
+      setTimeout(function(){
+        var win=prizes[Math.floor(Math.random()*prizes.length)];
+        res.textContent='🎉 Chúc mừng bạn trúng thưởng: '+win+'!';
+        res.style.display='block'; btn.textContent='Đã quay';
+      }, 1400);
+    });
+  });
   (function(){
     var nodes=document.querySelectorAll('[data-ls-anim]');
     if(!nodes.length) return;

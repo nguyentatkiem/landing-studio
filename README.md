@@ -34,6 +34,16 @@ Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engin
 - **Rich Text Toolbar trực tiếp trên Canvas**: Bôi đen từng từ để in đậm, gạch ngang giá gốc, đổi màu nhấn mạnh & highlight.
 - **Scroll Reveal Animations, CTA Attention Effects (`Shine`, `Pulse`, `Shake`, `Bounce`), Shape Dividers (`Wave`, `Slant`, `Curve`, `Triangle`), Background Overlay, Sticker Sale & Shape Blocks** + 8 Google Fonts Tiếng Việt.
 
+### Giai đoạn 6 — LadiPage Conversion Arsenal & Template Marketplace
+- **8 Block đặc sản chốt đơn mới (tổng 30 Atomic Blocks & 30 Pre-built Sections)**:
+  - **Before / After Image Slider** (kéo so sánh Trước – Sau)
+  - **Vòng Quay May Mắn (Lucky Spin)** SVG quay mượt + thu SĐT nhận mã Voucher
+  - **Shopee-Style Review Box** (`4.9/5★`, phân bổ sao & Lightbox phóng to ảnh đánh giá)
+  - **Video Reels dọc 9:16** (TikTok/Shorts)
+  - **Comparison Table ✓ / ✕**, **Timeline Lộ trình**, **Scarcity Progress Bar** & **Tab Switcher**.
+- **Multi-Popup Builder & Button Click Actions**: Tạo không giới hạn Popup (kèm Form thu Lead trực tiếp) và gắn vào bất kỳ nút bấm nào (`Mở Popup` / `Cuộn mượt` / `Gọi điện` / `Chat Zalo` / `Link`).
+- **Thư viện 16 Template Ngành Việt Nam** (Mỹ phẩm Skincare, Nha khoa, Spa, Thời trang, Thực phẩm chức năng, Gia dụng, IELTS, Khóa học, BĐS, Ô tô, Nội thất, SaaS, Agency, Sự kiện...) kèm bộ lọc ngành & **Xem trước tương tác trực tiếp Desktop/Mobile**.
+
 ## Lệnh phát triển & Triển khai
 
 ```bash

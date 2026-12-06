@@ -5,6 +5,7 @@ import {
   Globe,
   History,
   Image as ImageIcon,
+  Layers,
   Loader2,
   Megaphone,
   Plus,
@@ -18,6 +19,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import {
+  createNodeId,
   resolvePageSettings,
   useEditorStore,
   useWorkspaceStore,
@@ -38,7 +40,7 @@ export const MarketingSettingsModal: React.FC<MarketingSettingsModalProps> = ({
   onOpenAssetPicker,
   onNotify,
 }) => {
-  const [tab, setTab] = useState<'widgets' | 'webhooks' | 'tracking' | 'seo' | 'domain'>('widgets');
+  const [tab, setTab] = useState<'widgets' | 'popups' | 'webhooks' | 'tracking' | 'seo' | 'domain'>('widgets');
   const [testingWebhook, setTestingWebhook] = useState(false);
   const [testResults, setTestResults] = useState<
     Array<{ targetType: string; ok: boolean; statusCode: number | null; errorMessage?: string }> | null
@@ -121,6 +123,7 @@ export const MarketingSettingsModal: React.FC<MarketingSettingsModalProps> = ({
 
   const tabs = [
     { id: 'widgets', label: 'Chuyển đổi & Popup', icon: Megaphone },
+    { id: 'popups', label: 'Multi-Popup Builder', icon: Layers },
     { id: 'webhooks', label: 'Webhook & Telegram', icon: Webhook },
     { id: 'tracking', label: 'Tracking & Pixel', icon: Activity },
     { id: 'seo', label: 'SEO & Schema', icon: Search },
@@ -574,6 +577,143 @@ export const MarketingSettingsModal: React.FC<MarketingSettingsModalProps> = ({
                     </div>
                   )}
                 </section>
+              </div>
+            )}
+
+            {/* TAB 1.5: MULTI-POPUP BUILDER */}
+            {tab === 'popups' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between rounded-2xl border border-indigo-500/30 bg-indigo-500/10 p-4">
+                  <div>
+                    <div className="text-sm font-bold text-white">Multi-Popup Builder (Gắn vào bất kỳ Nút bấm nào)</div>
+                    <p className="text-slate-300">
+                      Tạo nhiều Popup (Đặt hàng, Nhận bảng giá, Tư vấn VIP) rồi chọn bất kỳ Nút bấm nào → <strong>Hành động khi Click: Mở Popup</strong>.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateSettings((s) => {
+                        const list = s.popups ?? [];
+                        list.push({
+                          id: createNodeId('pop'),
+                          name: `Popup mới #${list.length + 1}`,
+                          badgeText: '🎁 ƯU ĐÃI ĐẶC BIỆT',
+                          title: 'Nhận ngay bảng giá & ưu đãi mới nhất',
+                          description: 'Điền SĐT để chuyên viên gửi thông tin chi tiết qua Zalo trong 5 phút.',
+                          includeForm: true,
+                          submitText: 'Nhận thông tin ngay',
+                          successMessage: 'Đã gửi thành công!',
+                          ctaLabel: 'Tiếp tục',
+                          ctaHref: '#register',
+                        });
+                        s.popups = list;
+                      })
+                    }
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 font-bold text-white hover:bg-indigo-500"
+                  >
+                    <Plus className="h-4 w-4" /> Thêm Popup
+                  </button>
+                </div>
+
+                {(settings.popups ?? []).map((p, idx) => (
+                  <div key={p.id} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <input
+                        type="text"
+                        value={p.name}
+                        onChange={(e) =>
+                          updateSettings((s) => {
+                            if (s.popups?.[idx]) s.popups[idx].name = e.target.value;
+                          })
+                        }
+                        className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm font-bold text-white"
+                      />
+                      <span className="rounded bg-slate-800 px-2 py-1 font-mono text-[10px] text-slate-400">
+                        {p.id}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateSettings((s) => {
+                            s.popups = (s.popups ?? []).filter((item) => item.id !== p.id);
+                          })
+                        }
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-600 hover:text-white"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-slate-400">Tiêu đề Popup</label>
+                        <input
+                          type="text"
+                          value={p.title}
+                          onChange={(e) =>
+                            updateSettings((s) => {
+                              if (s.popups?.[idx]) s.popups[idx].title = e.target.value;
+                            })
+                          }
+                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-slate-400">Nhãn nhỏ (Badge)</label>
+                        <input
+                          type="text"
+                          value={p.badgeText}
+                          onChange={(e) =>
+                            updateSettings((s) => {
+                              if (s.popups?.[idx]) s.popups[idx].badgeText = e.target.value;
+                            })
+                          }
+                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="mb-1 block text-slate-400">Mô tả</label>
+                        <textarea
+                          rows={2}
+                          value={p.description}
+                          onChange={(e) =>
+                            updateSettings((s) => {
+                              if (s.popups?.[idx]) s.popups[idx].description = e.target.value;
+                            })
+                          }
+                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                        />
+                      </div>
+                      <label className="flex items-center gap-2 text-slate-200">
+                        <input
+                          type="checkbox"
+                          checked={p.includeForm}
+                          onChange={(e) =>
+                            updateSettings((s) => {
+                              if (s.popups?.[idx]) s.popups[idx].includeForm = e.target.checked;
+                            })
+                          }
+                          className="h-4 w-4 accent-indigo-500"
+                        />
+                        Kèm Form thu Họ tên + SĐT ngay trong Popup
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onOpenAssetPicker((url) =>
+                            updateSettings((s) => {
+                              if (s.popups?.[idx]) s.popups[idx].imageUrl = url;
+                            })
+                          )
+                        }
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 font-semibold text-indigo-300"
+                      >
+                        <ImageIcon className="h-3.5 w-3.5" /> Chọn ảnh Banner Popup
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
 
