@@ -1,0 +1,213 @@
+import React, { useRef } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Code2,
+  Eye,
+  FileJson,
+  Globe,
+  Monitor,
+  Pencil,
+  Redo2,
+  Save,
+  Smartphone,
+  Tablet,
+  Undo2,
+  Upload,
+} from 'lucide-react';
+import { useEditorStore, type ViewportMode } from '@landing-studio/core';
+
+interface TopToolbarProps {
+  onSave: () => void;
+  onPublish: () => void;
+  onExportHtml: () => void;
+  onExportJson: () => void;
+  onImportJson: (content: string) => void;
+}
+
+export const TopToolbar: React.FC<TopToolbarProps> = ({
+  onSave,
+  onPublish,
+  onExportHtml,
+  onExportJson,
+  onImportJson,
+}) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const doc = useEditorStore((s) => s.doc);
+  const viewport = useEditorStore((s) => s.viewport);
+  const isPreview = useEditorStore((s) => s.isPreview);
+  const isDirty = useEditorStore((s) => s.isDirty);
+  const canUndo = useEditorStore((s) => s.past.length > 0);
+  const canRedo = useEditorStore((s) => s.future.length > 0);
+
+  const setPageName = useEditorStore((s) => s.setPageName);
+  const setViewport = useEditorStore((s) => s.setViewport);
+  const setPreview = useEditorStore((s) => s.setPreview);
+  const undo = useEditorStore((s) => s.undo);
+  const redo = useEditorStore((s) => s.redo);
+
+  const viewports: Array<{ mode: ViewportMode; icon: React.ComponentType<{ className?: string }>; label: string }> = [
+    { mode: 'desktop', icon: Monitor, label: 'Desktop' },
+    { mode: 'tablet', icon: Tablet, label: 'Tablet (768px)' },
+    { mode: 'mobile', icon: Smartphone, label: 'Mobile (390px)' },
+  ];
+
+  return (
+    <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-950 px-3">
+      {/* Left: Back + Editable Title */}
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Link
+          to="/"
+          title="Quay lại Dashboard"
+          className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-300 transition hover:border-slate-700 hover:text-white"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Link>
+
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={doc.name}
+            onChange={(e) => setPageName(e.target.value)}
+            className="w-44 rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-bold text-white outline-none hover:border-slate-800 focus:border-indigo-500 focus:bg-slate-900 sm:w-56"
+          />
+          <span
+            className={`hidden rounded-full px-2 py-0.5 text-[10px] font-semibold sm:inline-flex ${
+              doc.status === 'published'
+                ? 'bg-emerald-500/15 text-emerald-300'
+                : 'bg-slate-800 text-slate-400'
+            }`}
+          >
+            {doc.status === 'published' ? 'Live' : 'Nháp'}
+          </span>
+          {isDirty && (
+            <span className="h-2 w-2 rounded-full bg-amber-400" title="Có thay đổi chưa lưu" />
+          )}
+        </div>
+      </div>
+
+      {/* Center: Viewport Switcher & Undo/Redo */}
+      <div className="flex items-center gap-2">
+        <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 p-0.5">
+          {viewports.map(({ mode, icon: Icon, label }) => (
+            <button
+              key={mode}
+              type="button"
+              title={label}
+              onClick={() => setViewport(mode)}
+              className={`rounded-md p-1.5 transition ${
+                viewport === mode
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 p-0.5">
+          <button
+            type="button"
+            title="Hoàn tác (Cmd+Z)"
+            disabled={!canUndo}
+            onClick={undo}
+            className="rounded-md p-1.5 text-slate-300 transition hover:bg-slate-800 hover:text-white disabled:opacity-30"
+          >
+            <Undo2 className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            title="Làm lại (Cmd+Shift+Z)"
+            disabled={!canRedo}
+            onClick={redo}
+            className="rounded-md p-1.5 text-slate-300 transition hover:bg-slate-800 hover:text-white disabled:opacity-30"
+          >
+            <Redo2 className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Right: Preview, Export, Save, Publish */}
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setPreview(!isPreview)}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+            isPreview
+              ? 'border-indigo-500 bg-indigo-600 text-white'
+              : 'border-slate-800 bg-slate-900 text-slate-200 hover:bg-slate-800'
+          }`}
+        >
+          {isPreview ? <Pencil className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+          <span className="hidden md:inline">{isPreview ? 'Sửa tiếp' : 'Xem trước'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onExportHtml}
+          title="Xuất file HTML/CSS/JS độc lập"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-indigo-500 hover:text-white"
+        >
+          <Code2 className="h-3.5 w-3.5 text-indigo-400" />
+          <span className="hidden lg:inline">Xuất HTML</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onExportJson}
+          title="Xuất JSON Template"
+          className="inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-300 transition hover:bg-slate-800 hover:text-white"
+        >
+          <FileJson className="h-4 w-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          title="Import JSON Template"
+          className="inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-300 transition hover:bg-slate-800 hover:text-white"
+        >
+          <Upload className="h-4 w-4" />
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              if (typeof reader.result === 'string') {
+                onImportJson(reader.result);
+              }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+          }}
+        />
+
+        <button
+          type="button"
+          onClick={onSave}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-700"
+        >
+          <Save className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Lưu</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onPublish}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-indigo-500/25 transition hover:bg-indigo-500"
+        >
+          <Globe className="h-3.5 w-3.5" />
+          <span>Xuất bản</span>
+        </button>
+      </div>
+    </header>
+  );
+};

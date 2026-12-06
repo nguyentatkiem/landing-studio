@@ -1,0 +1,16 @@
+{
+  "name": "landing-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "All-in-One Drag-and-Drop SaaS Landing Page Builder (React + dnd-kit + Zustand)",
+  "scripts": {
+    "dev": "pnpm --filter @landing-studio/web dev",
+    "build": "pnpm --filter @landing-studio/core build && pnpm --filter @landing-studio/exporter build && pnpm --filter @landing-studio/blocks build && pnpm --filter @landing-studio/web build",
+    "typecheck": "pnpm -r typecheck",
+    "deploy": "pnpm build && wrangler pages deploy apps/web/dist --project-name landing-studio"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  },
+  "packageManager": "pnpm@10.32.1"
+}

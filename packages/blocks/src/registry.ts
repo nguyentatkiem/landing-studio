@@ -1,0 +1,40 @@
+import type { BlockType } from '@landing-studio/core';
+
+export interface BlockDefinition {
+  type: BlockType;
+  label: string;
+  category: 'layout' | 'content' | 'media' | 'conversion';
+  description: string;
+  icon: string;
+}
+
+export const BLOCK_DEFINITIONS: BlockDefinition[] = [
+  // Layout
+  { type: 'section', label: 'Section', category: 'layout', description: 'Khối bố cục toàn chiều rộng', icon: 'LayoutTemplate' },
+  { type: 'container', label: 'Container', category: 'layout', description: 'Khung chứa căn giữa nội dung', icon: 'Square' },
+  { type: 'columns', label: 'Cột (Grid)', category: 'layout', description: 'Chia 2–4 cột chuẩn responsive', icon: 'Columns3' },
+  { type: 'spacer', label: 'Khoảng trống', category: 'layout', description: 'Tạo khoảng cách dọc linh hoạt', icon: 'MoveVertical' },
+  { type: 'divider', label: 'Đường kẻ', category: 'layout', description: 'Đường phân cách các khối', icon: 'Minus' },
+
+  // Content
+  { type: 'heading', label: 'Tiêu đề', category: 'content', description: 'Tiêu đề H1 / H2 / H3 nổi bật', icon: 'Heading' },
+  { type: 'text', label: 'Đoạn văn', category: 'content', description: 'Nội dung mô tả có chỉnh sửa trực tiếp', icon: 'AlignLeft' },
+  { type: 'button', label: 'Nút bấm CTA', category: 'content', description: 'Nút kêu gọi hành động gắn link', icon: 'MousePointerClick' },
+  { type: 'badge', label: 'Nhãn (Badge)', category: 'content', description: 'Nhãn nhỏ nhấn mạnh ưu đãi', icon: 'Tag' },
+  { type: 'icon-box', label: 'Thẻ tính năng', category: 'content', description: 'Icon + tiêu đề + mô tả ngắn', icon: 'Sparkles' },
+
+  // Media
+  { type: 'image', label: 'Hình ảnh', category: 'media', description: 'Ảnh sản phẩm, banner, minh họa', icon: 'Image' },
+  { type: 'video', label: 'Video', category: 'media', description: 'Nhúng YouTube, Vimeo hoặc MP4', icon: 'PlayCircle' },
+
+  // Conversion
+  { type: 'countdown', label: 'Đếm ngược', category: 'conversion', description: 'Đồng hồ đếm ngược thúc đẩy mua', icon: 'Timer' },
+  { type: 'form', label: 'Form Lead', category: 'conversion', description: 'Form thu thập thông tin khách hàng', icon: 'ClipboardList' },
+];
+
+export const BLOCK_CATEGORY_LABELS: Record<BlockDefinition['category'], string> = {
+  layout: 'Bố cục (Layout)',
+  content: 'Nội dung (Content)',
+  media: 'Hình ảnh & Video',
+  conversion: 'Chuyển đổi (Conversion)',
+};
