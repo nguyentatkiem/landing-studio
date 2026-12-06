@@ -16,7 +16,9 @@ import { CheckCircle2, ExternalLink, GripVertical, Layers } from 'lucide-react';
 import {
   STARTER_SECTIONS,
   canAcceptChildren,
+  findNodeById,
   findParentAndIndex,
+  resolveFreeformBox,
   useEditorStore,
   useWorkspaceStore,
   type BlockNode,
@@ -31,6 +33,10 @@ import { MarketingSettingsModal } from '../components/editor/MarketingSettingsMo
 import { AbTestModal } from '../components/editor/AbTestModal';
 import { ExportCodeModal } from '../components/editor/ExportCodeModal';
 import { CanvasContextMenu } from '../components/editor/CanvasContextMenu';
+import { CommandPaletteModal } from '../components/editor/CommandPaletteModal';
+import { PageAuditModal } from '../components/editor/PageAuditModal';
+import { BrandKitModal } from '../components/editor/BrandKitModal';
+import { QrShareModal } from '../components/QrShareModal';
 import { AssetManagerModal } from '../components/AssetManagerModal';
 import { saasApi } from '../lib/api';
 
@@ -76,6 +82,11 @@ export const EditorPage: React.FC = () => {
   const [marketingOpen, setMarketingOpen] = useState(false);
   const [abTestOpen, setAbTestOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [auditOpen, setAuditOpen] = useState(false);
+  const [brandKitOpen, setBrandKitOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [lastAutoSavedAt, setLastAutoSavedAt] = useState<string | null>(null);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; nodeId: string } | null>(null);
   const assetCallbackRef = useRef<((url: string) => void) | null>(null);
 
@@ -189,7 +200,22 @@ export const EditorPage: React.FC = () => {
     showToast(`Đã lưu "${label}" vào Khối cá nhân (tab Khối)`);
   };
 
-  // Global keyboard shortcuts
+  // Phase 9: Debounced local auto-save every 3s when editing
+  const isDirty = useEditorStore((s) => s.isDirty);
+  useEffect(() => {
+    if (!isDirty) return;
+    const timer = window.setTimeout(() => {
+      const current = useEditorStore.getState().doc;
+      saveProject(current);
+      const now = new Date();
+      setLastAutoSavedAt(
+        `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+      );
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [isDirty, doc, saveProject]);
+
+  // Global keyboard shortcuts (Cmd+K, Cmd+S, Undo/Redo, Duplicate, Delete, Free-Form Nudge)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -201,12 +227,23 @@ export const EditorPage: React.FC = () => {
           target.isContentEditable);
 
       const mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((v) => !v);
+        return;
+      }
       if (mod && e.key.toLowerCase() === 's') {
         e.preventDefault();
         handleSave();
         return;
       }
       if (isEditingInput) return;
+
+      if (e.key === 'Escape') {
+        setSelectedId(null);
+        setContextMenu(null);
+        return;
+      }
 
       if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         e.preventDefault();
@@ -220,12 +257,29 @@ export const EditorPage: React.FC = () => {
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
         e.preventDefault();
         deleteBlock(selectedId);
+      } else if (
+        selectedId &&
+        ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)
+      ) {
+        const state = useEditorStore.getState();
+        const node = findNodeById(state.doc.root, selectedId);
+        if (node?.freeform) {
+          e.preventDefault();
+          const step = e.shiftKey ? 10 : 1;
+          const box = resolveFreeformBox(node.freeform, state.viewport);
+          const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+          const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+          updateBlockFreeform(selectedId, {
+            x: Math.max(0, box.x + dx),
+            y: Math.max(0, box.y + dy),
+          });
+        }
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedId, undo, redo, duplicateBlock, deleteBlock, token]);
+  }, [selectedId, undo, redo, duplicateBlock, deleteBlock, updateBlockFreeform, setSelectedId, token]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } })
@@ -352,6 +406,11 @@ export const EditorPage: React.FC = () => {
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
       <TopToolbar
+        lastAutoSavedAt={lastAutoSavedAt}
+        onOpenCommandPalette={() => setCommandOpen(true)}
+        onOpenAudit={() => setAuditOpen(true)}
+        onOpenBrandKit={() => setBrandKitOpen(true)}
+        onOpenShare={() => setShareOpen(true)}
         onOpenMarketing={() => setMarketingOpen(true)}
         onOpenAbTest={() => setAbTestOpen(true)}
         onOpenExportCode={() => setExportOpen(true)}
@@ -492,6 +551,35 @@ export const EditorPage: React.FC = () => {
         doc={doc}
         onClose={() => setExportOpen(false)}
       />
+
+      <CommandPaletteModal
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        onSave={handleSave}
+        onPublish={handlePublish}
+        onOpenAudit={() => setAuditOpen(true)}
+        onOpenBrandKit={() => setBrandKitOpen(true)}
+        onOpenMarketing={() => setMarketingOpen(true)}
+        onOpenAbTest={() => setAbTestOpen(true)}
+        onOpenExport={() => setExportOpen(true)}
+        onOpenShare={() => setShareOpen(true)}
+        onNotify={(msg) => showToast(msg)}
+      />
+
+      <PageAuditModal
+        open={auditOpen}
+        onClose={() => setAuditOpen(false)}
+        onOpenMarketing={() => setMarketingOpen(true)}
+        onNotify={(msg) => showToast(msg)}
+      />
+
+      <BrandKitModal
+        open={brandKitOpen}
+        onClose={() => setBrandKitOpen(false)}
+        onNotify={(msg) => showToast(msg)}
+      />
+
+      <QrShareModal page={shareOpen ? doc : null} onClose={() => setShareOpen(false)} />
 
       <CanvasContextMenu
         menu={contextMenu}
