@@ -23,6 +23,7 @@ import {
   RefreshCw,
   Search,
   Settings,
+  Shield,
   Sparkles,
   Star,
   Trash2,
@@ -45,11 +46,12 @@ import { TemplateMarketplaceModal } from '../components/TemplateMarketplaceModal
 import { AccountSettingsModal } from '../components/dashboard/AccountSettingsModal';
 import { AnalyticsPanel } from '../components/dashboard/AnalyticsPanel';
 import { LeadCrmPanel } from '../components/dashboard/LeadCrmPanel';
+import { TeamWorkspacePanel } from '../components/dashboard/TeamWorkspacePanel';
 import { saasApi, syncWorkspaceFromCloud } from '../lib/api';
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'pages' | 'analytics' | 'leads' | 'assets' | 'ab'>('pages');
+  const [activeTab, setActiveTab] = useState<'pages' | 'analytics' | 'leads' | 'assets' | 'ab' | 'team'>('pages');
   const [search, setSearch] = useState('');
   const [projectFilter, setProjectFilter] = useState<'all' | 'live' | 'draft' | 'favorite'>('all');
   const [folderFilter, setFolderFilter] = useState<string>('all');
@@ -223,7 +225,7 @@ export const DashboardPage: React.FC = () => {
                 </span>
               </div>
               <p className="hidden text-[11px] text-slate-400 md:block">
-                Analytics Edge • CRM Kanban • 54 Template • 30 Block • Free-Form • Workers AI
+                Analytics Edge • CRM Kanban • 54 Template • 35 Block & 35 Section • Free-Form • Workers AI
               </p>
             </div>
           </Link>
@@ -410,6 +412,15 @@ export const DashboardPage: React.FC = () => {
               }`}
             >
               <FlaskConical className="h-4 w-4" /> A/B Testing ({abTests.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('team')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                activeTab === 'team' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Shield className="h-4 w-4" /> Team & Nhật ký
             </button>
           </div>
 
@@ -712,6 +723,8 @@ export const DashboardPage: React.FC = () => {
             )}
           </div>
         )}
+        {/* Team Collaboration & Activity Logs Tab (Phase 10) */}
+        {activeTab === 'team' && <TeamWorkspacePanel />}
       </main>
 
       <TemplateMarketplaceModal

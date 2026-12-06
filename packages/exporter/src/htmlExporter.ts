@@ -473,6 +473,63 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
         .join('');
       return `<div class="${cls} ls-tabs"><div style="display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #e2e8f0;padding-bottom:12px">${btns}</div>${panes}</div>`;
     }
+
+    case 'product-showcase': {
+      const imgs: string[] = Array.isArray(node.props.images) ? node.props.images : [];
+      const vars: Array<{ name: string; price: number }> = Array.isArray(node.props.variants) ? node.props.variants : [];
+      const first = vars[0] || { name: 'Tiêu chuẩn', price: 490000 };
+      return `<div class="${cls}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:center">
+  <img src="${escapeHtml(imgs[0] || '')}" alt="${escapeHtml(node.props.title || '')}" style="width:100%;height:340px;object-fit:cover;border-radius:16px" />
+  <div style="text-align:left">
+    <h3 style="margin:0;font-size:24px;font-weight:900">${escapeHtml(node.props.title || '')}</h3>
+    <div style="margin:12px 0;font-size:28px;font-weight:900;color:${escapeHtml(doc.theme.primaryColor)}">${Number(first.price).toLocaleString('vi-VN')}đ</div>
+    <p style="font-size:13px;color:#64748b">${vars.map((v) => escapeHtml(v.name)).join(' • ')}</p>
+    <a href="#register" style="display:inline-block;margin-top:16px;padding:12px 24px;border-radius:12px;background:${escapeHtml(doc.theme.primaryColor)};color:#fff;font-weight:800;text-decoration:none">${escapeHtml(node.props.ctaText || 'Đặt mua ngay')}</a>
+  </div>
+</div>`;
+    }
+
+    case 'pricing-toggle': {
+      const plans: Array<{ name: string; yearlyPrice: string; desc: string; features: string[]; cta: string; featured?: boolean }> =
+        Array.isArray(node.props.plans) ? node.props.plans : [];
+      const cards = plans
+        .map(
+          (p) => `<div style="border-radius:16px;padding:24px;border:1px solid ${p.featured ? escapeHtml(doc.theme.primaryColor) : '#e2e8f0'};background:${p.featured ? '#0f172a' : '#fff'};color:${p.featured ? '#fff' : '#0f172a'};text-align:left">
+  <h4 style="margin:0;font-size:18px;font-weight:800">${escapeHtml(p.name)}</h4>
+  <div style="margin:12px 0;font-size:28px;font-weight:900">${escapeHtml(p.yearlyPrice)}<small style="font-size:12px;opacity:.7">/tháng</small></div>
+  <p style="font-size:13px;opacity:.8">${escapeHtml(p.desc)}</p>
+  <ul style="padding-left:16px;font-size:13px;line-height:1.8">${p.features.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
+</div>`
+        )
+        .join('');
+      return `<div class="${cls}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px">${cards}</div>`;
+    }
+
+    case 'order-bump': {
+      const addons: Array<{ title: string; price: number }> = Array.isArray(node.props.addons) ? node.props.addons : [];
+      return `<div class="${cls}" style="text-align:left">
+  <h4 style="margin:0 0 12px;font-size:16px;font-weight:900">${escapeHtml(node.props.heading || '')}</h4>
+  ${addons.map((a) => `<div style="padding:8px 0;border-bottom:1px dashed #fcd34d;font-size:13px;display:flex;justify-content:space-between"><span>✓ ${escapeHtml(a.title)}</span><strong>+${Number(a.price).toLocaleString('vi-VN')}đ</strong></div>`).join('')}
+</div>`;
+    }
+
+    case 'google-map': {
+      const embed = escapeHtml(node.props.embedUrl || '');
+      return `<div class="${cls}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:center">
+  <div style="text-align:left">
+    <h4 style="margin:0;font-size:20px;font-weight:900">${escapeHtml(node.props.title || '')}</h4>
+    <p style="margin:8px 0;font-size:13px;color:#475569">📍 ${escapeHtml(node.props.address || '')}</p>
+    <p style="margin:4px 0;font-size:13px;color:#475569">🕒 ${escapeHtml(node.props.hours || '')}</p>
+    <p style="margin:4px 0;font-size:14px;font-weight:800">📞 ${escapeHtml(node.props.hotline || '')}</p>
+  </div>
+  <iframe src="${embed}" style="width:100%;height:260px;border:0;border-radius:14px" loading="lazy"></iframe>
+</div>`;
+    }
+
+    case 'marquee-ticker': {
+      const items: string[] = Array.isArray(node.props.items) ? node.props.items : [];
+      return `<div class="${cls}" style="overflow:hidden;white-space:nowrap;padding:12px 16px;font-size:12px;font-weight:800;text-align:center">${items.map((x) => `<span style="margin:0 18px">${escapeHtml(x)}</span>`).join('')}</div>`;
+    }
   }
 }
 

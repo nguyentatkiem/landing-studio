@@ -54,6 +54,32 @@ Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engin
   - **Sự kiện & Cưới hỏi (4)**: Hội thảo Kinh doanh, Thiệp cưới Online, Studio Chụp ảnh cưới, Concert Âm nhạc.
   - **Cá nhân & Tuyển dụng (4)**: Chuyên gia Personal Brand, Bio-Link KOL/Creator, Tuyển dụng Nhân sự, Trang Trắng (Blank).
 
+### Giai đoạn 7 — Trang Chủ SaaS Flagship (`/`), Trang Đăng Nhập/Đăng Ký Riêng & Kho Template Công Khai
+- **Trang chủ SaaS (`/`)**: Sticky Glass Navbar, Interactive Studio Preview Window (chuyển Desktop / Auto-Mobile), 5 Tab tính năng chuyên sâu, Live 54-Template Showcase có xem trước tương tác, Bảng so sánh minh bạch, Bảng giá SaaS 3 gói (Toggle Tháng/Năm -30%), Testimonials & FAQ.
+- **Trang Đăng nhập / Đăng ký (`/login`, `/register`)**: Split-screen cao cấp, đo độ mạnh mật khẩu, ẩn/hiện mật khẩu, hỗ trợ vào thẳng Guest Sandbox.
+- **Trang Kho 54 Template Công Khai (`/templates`)**: Tìm kiếm, lọc 10 ngành & bố cục Hero, Xem trước Desktop/Mobile và dùng mẫu ngay 1 click.
+
+### Giai đoạn 8 — Real-Time Edge Analytics, UTM Attribution, Lead CRM Kanban & Quản Lý Thư Mục
+- **Edge Analytics Pro (`/api/analytics` + `/api/public/:slug/track`)**: Tự động ghi nhận `pageview`, `cta_click`, `form_submit`, nguồn **UTM (`utm_source`, `utm_campaign`)**, thiết bị (`Mobile/Desktop`) và quốc gia từ Cloudflare Edge. Biểu đồ theo ngày, Phễu chuyển đổi (Funnel), Top Landing Page.
+- **Lead CRM Pipeline (Kanban & Bảng)**: Kéo/chuyển trạng thái `Lead Mới` → `Đã Liên Hệ` → `Tiềm Năng` → `Đã Chốt Đơn` → `Hủy`, ghi chú Sales chi tiết, lọc tìm & xuất CSV.
+- **Folders, Yêu thích, QR Code & UTM Share, Cài đặt Tài khoản & Gói SaaS**.
+
+### Giai đoạn 9 — Editor Pro Power-User Suite
+- **Command Palette (`Cmd/Ctrl + K`)**: Tìm và thực thi mọi lệnh, thêm nhanh 35 Section hoặc nhảy thẳng tới bất kỳ khối nào trên trang.
+- **Live SEO & CRO Auditor**: Chấm điểm trực tiếp 0–100 trên 13 tiêu chí SEO/CRO/Mobile/Tracking kèm nút sửa nhanh 1 click.
+- **Brand Kit & 1-Click Sync**: 8 bộ phối màu chuẩn Designer + 1 click đồng bộ màu thương hiệu lên toàn bộ nút CTA.
+- **Tự động lưu (Auto-Save)** & **Phím mũi tên di chuyển chính xác (Free-Form Nudge `1px`/`10px`)**.
+
+### Giai đoạn 10 — 35 Atomic Blocks & 35 Sections, Team Workspace & Code Splitting
+- **5 Block chuyển đổi mới (Tổng 35 Blocks & 35 Sections)**:
+  - **Thẻ Sản Phẩm Chọn Biến Thể (`product-showcase`)**: Gallery ảnh, chọn Combo/Size, số lượng, tự tính % giảm giá & đặt nhanh.
+  - **Bảng Giá Toggle Tháng / Năm (`pricing-toggle`)**: Chuyển chu kỳ thanh toán giảm 30%.
+  - **Combo Mua Kèm (`order-bump`)**: Checkbox mua kèm tự cộng tổng đơn tăng AOV.
+  - **Bản Đồ Showroom (`google-map`)**: Nhúng Google Maps + Địa chỉ, Hotline, Giờ mở cửa.
+  - **Thanh Chữ Chạy Vô Hạn (`marquee-ticker`)**: Hiệu ứng chạy ngang mượt mà.
+- **Team Workspace & Activity Logs (`/api/team`)**: Mời thành viên phân quyền `Admin`/`Editor`/`Viewer` + nhật ký hoạt động trên Cloudflare D1.
+- **Vite Code-Splitting & Route Lazy Loading**: Chia nhỏ bundle vendor & dữ liệu 54 template giúp tải trang cực nhanh.
+
 ## Lệnh phát triển & Triển khai
 
 ```bash

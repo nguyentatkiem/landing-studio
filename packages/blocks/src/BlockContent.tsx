@@ -24,6 +24,13 @@ import {
   TimelineWidget,
   VideoReelsWidget,
 } from './ConversionBlocks';
+import {
+  GoogleMapWidget,
+  MarqueeTickerWidget,
+  OrderBumpWidget,
+  PricingToggleWidget,
+  ProductShowcaseWidget,
+} from './Phase10Blocks';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   zap: Zap,
@@ -795,5 +802,57 @@ export const BlockContent: React.FC<BlockContentProps> = ({
 
     case 'tabs':
       return <TabsWidget node={node} css={css} theme={theme} />;
+
+    case 'product-showcase':
+      return (
+        <ProductShowcaseWidget
+          node={node}
+          css={css}
+          theme={theme}
+          isEditor={isEditor}
+          onFormSubmit={onFormSubmit}
+        />
+      );
+
+    case 'pricing-toggle':
+      return (
+        <PricingToggleWidget
+          node={node}
+          css={css}
+          theme={theme}
+          isEditor={isEditor}
+        />
+      );
+
+    case 'order-bump':
+      return (
+        <OrderBumpWidget
+          node={node}
+          css={css}
+          theme={theme}
+          isEditor={isEditor}
+          onFormSubmit={onFormSubmit}
+        />
+      );
+
+    case 'google-map':
+      return (
+        <GoogleMapWidget
+          node={node}
+          css={css}
+          theme={theme}
+          isEditor={isEditor}
+        />
+      );
+
+    case 'marquee-ticker':
+      return (
+        <MarqueeTickerWidget
+          node={node}
+          css={css}
+          theme={theme}
+          isEditor={isEditor}
+        />
+      );
   }
 };

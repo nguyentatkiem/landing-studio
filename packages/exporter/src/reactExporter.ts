@@ -203,6 +203,21 @@ ${pad}</div>`;
 
     case 'tabs':
       return `${pad}<div style={${styleExpr}}>{${JSON.stringify(node.props.tabs || [])}.map((t: any, i: number) => <div key={i} className="mb-4"><h4 className="font-bold text-slate-900">{t.title}</h4><p className="text-sm text-slate-600">{t.content}</p></div>)}</div>`;
+
+    case 'product-showcase':
+      return `${pad}<div style={${styleExpr}} className="grid grid-cols-1 gap-6 md:grid-cols-2"><img src=${jsxText((node.props.images && node.props.images[0]) || '')} alt=${jsxText(node.props.title || '')} className="h-80 w-full rounded-2xl object-cover" /><div className="text-left"><h3 className="text-2xl font-black text-slate-900">{${jsxText(node.props.title || '')}}</h3><a href="#register" style={{ backgroundColor: ${jsxText(doc.theme.primaryColor)} }} className="mt-4 inline-block rounded-xl px-5 py-3 text-sm font-bold text-white">{${jsxText(node.props.ctaText || 'Đặt mua nhanh')}}</a></div></div>`;
+
+    case 'pricing-toggle':
+      return `${pad}<div className="grid grid-cols-1 gap-5 md:grid-cols-3">{${JSON.stringify(node.props.plans || [])}.map((p: any, i: number) => <div key={i} className="rounded-2xl border border-slate-200 bg-white p-6 text-left"><h4 className="text-lg font-extrabold">{p.name}</h4><div className="mt-2 text-2xl font-black">{p.yearlyPrice}</div><p className="mt-1 text-xs text-slate-500">{p.desc}</p></div>)}</div>`;
+
+    case 'order-bump':
+      return `${pad}<div style={${styleExpr}} className="text-left"><h4 className="font-black text-amber-900">{${jsxText(node.props.heading || '')}}</h4>{${JSON.stringify(node.props.addons || [])}.map((a: any, i: number) => <div key={i} className="mt-2 flex justify-between text-xs"><span>✓ {a.title}</span><strong>+{a.price}đ</strong></div>)}</div>`;
+
+    case 'google-map':
+      return `${pad}<div style={${styleExpr}} className="grid grid-cols-1 gap-6 md:grid-cols-2"><div className="text-left"><h4 className="text-xl font-black">{${jsxText(node.props.title || '')}}</h4><p className="mt-2 text-xs text-slate-600">{${jsxText(node.props.address || '')}}</p></div><iframe src=${jsxText(node.props.embedUrl || '')} title="Google Map" className="h-64 w-full rounded-2xl border-0" loading="lazy" /></div>`;
+
+    case 'marquee-ticker':
+      return `${pad}<div style={${styleExpr}} className="overflow-hidden whitespace-nowrap text-center text-xs font-extrabold">{${JSON.stringify(node.props.items || [])}.join(' • ')}</div>`;
   }
 }
 

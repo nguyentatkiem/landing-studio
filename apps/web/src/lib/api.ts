@@ -1,6 +1,7 @@
 import {
   useWorkspaceStore,
   type AbTestRecord,
+  type ActivityLogItem,
   type AiGeneratedCopy,
   type AnalyticsSummary,
   type AuthUser,
@@ -13,6 +14,7 @@ import {
   type SavedBlock,
   type WebhookLogItem,
   type WebhookSettings,
+  type WorkspaceMember,
 } from '@landing-studio/core';
 
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -267,6 +269,31 @@ export const saasApi = {
 
   deleteSavedBlock: (id: string) =>
     apiFetch<{ ok: boolean }>(`/api/saved-blocks/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  // Team Workspace & Activity Logs (Phase 10)
+  listTeam: () =>
+    apiFetch<{ members: WorkspaceMember[]; logs: ActivityLogItem[] }>('/api/team'),
+
+  inviteMember: (payload: {
+    memberEmail: string;
+    memberName?: string;
+    role: WorkspaceMember['role'];
+  }) =>
+    apiFetch<{ member: WorkspaceMember }>('/api/team', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateMemberRole: (id: string, role: WorkspaceMember['role']) =>
+    apiFetch<{ ok: boolean }>(`/api/team/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ role }),
+    }),
+
+  removeMember: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/team/${encodeURIComponent(id)}`, {
       method: 'DELETE',
     }),
 };

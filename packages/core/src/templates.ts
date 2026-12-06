@@ -878,6 +878,173 @@ export function createDefaultBlock(type: BlockType): BlockNode {
           },
         },
       };
+
+    case 'product-showcase':
+      return {
+        id,
+        type: 'product-showcase',
+        name: 'Thẻ Sản Phẩm Chọn Biến Thể',
+        props: {
+          badge: '🔥 BÁN CHẠY #1 THÁNG NÀY',
+          title: 'Combo Serum Phục Hồi & Kem Chống Nắng Cao Cấp',
+          rating: 4.9,
+          soldCount: 3840,
+          images: [
+            'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=900&q=80',
+          ],
+          variants: [
+            { name: 'Lẻ 1 chai (30ml)', price: 490000, originalPrice: 690000, tag: 'Tiết kiệm 29%' },
+            { name: 'Combo 2 chai + Tặng Mini', price: 890000, originalPrice: 1380000, tag: 'Bán chạy nhất' },
+            { name: 'Liệu trình VIP 3 chai', price: 1190000, originalPrice: 2070000, tag: 'Giảm 42% + Freeship' },
+          ],
+          ctaText: 'Đặt mua nhanh ngay',
+        },
+        styles: {
+          base: {
+            width: '100%',
+            backgroundColor: '#ffffff',
+            borderRadius: '20px',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: '#e2e8f0',
+            paddingTop: '28px',
+            paddingBottom: '28px',
+            paddingLeft: '24px',
+            paddingRight: '24px',
+            boxShadow: '0 20px 40px -15px rgba(15,23,42,0.1)',
+          },
+        },
+      };
+
+    case 'pricing-toggle':
+      return {
+        id,
+        type: 'pricing-toggle',
+        name: 'Bảng Giá Tháng / Năm',
+        props: {
+          yearlyDiscountLabel: 'Tiết kiệm 30%',
+          plans: [
+            {
+              name: 'Gói Cơ Bản',
+              monthlyPrice: '299.000đ',
+              yearlyPrice: '209.000đ',
+              desc: 'Phù hợp shop mới khởi chạy quảng cáo',
+              features: ['Tối đa 5 chiến dịch đồng thời', 'Báo cáo chuyển đổi cơ bản', 'Hỗ trợ qua Zalo giờ hành chính'],
+              cta: 'Chọn gói Cơ Bản',
+              featured: false,
+            },
+            {
+              name: 'Gói Tăng Trưởng Pro',
+              monthlyPrice: '599.000đ',
+              yearlyPrice: '419.000đ',
+              desc: 'Lựa chọn số 1 của đội Performance Marketing',
+              features: ['Không giới hạn chiến dịch & Lead', 'Tích hợp Webhook Sheets & Telegram', 'A/B Testing + AI Copywriter', 'Hỗ trợ ưu tiên 24/7'],
+              cta: 'Đăng ký gói Pro ngay',
+              featured: true,
+            },
+            {
+              name: 'Gói Doanh Nghiệp',
+              monthlyPrice: '1.290.000đ',
+              yearlyPrice: '899.000đ',
+              desc: 'Dành cho Agency & hệ thống đa chi nhánh',
+              features: ['Đa Workspace & 15 tài khoản nhân sự', 'Tên miền riêng không giới hạn', 'Đào tạo setup 1-1 chuyên sâu'],
+              cta: 'Liên hệ tư vấn VIP',
+              featured: false,
+            },
+          ],
+        },
+        styles: { base: { width: '100%' } },
+      };
+
+    case 'order-bump':
+      return {
+        id,
+        type: 'order-bump',
+        name: 'Combo Mua Kèm (Order Bump)',
+        props: {
+          heading: '🎁 Ưu Đãi Mua Kèm Chỉ Dành Riêng Cho Đơn Hàng Hôm Nay',
+          baseProductName: 'Sản phẩm chính (Đã áp dụng giảm giá)',
+          basePrice: 590000,
+          addons: [
+            { id: 'addon-1', title: 'Thêm Phiên bản Mini du lịch 15ml', price: 99000, originalPrice: 250000, badge: 'Giảm 60%' },
+            { id: 'addon-2', title: 'Gói Bảo hành VIP 1 đổi 1 tận nhà 24 tháng', price: 79000, originalPrice: 199000, badge: 'Khuyên dùng' },
+            { id: 'addon-3', title: 'Hộp quà tặng cao cấp + Thiệp viết tay', price: 49000, originalPrice: 120000, badge: 'Quà tặng' },
+          ],
+          submitText: 'Xác nhận đặt đơn với giá ưu đãi',
+        },
+        styles: {
+          base: {
+            width: '100%',
+            maxWidth: '720px',
+            marginLeft: 'auto',
+            marginRight: 'auto',
+            backgroundColor: '#fffbeb',
+            borderWidth: '2px',
+            borderStyle: 'dashed',
+            borderColor: '#f59e0b',
+            borderRadius: '20px',
+            paddingTop: '24px',
+            paddingBottom: '24px',
+            paddingLeft: '24px',
+            paddingRight: '24px',
+          },
+        },
+      };
+
+    case 'google-map':
+      return {
+        id,
+        type: 'google-map',
+        name: 'Bản Đồ Showroom & Địa Chỉ',
+        props: {
+          title: 'Ghé Thăm Showroom Trải Nghiệm Trực Tiếp',
+          address: 'Số 88 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
+          hotline: '1900 8868',
+          hours: '08:30 – 21:30 (Tất cả các ngày trong tuần)',
+          embedUrl: 'https://maps.google.com/maps?q=Ho%20Chi%20Minh%20City&t=&z=14&ie=UTF8&iwloc=&output=embed',
+        },
+        styles: {
+          base: {
+            width: '100%',
+            backgroundColor: '#ffffff',
+            borderRadius: '20px',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: '#e2e8f0',
+            paddingTop: '20px',
+            paddingBottom: '20px',
+            paddingLeft: '20px',
+            paddingRight: '20px',
+          },
+        },
+      };
+
+    case 'marquee-ticker':
+      return {
+        id,
+        type: 'marquee-ticker',
+        name: 'Thanh Chữ Chạy Vô Hạn (Marquee)',
+        props: {
+          items: [
+            '⚡ MIỄN PHÍ GIAO HÀNG TOÀN QUỐC',
+            '🎁 MUA 1 TẶNG 1 CHỈ HÔM NAY',
+            '🛡️ BẢO HÀNH CHÍNH HÃNG 24 THÁNG',
+            '⭐ 4.9/5 TỪ HƠN 15.000+ KHÁCH HÀNG',
+            '🚀 KIỂM TRA HÀNG TRƯỚC KHI THANH TOÁN',
+          ],
+        },
+        styles: {
+          base: {
+            width: '100%',
+            backgroundColor: '#0f172a',
+            color: '#ffffff',
+            paddingTop: '14px',
+            paddingBottom: '14px',
+          },
+        },
+      };
   }
 }
 

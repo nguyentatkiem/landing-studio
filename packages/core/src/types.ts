@@ -30,7 +30,12 @@ export type BlockType =
   | 'divider'
   | 'spacer'
   | 'countdown'
-  | 'form';
+  | 'form'
+  | 'product-showcase'
+  | 'pricing-toggle'
+  | 'order-bump'
+  | 'google-map'
+  | 'marquee-ticker';
 
 export interface FreeformBox {
   x: number;
@@ -385,6 +390,22 @@ export interface SavedBlock {
   name: string;
   category: string;
   node: BlockNode;
+  createdAt: string;
+}
+
+export interface WorkspaceMember {
+  id: string;
+  memberEmail: string;
+  memberName: string;
+  role: 'admin' | 'editor' | 'viewer';
+  status: 'active' | 'invited';
+  createdAt: string;
+}
+
+export interface ActivityLogItem {
+  id: string;
+  action: string;
+  targetName: string;
   createdAt: string;
 }
 

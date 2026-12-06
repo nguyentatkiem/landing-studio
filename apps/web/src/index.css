@@ -68,3 +68,15 @@
   pointer-events: none;
   animation: lsShine 3s ease-in-out infinite;
 }
+
+@keyframes lsMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.ls-marquee-track {
+  animation: lsMarquee 22s linear infinite;
+}
+.ls-marquee-track:hover {
+  animation-play-state: paused;
+}

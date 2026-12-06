@@ -1,11 +1,27 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthPage } from './pages/AuthPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { EditorPage } from './pages/EditorPage';
+import { Loader2 } from 'lucide-react';
 import { HomePage } from './pages/HomePage';
 import { LivePage } from './pages/LivePage';
-import { TemplatesPage } from './pages/TemplatesPage';
+
+const AuthPage = lazy(() => import('./pages/AuthPage').then((m) => ({ default: m.AuthPage })));
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const EditorPage = lazy(() =>
+  import('./pages/EditorPage').then((m) => ({ default: m.EditorPage }))
+);
+const TemplatesPage = lazy(() =>
+  import('./pages/TemplatesPage').then((m) => ({ default: m.TemplatesPage }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-300">
+      <Loader2 className="h-6 w-6 animate-spin text-indigo-400" />
+    </div>
+  );
+}
 
 function isCustomDomainHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
@@ -21,20 +37,22 @@ export const App: React.FC = () => {
 
   return (
     <BrowserRouter>
-      <Routes>
-        <Route
-          path="/"
-          element={customHost ? <LivePage customDomainHost={customHost} /> : <HomePage />}
-        />
-        <Route path="/login" element={<AuthPage initialMode="login" />} />
-        <Route path="/register" element={<AuthPage initialMode="register" />} />
-        <Route path="/templates" element={<TemplatesPage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/editor/:id" element={<EditorPage />} />
-        <Route path="/p/:slug" element={<LivePage />} />
-        <Route path="/preview/:id" element={<LivePage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route
+            path="/"
+            element={customHost ? <LivePage customDomainHost={customHost} /> : <HomePage />}
+          />
+          <Route path="/login" element={<AuthPage initialMode="login" />} />
+          <Route path="/register" element={<AuthPage initialMode="register" />} />
+          <Route path="/templates" element={<TemplatesPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/editor/:id" element={<EditorPage />} />
+          <Route path="/p/:slug" element={<LivePage />} />
+          <Route path="/preview/:id" element={<LivePage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 };

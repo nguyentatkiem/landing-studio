@@ -332,6 +332,110 @@ export function buildScarcityBannerSection(): BlockNode {
   };
 }
 
+export function buildProductShowcaseSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Thẻ Sản Phẩm Chọn Biến Thể',
+    props: { tag: 'section' },
+    styles: {
+      base: { width: '100%', paddingTop: '64px', paddingBottom: '64px', paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#f8fafc', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+    },
+    children: [
+      {
+        id: createNodeId('container'),
+        type: 'container',
+        name: 'Product Showcase Container',
+        props: {},
+        styles: { base: { width: '100%', maxWidth: '1040px' } },
+        children: [createDefaultBlock('product-showcase')],
+      },
+    ],
+  };
+}
+
+export function buildPricingToggleSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Bảng Giá Tháng / Năm -30%',
+    props: { tag: 'section', anchorId: 'pricing' },
+    styles: {
+      base: { width: '100%', paddingTop: '72px', paddingBottom: '72px', paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#ffffff', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+    },
+    children: [
+      {
+        id: createNodeId('container'),
+        type: 'container',
+        name: 'Pricing Toggle Container',
+        props: {},
+        styles: { base: { width: '100%', maxWidth: '1080px', display: 'flex', flexDirection: 'column', gap: '16px' } },
+        children: [
+          { ...createDefaultBlock('heading'), props: { text: 'Bảng giá linh hoạt — Tiết kiệm 30% khi đăng ký năm', level: 'h2' } },
+          createDefaultBlock('pricing-toggle'),
+        ],
+      },
+    ],
+  };
+}
+
+export function buildOrderBumpSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Combo Mua Kèm (Order Bump)',
+    props: { tag: 'section' },
+    styles: {
+      base: { width: '100%', paddingTop: '56px', paddingBottom: '56px', paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#ffffff', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+    },
+    children: [
+      {
+        id: createNodeId('container'),
+        type: 'container',
+        name: 'Order Bump Wrapper',
+        props: {},
+        styles: { base: { width: '100%', maxWidth: '760px' } },
+        children: [createDefaultBlock('order-bump')],
+      },
+    ],
+  };
+}
+
+export function buildGoogleMapSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Bản Đồ Showroom & Địa Chỉ',
+    props: { tag: 'section' },
+    styles: {
+      base: { width: '100%', paddingTop: '64px', paddingBottom: '64px', paddingLeft: '24px', paddingRight: '24px', backgroundColor: '#f8fafc', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+    },
+    children: [
+      {
+        id: createNodeId('container'),
+        type: 'container',
+        name: 'Map Wrapper',
+        props: {},
+        styles: { base: { width: '100%', maxWidth: '1040px' } },
+        children: [createDefaultBlock('google-map')],
+      },
+    ],
+  };
+}
+
+export function buildMarqueeTickerSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Thanh Chữ Chạy Vô Hạn (Marquee)',
+    props: { tag: 'section' },
+    styles: {
+      base: { width: '100%', paddingTop: '0px', paddingBottom: '0px', paddingLeft: '0px', paddingRight: '0px', backgroundColor: '#0f172a', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+    },
+    children: [createDefaultBlock('marquee-ticker')],
+  };
+}
+
 export const PHASE6_STARTER_SECTIONS: StarterSectionPreset[] = [
   { id: 'before-after-sec', label: 'So sánh Before / After', description: 'Kéo thanh trượt so sánh ảnh Trước – Sau', category: 'features', build: buildBeforeAfterSection },
   { id: 'lucky-spin-sec', label: '🎰 Vòng Quay May Mắn', description: 'Quay thưởng voucher kéo Lead cực mạnh', category: 'conversion', build: buildLuckySpinSection },
@@ -341,6 +445,11 @@ export const PHASE6_STARTER_SECTIONS: StarterSectionPreset[] = [
   { id: 'timeline-sec', label: 'Lộ trình 4 Bước Timeline', description: 'Trình bày quy trình / lộ trình khóa học', category: 'features', build: buildTimelineSection },
   { id: 'tabs-sec', label: 'Tab Switcher Chi tiết', description: 'Chuyển tab thông số / bảng size / chính sách', category: 'features', build: buildTabsSection },
   { id: 'scarcity-sec', label: 'Thanh Khan Hiếm Suất', description: 'Progress Bar "Đã bán 43/50 suất"', category: 'conversion', build: buildScarcityBannerSection },
+  { id: 'product-showcase-sec', label: '🛍️ Thẻ Sản Phẩm + Biến Thể', description: 'Gallery ảnh + Chọn Combo/SL + Đặt mua nhanh', category: 'conversion', build: buildProductShowcaseSection },
+  { id: 'pricing-toggle-sec', label: 'Bảng Giá Tháng / Năm -30%', description: 'Chuyển đổi chu kỳ thanh toán tương tác', category: 'pricing', build: buildPricingToggleSection },
+  { id: 'order-bump-sec', label: '🎁 Combo Mua Kèm (Order Bump)', description: 'Checkbox mua kèm tự cộng tổng tiền tăng AOV', category: 'conversion', build: buildOrderBumpSection },
+  { id: 'google-map-sec', label: '📍 Bản Đồ Showroom Google Maps', description: 'Nhúng bản đồ + Hotline + Giờ mở cửa', category: 'features', build: buildGoogleMapSection },
+  { id: 'marquee-ticker-sec', label: '⚡ Thanh Chữ Chạy Marquee', description: 'Dải ưu đãi chạy ngang vô hạn cực thu hút', category: 'hero', build: buildMarqueeTickerSection },
 ];
 
 export function createPhase6IndustryTemplate(
