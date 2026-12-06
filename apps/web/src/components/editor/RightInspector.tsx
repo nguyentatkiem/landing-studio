@@ -4,24 +4,32 @@ import {
   AlignLeft,
   AlignRight,
   BookmarkPlus,
+  ClipboardPaste,
   Copy,
   Eye,
   EyeOff,
   Image as ImageIcon,
   Loader2,
   Lock,
+  Move,
   Paintbrush,
   Plus,
   Sliders,
+  Smartphone,
   Sparkles,
   Trash2,
   Unlock,
 } from 'lucide-react';
 import {
   findNodeById,
+  findParentAndIndex,
+  resolveFreeformBox,
   resolveNodeStyles,
   useEditorStore,
+  type AttentionAnimation,
   type BlockNode,
+  type EntranceAnimation,
+  type ShapeDividerType,
   type StyleProperties,
 } from '@landing-studio/core';
 import { saasApi } from '../../lib/api';
@@ -44,7 +52,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   onOpenAssetPicker,
   onSavePersonalBlock,
 }) => {
-  const [tab, setTab] = useState<'content' | 'style'>('content');
+  const [tab, setTab] = useState<'content' | 'style' | 'motion'>('content');
   const [aiBusy, setAiBusy] = useState(false);
 
   const runAiRewrite = async (
@@ -68,8 +76,16 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   const doc = useEditorStore((s) => s.doc);
   const selectedId = useEditorStore((s) => s.selectedId);
   const viewport = useEditorStore((s) => s.viewport);
+  const copiedStyle = useEditorStore((s) => s.copiedStyle);
   const updateBlockProps = useEditorStore((s) => s.updateBlockProps);
   const updateBlockStyle = useEditorStore((s) => s.updateBlockStyle);
+  const updateBlockFreeform = useEditorStore((s) => s.updateBlockFreeform);
+  const updateBlockAnimation = useEditorStore((s) => s.updateBlockAnimation);
+  const bringBlockLayer = useEditorStore((s) => s.bringBlockLayer);
+  const setSectionLayoutMode = useEditorStore((s) => s.setSectionLayoutMode);
+  const autoArrangeMobileFreeform = useEditorStore((s) => s.autoArrangeMobileFreeform);
+  const copyBlockStyle = useEditorStore((s) => s.copyBlockStyle);
+  const pasteBlockStyle = useEditorStore((s) => s.pasteBlockStyle);
   const updateBlockName = useEditorStore((s) => s.updateBlockName);
   const toggleBlockHidden = useEditorStore((s) => s.toggleBlockHidden);
   const toggleBlockLocked = useEditorStore((s) => s.toggleBlockLocked);
@@ -77,6 +93,10 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   const deleteBlock = useEditorStore((s) => s.deleteBlock);
 
   const node = selectedId ? findNodeById(doc.root, selectedId) : null;
+  const parentLookup = selectedId ? findParentAndIndex(doc.root, selectedId) : null;
+  const isInsideFreeform = Boolean(
+    parentLookup?.parent?.type === 'section' && parentLookup.parent.props.layoutMode === 'freeform'
+  );
 
   if (!node) {
     return (
@@ -165,12 +185,12 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="grid grid-cols-2 border-b border-slate-800 p-1.5">
+      {/* 3 Tabs */}
+      <div className="grid grid-cols-3 border-b border-slate-800 p-1.5">
         <button
           type="button"
           onClick={() => setTab('content')}
-          className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition ${
+          className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition ${
             tab === 'content' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
           }`}
         >
@@ -179,11 +199,20 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         <button
           type="button"
           onClick={() => setTab('style')}
-          className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition ${
+          className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition ${
             tab === 'style' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
           }`}
         >
           <Paintbrush className="h-3.5 w-3.5" /> Giao diện
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('motion')}
+          className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition ${
+            tab === 'motion' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+          }`}
+        >
+          <Sparkles className="h-3.5 w-3.5" /> Hiệu ứng
         </button>
       </div>
 
@@ -192,15 +221,218 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         {tab === 'content' && (
           <>
             {node.type === 'section' && (
+              <div className="space-y-4">
+                <div>
+                  <label className="mb-1.5 block font-semibold text-indigo-300">
+                    Chế độ kéo thả Section (LadiPage Hybrid)
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setSectionLayoutMode(node.id, 'auto')}
+                      className={`rounded-lg border py-2 text-[11px] font-bold transition ${
+                        node.props.layoutMode !== 'freeform'
+                          ? 'border-indigo-500 bg-indigo-600 text-white'
+                          : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      Auto-Layout
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSectionLayoutMode(node.id, 'freeform')}
+                      className={`inline-flex items-center justify-center gap-1 rounded-lg border py-2 text-[11px] font-bold transition ${
+                        node.props.layoutMode === 'freeform'
+                          ? 'border-fuchsia-500 bg-fuchsia-600 text-white'
+                          : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      <Move className="h-3.5 w-3.5" /> Tự do (x, y)
+                    </button>
+                  </div>
+                  {node.props.layoutMode === 'freeform' && (
+                    <button
+                      type="button"
+                      onClick={() => autoArrangeMobileFreeform(node.id)}
+                      className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 py-2 text-[11px] font-bold text-emerald-300 hover:bg-emerald-600 hover:text-white"
+                    >
+                      <Smartphone className="h-3.5 w-3.5" /> 1-Click Tự động dàn trang Mobile
+                    </button>
+                  )}
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-slate-400">Anchor ID (để nút bấm cuộn tới)</label>
+                  <input
+                    type="text"
+                    value={node.props.anchorId || ''}
+                    onChange={(e) => updateBlockProps(node.id, { anchorId: e.target.value })}
+                    placeholder="vd: features, pricing, register"
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                {/* Background Overlay */}
+                <div className="space-y-2 border-t border-slate-800 pt-3">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-400">
+                    Lớp phủ nền (Overlay)
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={node.props.overlayColor || '#0f172a'}
+                      onChange={(e) =>
+                        updateBlockProps(node.id, {
+                          overlayColor: e.target.value,
+                          overlayOpacity: node.props.overlayOpacity ?? 0.45,
+                        })
+                      }
+                      className="h-7 w-9 cursor-pointer rounded border border-slate-700 bg-transparent"
+                    />
+                    <input
+                      type="range"
+                      min={0}
+                      max={0.9}
+                      step={0.05}
+                      value={Number(node.props.overlayOpacity ?? 0)}
+                      onChange={(e) =>
+                        updateBlockProps(node.id, {
+                          overlayColor: node.props.overlayColor || '#0f172a',
+                          overlayOpacity: Number(e.target.value),
+                        })
+                      }
+                      className="flex-1 accent-indigo-500"
+                    />
+                    <span className="w-9 text-right text-[11px] text-slate-400">
+                      {Math.round(Number(node.props.overlayOpacity ?? 0) * 100)}%
+                    </span>
+                  </div>
+                </div>
+
+                {/* Shape Dividers */}
+                <div className="space-y-2.5 border-t border-slate-800 pt-3">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-400">
+                    Đường cắt Shape Divider
+                  </div>
+                  {(['topDivider', 'bottomDivider'] as const).map((key) => {
+                    const cfg = node.props[key] || { type: 'none', color: '#ffffff', height: 64 };
+                    return (
+                      <div key={key} className="space-y-1.5 rounded-lg border border-slate-800 bg-slate-900/70 p-2.5">
+                        <div className="flex items-center justify-between">
+                          <span className="font-semibold text-slate-300">
+                            {key === 'topDivider' ? 'Cạnh trên (Top)' : 'Cạnh dưới (Bottom)'}
+                          </span>
+                          <select
+                            value={cfg.type || 'none'}
+                            onChange={(e) =>
+                              updateBlockProps(node.id, {
+                                [key]: { ...cfg, type: e.target.value as ShapeDividerType },
+                              })
+                            }
+                            className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-white"
+                          >
+                            <option value="none">Không</option>
+                            <option value="wave">Lượn sóng (Wave)</option>
+                            <option value="slant">Cắt chéo (Slant)</option>
+                            <option value="curve">Vòng cung (Curve)</option>
+                            <option value="triangle">Tam giác (Triangle)</option>
+                          </select>
+                        </div>
+                        {cfg.type && cfg.type !== 'none' && (
+                          <div className="flex items-center gap-2 pt-1">
+                            <input
+                              type="color"
+                              value={cfg.color || '#ffffff'}
+                              onChange={(e) =>
+                                updateBlockProps(node.id, {
+                                  [key]: { ...cfg, color: e.target.value },
+                                })
+                              }
+                              className="h-6 w-8 cursor-pointer rounded border border-slate-700 bg-transparent"
+                            />
+                            <input
+                              type="number"
+                              min={24}
+                              max={160}
+                              value={cfg.height || 64}
+                              onChange={(e) =>
+                                updateBlockProps(node.id, {
+                                  [key]: { ...cfg, height: Number(e.target.value) },
+                                })
+                              }
+                              className="w-16 rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-[11px] text-white"
+                            />
+                            <span className="text-[10px] text-slate-500">px</span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {node.type === 'sticker' && (
+              <div className="space-y-3">
+                <div>
+                  <label className="mb-1 block text-slate-400">Chữ chính trên nhãn</label>
+                  <input
+                    type="text"
+                    value={node.props.text || ''}
+                    onChange={(e) => updateBlockProps(node.id, { text: e.target.value })}
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-slate-400">Chữ phụ nhỏ</label>
+                  <input
+                    type="text"
+                    value={node.props.subtext || ''}
+                    onChange={(e) => updateBlockProps(node.id, { subtext: e.target.value })}
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-slate-400">Kiểu dáng Sticker</label>
+                  <div className="grid grid-cols-3 gap-1">
+                    {(['starburst', 'pill', 'ribbon'] as const).map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() => updateBlockProps(node.id, { variant: v })}
+                        className={`rounded-lg py-1.5 text-[11px] font-bold capitalize ${
+                          (node.props.variant || 'starburst') === v
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-slate-900 text-slate-400'
+                        }`}
+                      >
+                        {v}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {node.type === 'shape' && (
               <div>
-                <label className="mb-1 block text-slate-400">Anchor ID (để nút bấm cuộn tới)</label>
-                <input
-                  type="text"
-                  value={node.props.anchorId || ''}
-                  onChange={(e) => updateBlockProps(node.id, { anchorId: e.target.value })}
-                  placeholder="vd: features, pricing, register"
-                  className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2 text-slate-100 outline-none focus:border-indigo-500"
-                />
+                <label className="mb-1 block text-slate-400">Kiểu hình khối</label>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(['rounded', 'circle', 'pill', 'blob'] as const).map((sh) => (
+                    <button
+                      key={sh}
+                      type="button"
+                      onClick={() => updateBlockProps(node.id, { shape: sh })}
+                      className={`rounded-lg py-2 text-[11px] font-bold capitalize ${
+                        (node.props.shape || 'rounded') === sh
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-slate-900 text-slate-400'
+                      }`}
+                    >
+                      {sh}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -958,6 +1190,109 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
 
         {tab === 'style' && (
           <div className="space-y-4">
+            {/* Quick Copy/Paste Style */}
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => copyBlockStyle(node.id)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 py-1.5 text-[11px] font-semibold text-slate-200 hover:border-indigo-500"
+              >
+                <Paintbrush className="h-3 w-3 text-indigo-400" /> Copy Style
+              </button>
+              <button
+                type="button"
+                disabled={!copiedStyle}
+                onClick={() => pasteBlockStyle(node.id)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 py-1.5 text-[11px] font-semibold text-slate-200 hover:border-emerald-500 disabled:opacity-35"
+              >
+                <ClipboardPaste className="h-3 w-3 text-emerald-400" /> Paste Style
+              </button>
+            </div>
+
+            {/* Freeform Geometry Panel when inside Free-Form Section */}
+            {isInsideFreeform && (() => {
+              const ff = resolveFreeformBox(node.freeform, viewport, parentLookup?.index ?? 0);
+              return (
+                <div className="space-y-2 rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/5 p-3">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-fuchsia-300">
+                    Tọa độ Tự do ({viewport.toUpperCase()})
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-[10px] text-slate-400">X (px)</label>
+                      <input
+                        type="number"
+                        value={ff.x}
+                        onChange={(e) => updateBlockFreeform(node.id, { x: Number(e.target.value) })}
+                        className="w-full rounded border border-slate-800 bg-slate-950 px-2 py-1 text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-slate-400">Y (px)</label>
+                      <input
+                        type="number"
+                        value={ff.y}
+                        onChange={(e) => updateBlockFreeform(node.id, { y: Number(e.target.value) })}
+                        className="w-full rounded border border-slate-800 bg-slate-950 px-2 py-1 text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-slate-400">Rộng W (px)</label>
+                      <input
+                        type="number"
+                        value={ff.w}
+                        onChange={(e) => updateBlockFreeform(node.id, { w: Number(e.target.value) })}
+                        className="w-full rounded border border-slate-800 bg-slate-950 px-2 py-1 text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-slate-400">Cao H (px)</label>
+                      <input
+                        type="number"
+                        value={ff.h}
+                        onChange={(e) => updateBlockFreeform(node.id, { h: Number(e.target.value) })}
+                        className="w-full rounded border border-slate-800 bg-slate-950 px-2 py-1 text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-slate-400">Xoay (°)</label>
+                      <input
+                        type="number"
+                        value={ff.rotate || 0}
+                        onChange={(e) => updateBlockFreeform(node.id, { rotate: Number(e.target.value) })}
+                        className="w-full rounded border border-slate-800 bg-slate-950 px-2 py-1 text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-slate-400">Lớp Z-Index</label>
+                      <input
+                        type="number"
+                        value={ff.zIndex ?? 1}
+                        onChange={(e) => updateBlockFreeform(node.id, { zIndex: Number(e.target.value) })}
+                        className="w-full rounded border border-slate-800 bg-slate-950 px-2 py-1 text-white"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => bringBlockLayer(node.id, 'front')}
+                      className="rounded bg-slate-800 py-1 text-[10px] font-bold text-slate-200 hover:bg-indigo-600"
+                    >
+                      Lên trên cùng
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => bringBlockLayer(node.id, 'back')}
+                      className="rounded bg-slate-800 py-1 text-[10px] font-bold text-slate-200 hover:bg-indigo-600"
+                    >
+                      Xuống dưới cùng
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* Typography */}
             <div className="space-y-2.5">
               <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-400">
@@ -1143,6 +1478,89 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                     className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5 text-slate-100 outline-none"
                   />
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'motion' && (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-3 text-[11px] leading-relaxed text-indigo-200">
+              Hiệu ứng hoạt động mượt trên <strong>Xem trước (Preview)</strong>, <strong>Trang Live</strong> và cả <strong>File HTML xuất ra</strong>.
+            </div>
+
+            <div>
+              <label className="mb-1.5 block font-semibold text-slate-300">
+                Hiệu ứng xuất hiện khi cuộn trang (Scroll Reveal)
+              </label>
+              <select
+                value={node.animation?.entrance || 'none'}
+                onChange={(e) =>
+                  updateBlockAnimation(node.id, { entrance: e.target.value as EntranceAnimation })
+                }
+                className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-slate-100"
+              >
+                <option value="none">Không dùng hiệu ứng</option>
+                <option value="fade-up">Fade Up (Trượt từ dưới lên)</option>
+                <option value="fade-down">Fade Down (Trượt từ trên xuống)</option>
+                <option value="fade-left">Fade Left (Trượt từ phải qua)</option>
+                <option value="fade-right">Fade Right (Trượt từ trái qua)</option>
+                <option value="zoom-in">Zoom In (Phóng to mượt)</option>
+                <option value="flip-up">Flip Up (Lật 3D nhẹ)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block font-semibold text-slate-300">
+                Hiệu ứng thu hút nút CTA / Sticker (Liên tục)
+              </label>
+              <select
+                value={node.animation?.attention || 'none'}
+                onChange={(e) =>
+                  updateBlockAnimation(node.id, { attention: e.target.value as AttentionAnimation })
+                }
+                className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-slate-100"
+              >
+                <option value="none">Không dùng</option>
+                <option value="shine">Shine Sweep (Ánh sáng lướt qua nút CTA)</option>
+                <option value="pulse">Pulse (Nhịp thở nổi bật)</option>
+                <option value="shake">Shake (Rung nhẹ thu hút bấm mua)</option>
+                <option value="bounce">Bounce (Nhún lên xuống)</option>
+              </select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-slate-400">
+                  Thời lượng: <strong className="text-white">{node.animation?.durationMs ?? 600}ms</strong>
+                </label>
+                <input
+                  type="range"
+                  min={200}
+                  max={1600}
+                  step={50}
+                  value={node.animation?.durationMs ?? 600}
+                  onChange={(e) =>
+                    updateBlockAnimation(node.id, { durationMs: Number(e.target.value) })
+                  }
+                  className="w-full accent-indigo-500"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-slate-400">
+                  Độ trễ: <strong className="text-white">{node.animation?.delayMs ?? 0}ms</strong>
+                </label>
+                <input
+                  type="range"
+                  min={0}
+                  max={1000}
+                  step={50}
+                  value={node.animation?.delayMs ?? 0}
+                  onChange={(e) =>
+                    updateBlockAnimation(node.id, { delayMs: Number(e.target.value) })
+                  }
+                  className="w-full accent-indigo-500"
+                />
               </div>
             </div>
           </div>

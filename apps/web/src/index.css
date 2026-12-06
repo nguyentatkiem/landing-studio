@@ -21,3 +21,50 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.45);
 }
+
+/* Phase 5 Attention & CTA Micro-Animations */
+@keyframes lsPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+@keyframes lsBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes lsShake {
+  0%, 80%, 100% { transform: translateX(0); }
+  84% { transform: translateX(-4px); }
+  88% { transform: translateX(4px); }
+  92% { transform: translateX(-3px); }
+  96% { transform: translateX(3px); }
+}
+@keyframes lsShine {
+  0%, 60% { left: -80%; }
+  100% { left: 140%; }
+}
+
+.ls-anim-pulse {
+  animation: lsPulse 2s ease-in-out infinite;
+}
+.ls-anim-bounce {
+  animation: lsBounce 1.8s ease-in-out infinite;
+}
+.ls-anim-shake {
+  animation: lsShake 3.2s ease-in-out infinite;
+}
+.ls-anim-shine {
+  position: relative;
+  overflow: hidden;
+}
+.ls-anim-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: lsShine 3s ease-in-out infinite;
+}

@@ -26,6 +26,14 @@ Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engin
 - **A/B Testing Engine (Cloudflare D1)**: Nhân bản Bản B, chia traffic tùy chỉnh (50/50), đo riêng Views/Leads/CR% từng bản & chọn bản thắng cuộc trong 1 click.
 - **Export Code Studio**: Xem trước, copy và tải xuống **Static HTML/CSS/JS**, **React + Tailwind (`.tsx`)**, **Next.js App Router (`page.tsx`)** và **JSON Schema**.
 
+### Giai đoạn 5 — Pro Visual Canvas & Motion (Chuẩn LadiPage / Figma)
+- **Hybrid Free-Form `(x, y)` + Auto-Layout**: Chuyển đổi từng Section sang chế độ tự do kéo thả mọi vị trí, **Resize 8 góc**, **Xoay góc (Rotate)**, **Z-Index** và **Smart Guides** tự hít căn giữa/mép + hiển thị tọa độ/kích thước trực tiếp.
+- **1-Click Tự động dàn trang Mobile (Auto-Mobile Layout)** cho Section Free-Form mà không ảnh hưởng bản Desktop.
+- **Kéo chỉnh chiều cao Section trực tiếp** bằng thanh kéo ở cạnh dưới Section.
+- **Menu chuột phải (Right-Click Context Menu)**: Copy/Paste Style, Nhân bản, Đưa lên trên/Đẩy xuống dưới, Lưu khối cá nhân, Khóa, Ẩn, Xóa.
+- **Rich Text Toolbar trực tiếp trên Canvas**: Bôi đen từng từ để in đậm, gạch ngang giá gốc, đổi màu nhấn mạnh & highlight.
+- **Scroll Reveal Animations, CTA Attention Effects (`Shine`, `Pulse`, `Shake`, `Bounce`), Shape Dividers (`Wave`, `Slant`, `Curve`, `Triangle`), Background Overlay, Sticker Sale & Shape Blocks** + 8 Google Fonts Tiếng Việt.
+
 ## Lệnh phát triển & Triển khai
 
 ```bash

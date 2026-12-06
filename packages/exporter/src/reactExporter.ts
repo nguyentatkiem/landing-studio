@@ -162,6 +162,12 @@ ${pad}  <div className="flex flex-wrap justify-center gap-8">{${logos}.map((l, i
 ${pad}</div>`;
     }
 
+    case 'sticker':
+      return `${pad}<div style={${styleExpr}} className="inline-flex flex-col items-center justify-center rounded-full px-5 py-3 text-center font-extrabold">{${jsxText(node.props.text || 'GIẢM 50%')}}{${node.props.subtext ? `<span className="text-[10px] opacity-90">{${jsxText(node.props.subtext)}}</span>` : 'null'}}</div>`;
+
+    case 'shape':
+      return `${pad}<div style={${styleExpr}} aria-hidden="true" />`;
+
     case 'divider':
       return `${pad}<hr style={${styleExpr}} className="border-0" />`;
 

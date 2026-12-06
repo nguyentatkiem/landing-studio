@@ -496,6 +496,50 @@ export function createDefaultBlock(type: BlockType): BlockNode {
         },
       };
 
+    case 'sticker':
+      return {
+        id,
+        type: 'sticker',
+        name: 'Nhãn Sale / Sticker',
+        props: {
+          text: 'GIẢM 50%',
+          subtext: 'HÔM NAY',
+          variant: 'starburst', // 'starburst' | 'pill' | 'ribbon'
+        },
+        styles: {
+          base: {
+            backgroundColor: '#e11d48',
+            color: '#ffffff',
+            fontSize: '18px',
+            fontWeight: '800',
+            borderRadius: '9999px',
+            boxShadow: '0 14px 28px -6px rgba(225, 29, 72, 0.5)',
+          },
+        },
+        animation: { entrance: 'zoom-in', attention: 'pulse', durationMs: 500, delayMs: 0 },
+      };
+
+    case 'shape':
+      return {
+        id,
+        type: 'shape',
+        name: 'Hình khối trang trí',
+        props: {
+          shape: 'rounded', // 'rounded' | 'circle' | 'pill' | 'blob'
+        },
+        styles: {
+          base: {
+            width: '180px',
+            height: '180px',
+            backgroundGradient: 'linear-gradient(135deg, rgba(99,102,241,0.28) 0%, rgba(14,165,233,0.22) 100%)',
+            borderRadius: '28px',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: 'rgba(129, 140, 248, 0.35)',
+          },
+        },
+      };
+
     case 'divider':
       return {
         id,
@@ -1441,7 +1485,183 @@ export function buildFooterLightSection(): BlockNode {
   };
 }
 
+export function buildFreeformHeroSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Canvas Tự Do (LadiPage Free-Form)',
+    props: {
+      tag: 'section',
+      layoutMode: 'freeform',
+      bottomDivider: { type: 'wave', color: '#ffffff', height: 64 },
+    },
+    styles: {
+      base: {
+        width: '100%',
+        minHeight: '560px',
+        backgroundGradient: 'linear-gradient(135deg, #0f172a 0%, #312e81 55%, #4f46e5 100%)',
+        paddingTop: '0px',
+        paddingBottom: '0px',
+        paddingLeft: '0px',
+        paddingRight: '0px',
+      },
+      mobile: {
+        minHeight: '760px',
+      },
+    },
+    children: [
+      {
+        ...createDefaultBlock('shape'),
+        name: 'Khối nền Glow',
+        props: { shape: 'circle' },
+        styles: {
+          base: {
+            backgroundGradient: 'radial-gradient(circle, rgba(244,63,94,0.35) 0%, rgba(99,102,241,0) 70%)',
+            borderRadius: '9999px',
+          },
+        },
+        freeform: {
+          desktop: { x: 640, y: 40, w: 420, h: 420, rotate: 0, zIndex: 1 },
+          mobile: { x: 20, y: 360, w: 340, h: 340, rotate: 0, zIndex: 1 },
+        },
+      },
+      {
+        ...createDefaultBlock('badge'),
+        name: 'Badge Flash Sale',
+        props: { text: '🔥 CHẾ ĐỘ TỰ DO — KÉO THẢ MỌI VỊ TRÍ NHƯ LADIPAGE', align: 'left' },
+        styles: {
+          base: {
+            backgroundColor: 'rgba(255,255,255,0.14)',
+            color: '#fde68a',
+            fontSize: '12px',
+            fontWeight: '700',
+            paddingTop: '6px',
+            paddingBottom: '6px',
+            paddingLeft: '14px',
+            paddingRight: '14px',
+            borderRadius: '9999px',
+          },
+        },
+        freeform: {
+          desktop: { x: 56, y: 72, w: 460, h: 38, rotate: 0, zIndex: 4 },
+          mobile: { x: 16, y: 36, w: 358, h: 36, rotate: 0, zIndex: 4 },
+        },
+      },
+      {
+        ...createDefaultBlock('heading'),
+        name: 'Tiêu đề Free-Form',
+        props: {
+          text: 'Thiết kế tự do từng pixel — Chốt đơn bùng nổ!',
+          richHtml: 'Thiết kế tự do từng pixel — <span style="color:#fbbf24">Chốt đơn bùng nổ!</span>',
+          level: 'h1',
+        },
+        styles: {
+          base: { fontSize: '42px', fontWeight: '800', lineHeight: '1.16', color: '#ffffff', textAlign: 'left' },
+          mobile: { fontSize: '28px', textAlign: 'center' },
+        },
+        animation: { entrance: 'fade-up', durationMs: 600, delayMs: 0 },
+        freeform: {
+          desktop: { x: 56, y: 126, w: 540, h: 118, rotate: 0, zIndex: 5 },
+          mobile: { x: 16, y: 88, w: 358, h: 90, rotate: 0, zIndex: 5 },
+        },
+      },
+      {
+        ...createDefaultBlock('text'),
+        name: 'Mô tả ưu đãi',
+        props: {
+          text: 'Kéo phóng to/thu nhỏ 8 góc, xoay sticker, tự hít đường gióng thông minh và bấm 1 nút để tự dàn đẹp trên Mobile.',
+          richHtml:
+            'Kéo phóng to/thu nhỏ 8 góc, xoay sticker, tự hít đường gióng thông minh. Giá gốc <s style="color:#94a3b8">1.590.000đ</s> nay chỉ <strong style="color:#34d399">790.000đ</strong>!',
+        },
+        styles: {
+          base: { fontSize: '16px', lineHeight: '1.65', color: '#e2e8f0', textAlign: 'left' },
+          mobile: { fontSize: '14px', textAlign: 'center' },
+        },
+        animation: { entrance: 'fade-up', durationMs: 600, delayMs: 120 },
+        freeform: {
+          desktop: { x: 56, y: 260, w: 510, h: 90, rotate: 0, zIndex: 5 },
+          mobile: { x: 16, y: 192, w: 358, h: 86, rotate: 0, zIndex: 5 },
+        },
+      },
+      {
+        ...createDefaultBlock('button'),
+        name: 'Nút CTA Hiệu Ứng Shine',
+        props: { label: 'Đặt mua ngay — Giảm 50% →', href: '#register', align: 'left' },
+        styles: {
+          base: {
+            backgroundColor: '#f59e0b',
+            color: '#0f172a',
+            fontSize: '16px',
+            fontWeight: '800',
+            paddingTop: '15px',
+            paddingBottom: '15px',
+            paddingLeft: '28px',
+            paddingRight: '28px',
+            borderRadius: '14px',
+            boxShadow: '0 16px 32px -6px rgba(245, 158, 11, 0.55)',
+          },
+        },
+        animation: { entrance: 'zoom-in', attention: 'shine', durationMs: 550, delayMs: 220 },
+        freeform: {
+          desktop: { x: 56, y: 374, w: 300, h: 58, rotate: 0, zIndex: 6 },
+          mobile: { x: 45, y: 294, w: 300, h: 56, rotate: 0, zIndex: 6 },
+        },
+      },
+      {
+        ...createDefaultBlock('image'),
+        name: 'Ảnh Sản Phẩm Nổi',
+        props: {
+          src: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80',
+          alt: 'Sản phẩm nổi bật',
+        },
+        styles: {
+          base: {
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            borderRadius: '24px',
+            boxShadow: '0 28px 56px -14px rgba(0, 0, 0, 0.5)',
+          },
+        },
+        animation: { entrance: 'fade-left', durationMs: 700, delayMs: 120 },
+        freeform: {
+          desktop: { x: 650, y: 78, w: 420, h: 360, rotate: -2, zIndex: 3 },
+          mobile: { x: 24, y: 382, w: 342, h: 270, rotate: 0, zIndex: 3 },
+        },
+      },
+      {
+        ...createDefaultBlock('sticker'),
+        name: 'Sticker -50% Xoay Góc',
+        props: { text: '-50%', subtext: 'FLASH SALE', variant: 'starburst' },
+        styles: {
+          base: {
+            backgroundColor: '#e11d48',
+            color: '#ffffff',
+            fontSize: '22px',
+            fontWeight: '800',
+            borderRadius: '9999px',
+            boxShadow: '0 14px 30px rgba(225, 29, 72, 0.55)',
+          },
+        },
+        animation: { entrance: 'zoom-in', attention: 'pulse', durationMs: 500, delayMs: 300 },
+        freeform: {
+          desktop: { x: 990, y: 42, w: 112, h: 112, rotate: 12, zIndex: 10 },
+          mobile: { x: 266, y: 356, w: 96, h: 96, rotate: 10, zIndex: 10 },
+        },
+      },
+    ],
+  };
+}
+
 export const STARTER_SECTIONS: StarterSectionPreset[] = [
+  // Freeform LadiPage Flagship
+  {
+    id: 'hero-freeform',
+    label: '✨ Hero Tự Do (Free-Form)',
+    description: 'Kéo thả tự do (x,y), resize 8 góc, xoay Sticker & đường cắt sóng',
+    category: 'hero',
+    build: buildFreeformHeroSection,
+  },
   // Header
   { id: 'navbar-light', label: 'Navbar Sáng Modern', description: 'Logo + Menu + Nút CTA nền trắng', category: 'header', build: buildNavbarLight },
   { id: 'navbar-dark', label: 'Navbar Dark Glass', description: 'Thanh điều hướng tối sang trọng', category: 'header', build: buildNavbarDark },

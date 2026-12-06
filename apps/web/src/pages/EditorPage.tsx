@@ -30,6 +30,7 @@ import { TopToolbar } from '../components/editor/TopToolbar';
 import { MarketingSettingsModal } from '../components/editor/MarketingSettingsModal';
 import { AbTestModal } from '../components/editor/AbTestModal';
 import { ExportCodeModal } from '../components/editor/ExportCodeModal';
+import { CanvasContextMenu } from '../components/editor/CanvasContextMenu';
 import { AssetManagerModal } from '../components/AssetManagerModal';
 import { saasApi } from '../lib/api';
 
@@ -75,6 +76,7 @@ export const EditorPage: React.FC = () => {
   const [marketingOpen, setMarketingOpen] = useState(false);
   const [abTestOpen, setAbTestOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; nodeId: string } | null>(null);
   const assetCallbackRef = useRef<((url: string) => void) | null>(null);
 
   const token = useWorkspaceStore((s) => s.token);
@@ -99,6 +101,9 @@ export const EditorPage: React.FC = () => {
   const moveBlock = useEditorStore((s) => s.moveBlock);
   const moveBlockStep = useEditorStore((s) => s.moveBlockStep);
   const updateBlockProps = useEditorStore((s) => s.updateBlockProps);
+  const updateBlockStyle = useEditorStore((s) => s.updateBlockStyle);
+  const updateBlockFreeform = useEditorStore((s) => s.updateBlockFreeform);
+  const autoArrangeMobileFreeform = useEditorStore((s) => s.autoArrangeMobileFreeform);
   const duplicateBlock = useEditorStore((s) => s.duplicateBlock);
   const deleteBlock = useEditorStore((s) => s.deleteBlock);
   const undo = useEditorStore((s) => s.undo);
@@ -421,6 +426,14 @@ export const EditorPage: React.FC = () => {
                           onMoveStep: moveBlockStep,
                           onDuplicate: duplicateBlock,
                           onDelete: deleteBlock,
+                          onUpdateFreeform: updateBlockFreeform,
+                          onUpdateStyle: (nodeId, patch) => updateBlockStyle(nodeId, patch),
+                          onAutoArrangeMobile: (secId) => {
+                            autoArrangeMobileFreeform(secId);
+                            showToast('Đã tự động dàn gọn toàn bộ khối cho màn hình Mobile!');
+                          },
+                          onContextMenu: (e, nodeId) =>
+                            setContextMenu({ x: e.clientX, y: e.clientY, nodeId }),
                         }}
                       />
                     ))}
@@ -471,6 +484,13 @@ export const EditorPage: React.FC = () => {
         open={exportOpen}
         doc={doc}
         onClose={() => setExportOpen(false)}
+      />
+
+      <CanvasContextMenu
+        menu={contextMenu}
+        onClose={() => setContextMenu(null)}
+        onSavePersonalBlock={handleSavePersonalBlock}
+        onNotify={(msg) => showToast(msg)}
       />
 
       <AssetManagerModal

@@ -1,4 +1,27 @@
-import { resolvePageSettings, type BlockNode, type PageDocument, type StyleProperties } from '@landing-studio/core';
+import {
+  resolveFreeformBox,
+  resolvePageSettings,
+  type BlockNode,
+  type PageDocument,
+  type ShapeDividerConfig,
+  type StyleProperties,
+} from '@landing-studio/core';
+
+function renderShapeDividerHtml(cfg: ShapeDividerConfig | undefined, pos: 'top' | 'bottom'): string {
+  if (!cfg || cfg.type === 'none') return '';
+  const paths: Record<string, string> = {
+    wave: 'M0,48 C240,120 480,0 720,48 C960,96 1200,12 1440,54 L1440,120 L0,120 Z',
+    slant: 'M0,110 L1440,10 L1440,120 L0,120 Z',
+    curve: 'M0,0 Q720,120 1440,0 L1440,120 L0,120 Z',
+    triangle: 'M0,120 L720,12 L1440,120 Z',
+  };
+  const d = paths[cfg.type];
+  if (!d) return '';
+  const h = Math.max(20, Math.min(180, Number(cfg.height || 64)));
+  const sx = cfg.flip ? -1 : 1;
+  const sy = pos === 'top' ? -1 : 1;
+  return `<div aria-hidden="true" style="position:absolute;left:0;right:0;${pos}:-1px;height:${h}px;pointer-events:none;z-index:2;line-height:0;overflow:hidden"><svg viewBox="0 0 1440 120" preserveAspectRatio="none" style="width:100%;height:100%;display:block;transform:scale(${sx},${sy})"><path d="${d}" fill="${escapeHtml(cfg.color || '#ffffff')}"/></svg></div>`;
+}
 
 function escapeHtml(str: string): string {
   return String(str)
@@ -92,19 +115,54 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
   if (node.hidden?.tablet) buckets.tabletCss.push(`.${cls}{display:none!important}`);
   if (node.hidden?.mobile) buckets.mobileCss.push(`.${cls}{display:none!important}`);
 
+  const isFreeformSection = node.type === 'section' && node.props.layoutMode === 'freeform';
+
   const childrenHtml = (node.children ?? [])
-    .map((child) => renderNodeHtml(child, doc, buckets))
+    .map((child, idx) => {
+      const rendered = renderNodeHtml(child, doc, buckets);
+      if (isFreeformSection) {
+        const ffCls = `ls-ff-${child.id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+        const dBox = resolveFreeformBox(child.freeform, 'desktop', idx);
+        const mBox = resolveFreeformBox(child.freeform, 'mobile', idx);
+        buckets.baseCss.push(
+          `.${ffCls}{position:absolute;left:${dBox.x}px;top:${dBox.y}px;width:${dBox.w}px;height:${dBox.h}px;z-index:${dBox.zIndex ?? idx + 1}${dBox.rotate ? `;transform:rotate(${dBox.rotate}deg)` : ''}}`
+        );
+        buckets.mobileCss.push(
+          `.${ffCls}{left:${mBox.x}px;top:${mBox.y}px;width:${mBox.w}px;height:${mBox.h}px;z-index:${mBox.zIndex ?? idx + 1}${mBox.rotate ? `;transform:rotate(${mBox.rotate}deg)` : ';transform:none'}}`
+        );
+        return `<div class="${ffCls}">${rendered}</div>`;
+      }
+      return rendered;
+    })
     .join('\n');
+
+  const animAttrs =
+    node.animation?.entrance && node.animation.entrance !== 'none'
+      ? ` data-ls-anim="${escapeHtml(node.animation.entrance)}" data-ls-dur="${node.animation.durationMs ?? 600}" data-ls-delay="${node.animation.delayMs ?? 0}"`
+      : '';
+  const attnCls =
+    node.animation?.attention && node.animation.attention !== 'none'
+      ? ` ls-anim-${escapeHtml(node.animation.attention)}`
+      : '';
 
   switch (node.type) {
     case 'section': {
       const tag = node.props.tag === 'footer' ? 'footer' : 'section';
       const anchor = node.props.anchorId ? ` id="${escapeHtml(node.props.anchorId)}"` : '';
-      return `<${tag}${anchor} class="${cls}">\n${childrenHtml}\n</${tag}>`;
+      const overlayHtml =
+        node.props.overlayColor && Number(node.props.overlayOpacity ?? 0) > 0
+          ? `<div aria-hidden="true" style="position:absolute;inset:0;background:${escapeHtml(node.props.overlayColor)};opacity:${Number(node.props.overlayOpacity)};pointer-events:none;z-index:0"></div>`
+          : '';
+      const topDiv = renderShapeDividerHtml(node.props.topDivider, 'top');
+      const botDiv = renderShapeDividerHtml(node.props.bottomDivider, 'bottom');
+      const inner = isFreeformSection
+        ? `<div class="ls-ff-stage" style="position:relative;margin:0 auto;max-width:1180px;width:100%;min-height:${escapeHtml(node.styles.base.minHeight || '520px')};z-index:1">\n${childrenHtml}\n</div>`
+        : childrenHtml;
+      return `<${tag}${anchor} class="${cls}${attnCls}"${animAttrs} style="position:relative;overflow:hidden">\n${overlayHtml}${topDiv}\n${inner}\n${botDiv}\n</${tag}>`;
     }
     case 'container':
     case 'columns':
-      return `<div class="${cls}">\n${childrenHtml}\n</div>`;
+      return `<div class="${cls}${attnCls}"${animAttrs}>\n${childrenHtml}\n</div>`;
 
     case 'navbar': {
       const links: Array<{ label: string; href: string }> = Array.isArray(node.props.links)
@@ -121,11 +179,14 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
 
     case 'heading': {
       const level = ['h1', 'h2', 'h3', 'h4'].includes(node.props.level) ? node.props.level : 'h2';
-      return `<${level} class="${cls}">${escapeHtml(node.props.text || '')}</${level}>`;
+      const inner = node.props.richHtml || escapeHtml(node.props.text || '');
+      return `<${level} class="${cls}${attnCls}"${animAttrs}>${inner}</${level}>`;
     }
 
-    case 'text':
-      return `<p class="${cls}">${escapeHtml(node.props.text || '')}</p>`;
+    case 'text': {
+      const inner = node.props.richHtml || escapeHtml(node.props.text || '');
+      return `<p class="${cls}${attnCls}"${animAttrs}>${inner}</p>`;
+    }
 
     case 'badge': {
       const align = node.props.align || 'center';
@@ -226,6 +287,21 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
   ${node.props.title ? `<div style="margin-bottom:16px;font-size:11px;font-weight:700;letter-spacing:.12em;opacity:.7">${escapeHtml(node.props.title)}</div>` : ''}
   <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:24px 40px">${spans}</div>
 </div>`;
+    }
+
+    case 'sticker': {
+      const variant = node.props.variant || 'starburst';
+      const border = variant === 'starburst' ? 'border:3px dashed rgba(255,255,255,.6);' : '';
+      return `<div class="${cls}${attnCls}"${animAttrs} style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;text-align:center;line-height:1.1;${border}">
+  <span>${escapeHtml(node.props.text || 'GIẢM 50%')}</span>
+  ${node.props.subtext ? `<small style="font-size:10px;font-weight:700;margin-top:2px;opacity:.9">${escapeHtml(node.props.subtext)}</small>` : ''}
+</div>`;
+    }
+
+    case 'shape': {
+      const shape = node.props.shape || 'rounded';
+      const radius = shape === 'circle' || shape === 'pill' ? '9999px' : shape === 'blob' ? '42% 58% 70% 30% / 45% 45% 55% 55%' : '24px';
+      return `<div class="${cls}${attnCls}"${animAttrs} style="width:100%;height:100%;border-radius:${radius}"></div>`;
     }
 
     case 'divider':
@@ -451,6 +527,23 @@ export function exportPageToHtml(doc: PageDocument): string {
     .ls-input:focus{border-color:${escapeHtml(doc.theme.primaryColor)};background:#fff}
     .ls-submit{width:100%;padding:12px 16px;border:0;border-radius:8px;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
     .ls-form-msg{margin-top:14px;padding:12px;border-radius:8px;background:#ecfdf5;color:#065f46;font-size:14px;font-weight:600;text-align:center}
+    @keyframes lsPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+    @keyframes lsBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    @keyframes lsShake{0%,80%,100%{transform:translateX(0)}84%{transform:translateX(-4px)}88%{transform:translateX(4px)}92%{transform:translateX(-3px)}96%{transform:translateX(3px)}}
+    .ls-anim-pulse{animation:lsPulse 2s ease-in-out infinite}
+    .ls-anim-bounce{animation:lsBounce 1.8s ease-in-out infinite}
+    .ls-anim-shake{animation:lsShake 3.2s ease-in-out infinite}
+    .ls-anim-shine{position:relative;overflow:hidden}
+    .ls-anim-shine::after{content:'';position:absolute;top:0;left:-80%;width:55%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:lsShine 3s ease-in-out infinite}
+    @keyframes lsShine{0%,60%{left:-80%}100%{left:140%}}
+    [data-ls-anim]{opacity:0;transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+    [data-ls-anim="fade-up"]{transform:translateY(28px)}
+    [data-ls-anim="fade-down"]{transform:translateY(-28px)}
+    [data-ls-anim="fade-left"]{transform:translateX(32px)}
+    [data-ls-anim="fade-right"]{transform:translateX(-32px)}
+    [data-ls-anim="zoom-in"]{transform:scale(.9)}
+    [data-ls-anim="flip-up"]{transform:perspective(600px) rotateX(18deg) translateY(18px)}
+    [data-ls-anim].ls-in{opacity:1;transform:none}
     ${buckets.baseCss.join('\n    ')}
     @media (max-width: 1024px) {
       ${buckets.tabletCss.join('\n      ')}
@@ -459,6 +552,7 @@ export function exportPageToHtml(doc: PageDocument): string {
       .ls-nav-links{display:none}
       .ls-stats-grid{grid-template-columns:repeat(2,1fr)}
       .ls-gallery{grid-template-columns:1fr!important}
+      .ls-ff-stage{max-width:390px!important}
       ${buckets.mobileCss.join('\n      ')}
     }
   </style>
@@ -496,6 +590,23 @@ ${widgets.html}
     });
   });
   ${widgets.js}
+  (function(){
+    var nodes=document.querySelectorAll('[data-ls-anim]');
+    if(!nodes.length) return;
+    if(!('IntersectionObserver' in window)){ nodes.forEach(function(n){n.classList.add('ls-in');}); return; }
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          var el=e.target;
+          el.style.transitionDuration=(el.getAttribute('data-ls-dur')||'600')+'ms';
+          el.style.transitionDelay=(el.getAttribute('data-ls-delay')||'0')+'ms';
+          el.classList.add('ls-in');
+          io.unobserve(el);
+        }
+      });
+    },{threshold:0.12});
+    nodes.forEach(function(n){io.observe(n);});
+  })();
 </script>
 ${tracking.bodyScript?.trim() || ''}
 </body>

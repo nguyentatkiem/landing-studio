@@ -32,6 +32,8 @@ export const BLOCK_DEFINITIONS: BlockDefinition[] = [
   { type: 'image', label: 'Hình ảnh', category: 'media', description: 'Ảnh sản phẩm, banner, minh họa', icon: 'Image' },
   { type: 'gallery', label: 'Thư viện ảnh', category: 'media', description: 'Lưới nhiều ảnh sản phẩm đẹp mắt', icon: 'Images' },
   { type: 'video', label: 'Video', category: 'media', description: 'Nhúng YouTube, Vimeo hoặc MP4', icon: 'PlayCircle' },
+  { type: 'sticker', label: 'Sticker Sale', category: 'media', description: 'Nhãn -50%, HOT, FREESHIP nổi bật', icon: 'BadgePercent' },
+  { type: 'shape', label: 'Hình khối', category: 'media', description: 'Khối tròn / gradient trang trí nền', icon: 'Shapes' },
 
   // Conversion
   { type: 'countdown', label: 'Đếm ngược', category: 'conversion', description: 'Đồng hồ đếm ngược thúc đẩy mua', icon: 'Timer' },

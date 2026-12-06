@@ -8,15 +8,19 @@ import {
   insertNodeAt,
   isDescendant,
   removeNodeById,
+  resolveFreeformBox,
 } from './tree';
 import { createDefaultBlock, createPageFromTemplate } from './templates';
 import { resolvePageSettings } from './settings';
 import type {
+  BlockAnimation,
   BlockNode,
   BlockType,
+  FreeformBox,
   PageDocument,
   PageMeta,
   PageSettings,
+  ResponsiveStyles,
   StyleProperties,
   ThemeConfig,
   ViewportMode,
@@ -33,6 +37,7 @@ export interface EditorState {
   past: BlockNode[][];
   future: BlockNode[][];
   isDirty: boolean;
+  copiedStyle: { styles: ResponsiveStyles; animation?: BlockAnimation } | null;
 
   loadDocument: (doc: PageDocument) => void;
   setPageName: (name: string) => void;
@@ -53,6 +58,13 @@ export interface EditorState {
 
   updateBlockProps: (id: string, patch: Record<string, any>) => void;
   updateBlockStyle: (id: string, patch: Partial<StyleProperties>, viewportOverride?: ViewportMode) => void;
+  updateBlockFreeform: (id: string, patch: Partial<FreeformBox>, recordHistory?: boolean) => void;
+  updateBlockAnimation: (id: string, patch: Partial<BlockAnimation>) => void;
+  bringBlockLayer: (id: string, action: 'front' | 'back' | 'forward' | 'backward') => void;
+  setSectionLayoutMode: (sectionId: string, mode: 'auto' | 'freeform') => void;
+  autoArrangeMobileFreeform: (sectionId: string) => void;
+  copyBlockStyle: (id: string) => void;
+  pasteBlockStyle: (id: string) => void;
   updateBlockName: (id: string, name: string) => void;
   toggleBlockHidden: (id: string, viewport?: ViewportMode) => void;
   toggleBlockLocked: (id: string) => void;
@@ -87,6 +99,7 @@ export const useEditorStore = create<EditorState>()(
     past: [],
     future: [],
     isDirty: false,
+    copiedStyle: null,
 
     loadDocument: (doc) =>
       set((state) => {
@@ -192,6 +205,33 @@ export const useEditorStore = create<EditorState>()(
           }
         }
         insertNodeAt(state.doc.root, node, resolvedParentId, index);
+        // If inserted directly into a Free-Form section, auto-assign clean initial (x, y, w, h)
+        if (resolvedParentId) {
+          const parentNode = findNodeById(state.doc.root, resolvedParentId);
+          if (parentNode?.type === 'section' && parentNode.props.layoutMode === 'freeform') {
+            const count = (parentNode.children?.length ?? 1) - 1;
+            const defaultW = node.type === 'sticker' ? 110 : node.type === 'button' ? 240 : node.type === 'shape' ? 180 : 360;
+            const defaultH = node.type === 'sticker' ? 110 : node.type === 'button' ? 54 : node.type === 'image' ? 260 : node.type === 'form' ? 380 : 84;
+            node.freeform = {
+              desktop: {
+                x: 60 + (count % 4) * 36,
+                y: 50 + (count % 5) * 44,
+                w: defaultW,
+                h: defaultH,
+                rotate: 0,
+                zIndex: count + 2,
+              },
+              mobile: {
+                x: 16,
+                y: 36 + count * 100,
+                w: Math.min(defaultW, 358),
+                h: defaultH,
+                rotate: 0,
+                zIndex: count + 2,
+              },
+            };
+          }
+        }
         state.selectedId = node.id;
       });
       return node.id;
@@ -266,6 +306,174 @@ export const useEditorStore = create<EditorState>()(
           node.styles.tablet = { ...(node.styles.tablet ?? {}), ...patch };
         } else {
           node.styles.mobile = { ...(node.styles.mobile ?? {}), ...patch };
+        }
+      }),
+
+    updateBlockFreeform: (id, patch, recordHistory = true) =>
+      set((state) => {
+        const node = findNodeById(state.doc.root, id);
+        if (!node || node.locked) return;
+        if (recordHistory) pushHistory(state);
+        const vp = state.viewport;
+        const current = resolveFreeformBox(node.freeform, vp);
+        const nextBox: FreeformBox = {
+          ...current,
+          ...patch,
+          w: Math.max(36, Math.round(patch.w ?? current.w)),
+          h: Math.max(28, Math.round(patch.h ?? current.h)),
+          x: Math.round(patch.x ?? current.x),
+          y: Math.round(patch.y ?? current.y),
+        };
+        if (!node.freeform) {
+          node.freeform = { desktop: nextBox };
+        } else if (vp === 'desktop') {
+          node.freeform.desktop = nextBox;
+        } else if (vp === 'tablet') {
+          node.freeform.tablet = { ...(node.freeform.tablet ?? {}), ...patch };
+        } else {
+          node.freeform.mobile = { ...(node.freeform.mobile ?? {}), ...patch };
+        }
+        state.isDirty = true;
+      }),
+
+    updateBlockAnimation: (id, patch) =>
+      set((state) => {
+        const node = findNodeById(state.doc.root, id);
+        if (!node || node.locked) return;
+        pushHistory(state);
+        node.animation = {
+          entrance: node.animation?.entrance ?? 'none',
+          attention: node.animation?.attention ?? 'none',
+          durationMs: node.animation?.durationMs ?? 600,
+          delayMs: node.animation?.delayMs ?? 0,
+          ...patch,
+        };
+      }),
+
+    bringBlockLayer: (id, action) =>
+      set((state) => {
+        const lookup = findParentAndIndex(state.doc.root, id);
+        if (!lookup) return;
+        const node = lookup.list[lookup.index];
+        if (node.locked) return;
+        pushHistory(state);
+
+        // If inside freeform section, manipulate zIndex
+        if (lookup.parent?.type === 'section' && lookup.parent.props.layoutMode === 'freeform') {
+          const allZ = lookup.list.map((n, idx) => resolveFreeformBox(n.freeform, state.viewport, idx).zIndex ?? idx + 1);
+          const curZ = resolveFreeformBox(node.freeform, state.viewport, lookup.index).zIndex ?? 1;
+          const maxZ = Math.max(...allZ, 1);
+          const minZ = Math.min(...allZ, 1);
+          let nextZ = curZ;
+          if (action === 'front') nextZ = maxZ + 1;
+          else if (action === 'back') nextZ = Math.max(0, minZ - 1);
+          else if (action === 'forward') nextZ = curZ + 1;
+          else if (action === 'backward') nextZ = Math.max(0, curZ - 1);
+
+          const box = resolveFreeformBox(node.freeform, state.viewport, lookup.index);
+          if (!node.freeform) node.freeform = { desktop: { ...box, zIndex: nextZ } };
+          else if (state.viewport === 'desktop') node.freeform.desktop.zIndex = nextZ;
+          else if (state.viewport === 'tablet') node.freeform.tablet = { ...(node.freeform.tablet ?? {}), zIndex: nextZ };
+          else node.freeform.mobile = { ...(node.freeform.mobile ?? {}), zIndex: nextZ };
+          return;
+        }
+
+        // Otherwise reorder sibling array
+        const idx = lookup.index;
+        const target =
+          action === 'front'
+            ? 0
+            : action === 'back'
+            ? lookup.list.length - 1
+            : action === 'forward'
+            ? Math.max(0, idx - 1)
+            : Math.min(lookup.list.length - 1, idx + 1);
+        const [item] = lookup.list.splice(idx, 1);
+        lookup.list.splice(target, 0, item);
+      }),
+
+    setSectionLayoutMode: (sectionId, mode) =>
+      set((state) => {
+        const sec = findNodeById(state.doc.root, sectionId);
+        if (!sec || sec.type !== 'section') return;
+        pushHistory(state);
+        sec.props.layoutMode = mode;
+        if (mode === 'freeform') {
+          if (!sec.styles.base.minHeight) sec.styles.base.minHeight = '520px';
+          // Flatten single container wrapper if present so children can move freely
+          if (sec.children?.length === 1 && sec.children[0].type === 'container' && sec.children[0].children?.length) {
+            sec.children = sec.children[0].children;
+          }
+          (sec.children ?? []).forEach((child, idx) => {
+            if (!child.freeform) {
+              const h = child.type === 'image' ? 280 : child.type === 'form' ? 380 : child.type === 'heading' ? 88 : 68;
+              const w = child.type === 'button' ? 260 : child.type === 'sticker' ? 110 : 520;
+              child.freeform = {
+                desktop: { x: 80, y: 40 + idx * 100, w, h, rotate: 0, zIndex: idx + 1 },
+                mobile: { x: 16, y: 28 + idx * 100, w: Math.min(w, 358), h, rotate: 0, zIndex: idx + 1 },
+              };
+            }
+          });
+        }
+      }),
+
+    autoArrangeMobileFreeform: (sectionId) =>
+      set((state) => {
+        const sec = findNodeById(state.doc.root, sectionId);
+        if (!sec || sec.type !== 'section' || sec.props.layoutMode !== 'freeform') return;
+        pushHistory(state);
+
+        // Sort children by desktop vertical y (then x) for natural mobile reading flow
+        const children = sec.children ?? [];
+        const ordered = [...children].sort((a, b) => {
+          const ba = resolveFreeformBox(a.freeform, 'desktop');
+          const bb = resolveFreeformBox(b.freeform, 'desktop');
+          return ba.y - bb.y || ba.x - bb.x;
+        });
+
+        let cursorY = 28;
+        ordered.forEach((child, idx) => {
+          const desk = resolveFreeformBox(child.freeform, 'desktop', idx);
+          const mobileW = Math.min(358, Math.max(120, desk.w));
+          const mobileX = Math.round((390 - mobileW) / 2);
+          const mobileH = child.type === 'image' ? Math.min(260, desk.h) : desk.h;
+          if (!child.freeform) child.freeform = { desktop: desk };
+          child.freeform.mobile = {
+            x: mobileX,
+            y: cursorY,
+            w: mobileW,
+            h: mobileH,
+            rotate: 0,
+            zIndex: idx + 2,
+          };
+          cursorY += mobileH + 18;
+        });
+
+        sec.styles.mobile = {
+          ...(sec.styles.mobile ?? {}),
+          minHeight: `${Math.max(420, cursorY + 36)}px`,
+        };
+      }),
+
+    copyBlockStyle: (id) =>
+      set((state) => {
+        const node = findNodeById(state.doc.root, id);
+        if (!node) return;
+        state.copiedStyle = {
+          styles: structuredClone(node.styles),
+          animation: node.animation ? { ...node.animation } : undefined,
+        };
+      }),
+
+    pasteBlockStyle: (id) =>
+      set((state) => {
+        if (!state.copiedStyle) return;
+        const node = findNodeById(state.doc.root, id);
+        if (!node || node.locked) return;
+        pushHistory(state);
+        node.styles = structuredClone(state.copiedStyle.styles);
+        if (state.copiedStyle.animation) {
+          node.animation = { ...state.copiedStyle.animation };
         }
       }),
 

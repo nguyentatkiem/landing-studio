@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import type { BlockNode, StyleProperties, ThemeConfig } from '@landing-studio/core';
 import { stylePropertiesToCss } from './styleUtils';
+import { ShapeDivider } from './ShapeDivider';
+import { RichTextToolbar } from './RichTextToolbar';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   zap: Zap,
@@ -223,14 +225,37 @@ export const BlockContent: React.FC<BlockContentProps> = ({
   onFormSubmit,
   childrenSlot,
 }) => {
+  const [richFocused, setRichFocused] = useState(false);
   const css = stylePropertiesToCss(resolvedStyles);
 
   switch (node.type) {
     case 'section': {
       const Tag = node.props.tag === 'footer' ? 'footer' : 'section';
+      const overlayColor = node.props.overlayColor as string | undefined;
+      const overlayOpacity = Number(node.props.overlayOpacity ?? 0);
       return (
-        <Tag id={node.props.anchorId || undefined} style={css}>
-          {childrenSlot}
+        <Tag
+          id={node.props.anchorId || undefined}
+          style={{ position: 'relative', overflow: 'hidden', ...css }}
+        >
+          {overlayColor && overlayOpacity > 0 && (
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                backgroundColor: overlayColor,
+                opacity: overlayOpacity,
+                pointerEvents: 'none',
+                zIndex: 0,
+              }}
+            />
+          )}
+          <ShapeDivider config={node.props.topDivider} position="top" />
+          <div style={{ position: 'relative', zIndex: 1, width: '100%', height: '100%', display: 'contents' }}>
+            {childrenSlot}
+          </div>
+          <ShapeDivider config={node.props.bottomDivider} position="bottom" />
         </Tag>
       );
     }
@@ -287,41 +312,56 @@ export const BlockContent: React.FC<BlockContentProps> = ({
         | 'h2'
         | 'h3'
         | 'h4';
+      const htmlContent = node.props.richHtml || node.props.text || 'Tiêu đề';
       return (
-        <HeadingTag
-          style={css}
-          contentEditable={isEditor && !node.locked}
-          suppressContentEditableWarning
-          onBlur={(e) => {
-            const next = e.currentTarget.textContent ?? '';
-            if (next !== node.props.text) {
-              onInlineTextChange?.('text', next);
-            }
-          }}
-          className={isEditor ? 'outline-none' : undefined}
-        >
-          {node.props.text || 'Tiêu đề'}
-        </HeadingTag>
+        <div className="relative w-full">
+          {isEditor && richFocused && <RichTextToolbar />}
+          <HeadingTag
+            style={css}
+            contentEditable={isEditor && !node.locked}
+            suppressContentEditableWarning
+            onFocus={() => setRichFocused(true)}
+            onBlur={(e) => {
+              setRichFocused(false);
+              const nextHtml = e.currentTarget.innerHTML;
+              const nextText = e.currentTarget.textContent ?? '';
+              if (nextHtml !== (node.props.richHtml || node.props.text)) {
+                onInlineTextChange?.('richHtml', nextHtml);
+                onInlineTextChange?.('text', nextText);
+              }
+            }}
+            className={isEditor ? 'outline-none' : undefined}
+            dangerouslySetInnerHTML={{ __html: htmlContent }}
+          />
+        </div>
       );
     }
 
-    case 'text':
+    case 'text': {
+      const htmlContent = node.props.richHtml || node.props.text || 'Nội dung văn bản';
       return (
-        <p
-          style={css}
-          contentEditable={isEditor && !node.locked}
-          suppressContentEditableWarning
-          onBlur={(e) => {
-            const next = e.currentTarget.textContent ?? '';
-            if (next !== node.props.text) {
-              onInlineTextChange?.('text', next);
-            }
-          }}
-          className={isEditor ? 'outline-none' : undefined}
-        >
-          {node.props.text || 'Nội dung văn bản'}
-        </p>
+        <div className="relative w-full">
+          {isEditor && richFocused && <RichTextToolbar />}
+          <p
+            style={css}
+            contentEditable={isEditor && !node.locked}
+            suppressContentEditableWarning
+            onFocus={() => setRichFocused(true)}
+            onBlur={(e) => {
+              setRichFocused(false);
+              const nextHtml = e.currentTarget.innerHTML;
+              const nextText = e.currentTarget.textContent ?? '';
+              if (nextHtml !== (node.props.richHtml || node.props.text)) {
+                onInlineTextChange?.('richHtml', nextHtml);
+                onInlineTextChange?.('text', nextText);
+              }
+            }}
+            className={isEditor ? 'outline-none' : undefined}
+            dangerouslySetInnerHTML={{ __html: htmlContent }}
+          />
+        </div>
       );
+    }
 
     case 'badge': {
       const align = node.props.align || 'center';
@@ -584,6 +624,69 @@ export const BlockContent: React.FC<BlockContentProps> = ({
             ))}
           </div>
         </div>
+      );
+    }
+
+    case 'sticker': {
+      const variant = node.props.variant || 'starburst';
+      const isPill = variant === 'pill';
+      const isRibbon = variant === 'ribbon';
+      return (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: css.width || (isPill || isRibbon ? 'auto' : '108px'),
+            height: css.height || (isPill || isRibbon ? 'auto' : '108px'),
+            padding: isPill ? '10px 22px' : isRibbon ? '8px 26px' : '12px',
+            borderRadius: isRibbon ? '8px' : '9999px',
+            textAlign: 'center',
+            lineHeight: 1.1,
+            border: variant === 'starburst' ? '3px dashed rgba(255,255,255,0.6)' : undefined,
+            ...css,
+          }}
+        >
+          <span
+            contentEditable={isEditor && !node.locked}
+            suppressContentEditableWarning
+            onBlur={(e) => {
+              const next = e.currentTarget.textContent ?? '';
+              if (next !== node.props.text) onInlineTextChange?.('text', next);
+            }}
+            className="outline-none"
+          >
+            {node.props.text || 'GIẢM 50%'}
+          </span>
+          {node.props.subtext && (
+            <span className="mt-0.5 text-[10px] font-bold tracking-wider uppercase opacity-90">
+              {node.props.subtext}
+            </span>
+          )}
+        </div>
+      );
+    }
+
+    case 'shape': {
+      const shape = node.props.shape || 'rounded';
+      const radius =
+        shape === 'circle'
+          ? '9999px'
+          : shape === 'pill'
+          ? '9999px'
+          : shape === 'blob'
+          ? '42% 58% 70% 30% / 45% 45% 55% 55%'
+          : css.borderRadius || '24px';
+      return (
+        <div
+          style={{
+            width: css.width || '100%',
+            height: css.height || '100%',
+            ...css,
+            borderRadius: radius,
+          }}
+        />
       );
     }
 

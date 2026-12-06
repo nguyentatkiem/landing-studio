@@ -3,6 +3,7 @@ import { useDraggable } from '@dnd-kit/core';
 import {
   AlignLeft,
   Award,
+  BadgePercent,
   BarChart3,
   Bookmark,
   ChevronDown,
@@ -28,6 +29,7 @@ import {
   Plus,
   Quote,
   Search,
+  Shapes,
   Sparkles,
   Square,
   Tag,
@@ -68,6 +70,8 @@ const BLOCK_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>
   Image,
   Images,
   PlayCircle,
+  BadgePercent,
+  Shapes,
   Timer,
   ClipboardList,
 };
@@ -551,6 +555,11 @@ export const LeftSidebar: React.FC = () => {
                   <option value="Be Vietnam Pro">Be Vietnam Pro (Chuẩn Tiếng Việt)</option>
                   <option value="Inter">Inter (Modern SaaS)</option>
                   <option value="Plus Jakarta Sans">Plus Jakarta Sans (Agency)</option>
+                  <option value="Montserrat">Montserrat (Mạnh mẽ / Sales)</option>
+                  <option value="Lexend">Lexend (Dễ đọc / Giáo dục)</option>
+                  <option value="Playfair Display">Playfair Display (Sang trọng / BĐS)</option>
+                  <option value="Oswald">Oswald (Tiêu đề lớn / Flash Sale)</option>
+                  <option value="Nunito">Nunito (Thân thiện / Mẹ & Bé)</option>
                 </select>
               </div>
             </div>

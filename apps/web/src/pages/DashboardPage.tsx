@@ -230,12 +230,12 @@ export const DashboardPage: React.FC = () => {
                 <span className="text-base font-extrabold tracking-tight text-white">
                   LandingStudio
                 </span>
-                <span className="hidden rounded-full bg-gradient-to-r from-indigo-500/25 to-violet-500/25 px-2 py-0.5 text-[10px] font-bold text-indigo-200 ring-1 ring-indigo-400/30 sm:inline-flex">
-                  ALL-IN-ONE SAAS • PHASE 4 AI
+                <span className="hidden rounded-full bg-gradient-to-r from-indigo-500/25 to-fuchsia-500/25 px-2 py-0.5 text-[10px] font-bold text-indigo-200 ring-1 ring-indigo-400/30 sm:inline-flex">
+                  ALL-IN-ONE SAAS • PHASE 5 PRO CANVAS
                 </span>
               </div>
               <p className="hidden text-[11px] text-slate-400 md:block">
-                Workers AI Builder • A/B Testing • Webhook • Xuất HTML / React / Next.js
+                Free-Form (x,y) • Resize 8 góc • Smart Guides • Rich Text • Workers AI • A/B Test
               </p>
             </div>
           </div>

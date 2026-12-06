@@ -17,10 +17,54 @@ export type BlockType =
   | 'accordion'
   | 'gallery'
   | 'logo-cloud'
+  | 'sticker'
+  | 'shape'
   | 'divider'
   | 'spacer'
   | 'countdown'
   | 'form';
+
+export interface FreeformBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  rotate?: number;
+  zIndex?: number;
+}
+
+export interface ResponsiveFreeform {
+  desktop: FreeformBox;
+  tablet?: Partial<FreeformBox>;
+  mobile?: Partial<FreeformBox>;
+}
+
+export type EntranceAnimation =
+  | 'none'
+  | 'fade-up'
+  | 'fade-down'
+  | 'fade-left'
+  | 'fade-right'
+  | 'zoom-in'
+  | 'flip-up';
+
+export type AttentionAnimation = 'none' | 'pulse' | 'bounce' | 'shake' | 'shine';
+
+export interface BlockAnimation {
+  entrance: EntranceAnimation;
+  attention?: AttentionAnimation;
+  durationMs?: number;
+  delayMs?: number;
+}
+
+export type ShapeDividerType = 'none' | 'wave' | 'slant' | 'curve' | 'triangle';
+
+export interface ShapeDividerConfig {
+  type: ShapeDividerType;
+  color: string;
+  height: number;
+  flip?: boolean;
+}
 
 export interface StyleProperties {
   // Layout
@@ -82,6 +126,8 @@ export interface BlockNode {
   name: string;
   props: Record<string, any>;
   styles: ResponsiveStyles;
+  freeform?: ResponsiveFreeform;
+  animation?: BlockAnimation;
   children?: BlockNode[];
   hidden?: Partial<DeviceVisibility>;
   locked?: boolean;

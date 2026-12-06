@@ -1,5 +1,13 @@
 import { nanoid } from 'nanoid';
-import type { BlockNode, BlockType, ResponsiveStyles, StyleProperties, ViewportMode } from './types';
+import type {
+  BlockNode,
+  BlockType,
+  FreeformBox,
+  ResponsiveFreeform,
+  ResponsiveStyles,
+  StyleProperties,
+  ViewportMode,
+} from './types';
 
 export function createNodeId(prefix = 'blk'): string {
   return `${prefix}_${nanoid(8)}`;
@@ -15,6 +23,8 @@ export function cloneNodeWithNewIds(node: BlockNode): BlockNode {
     id: createNodeId(node.type),
     props: structuredClone(node.props),
     styles: structuredClone(node.styles),
+    freeform: node.freeform ? structuredClone(node.freeform) : undefined,
+    animation: node.animation ? { ...node.animation } : undefined,
     hidden: node.hidden ? { ...node.hidden } : undefined,
   };
   if (node.children) {
@@ -100,6 +110,24 @@ export function resolveNodeStyles(styles: ResponsiveStyles, viewport: ViewportMo
     return { ...styles.base, ...(styles.tablet ?? {}) };
   }
   return { ...styles.base, ...(styles.tablet ?? {}), ...(styles.mobile ?? {}) };
+}
+
+export function resolveFreeformBox(
+  freeform: ResponsiveFreeform | undefined,
+  viewport: ViewportMode,
+  fallbackIndex = 0
+): FreeformBox {
+  const base: FreeformBox = freeform?.desktop ?? {
+    x: 40 + (fallbackIndex % 3) * 32,
+    y: 40 + fallbackIndex * 76,
+    w: 320,
+    h: 72,
+    rotate: 0,
+    zIndex: fallbackIndex + 1,
+  };
+  if (viewport === 'desktop') return { ...base };
+  if (viewport === 'tablet') return { ...base, ...(freeform?.tablet ?? {}) };
+  return { ...base, ...(freeform?.tablet ?? {}), ...(freeform?.mobile ?? {}) };
 }
 
 export function isNodeHiddenOnViewport(node: BlockNode, viewport: ViewportMode): boolean {
