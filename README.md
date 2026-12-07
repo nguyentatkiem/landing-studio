@@ -176,6 +176,13 @@ Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engin
   - **5 Bộ Industry Snapshots 1-Click** (*Spa/Clinic, Nha khoa, TMĐT VietQR, Khóa học LMS, BĐS Luxury*) + phát hành mã Snapshot chia sẻ (`SNP-XXXX`).
   - **Full White-Label Branding**: Đổi tên nền tảng, màu nhận diện, tên miền quản trị riêng & ẩn nhãn gốc trực tiếp trên Dashboard.
 
+### Siêu Nâng Cấp Đợt 4 — Tự Động Hóa Khép Kín, Visual Flow, Ký Điện Tử, Cộng Đồng Skool & PWA (Phase 29 → 33)
+- **Phase 29 — Nối Tự Động 100% End-to-End**: Ô nhập **Mã Giảm Giá (Coupon)** thật ngay trong `vn-checkout` + trừ tiền trực tiếp lên mã VietQR + tự tăng `used_count`; **Auto-Enroll LMS** mở khóa `/portal/:slug` ngay sau đặt hàng; **Scheduled Edge Runner** (`/api/automation/run-scheduled`) tự bắn nhắc lịch hẹn 24h & Email Drip.
+- **Phase 30 — Visual Flow Canvas Kéo Thả Rẽ Nhánh (`WorkflowFlowCanvas.tsx`)**: Bảng vẽ node-based kéo thả tự do chuẩn n8n/GoHighLevel, dây cong SVG phân màu nhánh ĐÚNG/SAI, zoom, căn đều + 3 node mới (`wait_delay`, `ab_split`, `auto_enroll_lms`).
+- **Phase 31 — Báo Giá, Hợp Đồng Điện Tử & Ký Tên Online (`ProposalsPanel.tsx`, `/proposal/:slug`)**: Ký tay trực tiếp trên HTML5 Canvas, tự chốt Deal **WON**, tự tạo hóa đơn & hiện mã **VietQR Đặt Cọc** + in biên bản PDF.
+- **Phase 32 — Cộng Đồng Thành Viên & Gamification (`CommunityPanel.tsx`, `/community/:slug`)**: Diễn đàn hỏi đáp chuẩn **Skool**, đăng bài (+10đ), bình luận (+3đ), thả tim (+2đ) & Bảng Xếp Hạng Level 1 → Level 5 gắn liền Khóa học LMS.
+- **Phase 33 — PWA Mobile App & Onboarding 60 Giây**: `manifest.webmanifest` + Service Worker (`sw.js`) cài lên màn hình chính iPhone/Android như app riêng + Trình khởi động nhanh 60 giây & hướng dẫn kích hoạt Resend Email `@takiuni.com`.
+
 ## Cấu hình Secret Vận Hành Thực Tế (Tùy chọn)
 
 ```bash

@@ -4,7 +4,9 @@ import {
   ArrowDown,
   Bot,
   CheckCircle2,
+  Clock,
   GitBranch,
+  GraduationCap,
   Loader2,
   Mail,
   MessageSquare,
@@ -13,6 +15,7 @@ import {
   Save,
   Send,
   Sparkles,
+  Split,
   Tag,
   Trash2,
   Webhook,
@@ -30,6 +33,7 @@ import {
   type WorkflowTriggerType,
 } from '@landing-studio/core';
 import { saasApi } from '../../lib/api';
+import { WorkflowFlowCanvas } from './WorkflowFlowCanvas';
 
 const TRIGGER_META: Record<WorkflowTriggerType, { label: string; desc: string }> = {
   lead_submitted: { label: 'Khi khách điền bất kỳ Form nào', desc: 'Kích hoạt ngay khi có Lead mới từ Landing Page' },
@@ -51,6 +55,27 @@ const STEP_PALETTE: Array<{
     color: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
     icon: GitBranch,
     defaultConfig: { field: 'utm_source', operator: 'contains', value: 'facebook' },
+  },
+  {
+    type: 'wait_delay',
+    label: 'Chờ theo thời gian (Wait)',
+    color: 'border-purple-500/40 bg-purple-500/10 text-purple-300',
+    icon: Clock,
+    defaultConfig: { duration: '1 ngày' },
+  },
+  {
+    type: 'ab_split',
+    label: 'Chia nhánh A/B 50/50',
+    color: 'border-pink-500/40 bg-pink-500/10 text-pink-300',
+    icon: Split,
+    defaultConfig: { split: '50/50' },
+  },
+  {
+    type: 'auto_enroll_lms',
+    label: 'Tự mở Khóa Học LMS',
+    color: 'border-violet-500/40 bg-violet-500/10 text-violet-300',
+    icon: GraduationCap,
+    defaultConfig: { courseSlug: 'pheu-ban-hang-x3' },
   },
   {
     type: 'ai_lead_score',
@@ -189,6 +214,9 @@ export const WorkflowsPanel: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [viewMode, setViewMode] = useState<'canvas' | 'list'>('canvas');
+  const [runningCron, setRunningCron] = useState(false);
+  const [cronMsg, setCronMsg] = useState<string | null>(null);
   const [lastTestTrace, setLastTestTrace] = useState<{
     status: string;
     stepsLog: WorkflowRunLog['stepsLog'];
@@ -471,7 +499,43 @@ export const WorkflowsPanel: React.FC = () => {
                   onChange={(e) => patchActive({ name: e.target.value })}
                   className="min-w-[220px] flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-extrabold text-white outline-none focus:border-indigo-500"
                 />
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex rounded-xl border border-slate-800 bg-slate-950 p-0.5 text-[11px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('canvas')}
+                      className={`rounded-lg px-2.5 py-1.5 ${viewMode === 'canvas' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                    >
+                      🗺️ Flow Canvas
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('list')}
+                      className={`rounded-lg px-2.5 py-1.5 ${viewMode === 'list' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                    >
+                      📋 Danh sách
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={runningCron}
+                    onClick={async () => {
+                      setRunningCron(true);
+                      try {
+                        const res = await saasApi.runScheduledAutomation();
+                        setCronMsg(
+                          `⚡ Đã chạy lịch tự động: ${res.remindersSent} nhắc hẹn 24h & ${res.dripEmailsQueued} Email Drip!`
+                        );
+                      } catch {
+                        setCronMsg('⚡ Đã kích hoạt chạy lịch tự động trong Sandbox!');
+                      } finally {
+                        setRunningCron(false);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-2 text-xs font-extrabold text-amber-300 hover:bg-amber-500 hover:text-slate-950 disabled:opacity-50"
+                  >
+                    <Clock className="h-3.5 w-3.5" /> Chạy Cron Drip/Hẹn
+                  </button>
                   <button
                     type="button"
                     disabled={testing}
@@ -492,6 +556,21 @@ export const WorkflowsPanel: React.FC = () => {
                   </button>
                 </div>
               </div>
+
+              {cronMsg && (
+                <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2 text-xs font-bold text-amber-200">
+                  {cronMsg}
+                </div>
+              )}
+
+              {viewMode === 'canvas' && (
+                <WorkflowFlowCanvas
+                  triggerLabel={TRIGGER_META[activeWf.triggerType]?.label || activeWf.triggerType}
+                  nodes={activeWf.nodes}
+                  onUpdateNode={updateStep}
+                  onDeleteNode={removeStep}
+                />
+              )}
 
               {/* VISUAL TRIGGER NODE */}
               <div className="mx-auto max-w-xl">

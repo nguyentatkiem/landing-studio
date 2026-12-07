@@ -11,6 +11,7 @@ import {
   ExternalLink,
   Eye,
   FilePlus2,
+  FileSignature,
   FlaskConical,
   Folder,
   Gift,
@@ -38,6 +39,7 @@ import {
   Sparkles,
   Star,
   Trash2,
+  Trophy,
   Users,
   Wand2,
   Workflow,
@@ -65,12 +67,15 @@ import { AnalyticsPanel } from '../components/dashboard/AnalyticsPanel';
 import { CalendarSuitePanel } from '../components/dashboard/CalendarSuitePanel';
 import { CampaignsPanel } from '../components/dashboard/CampaignsPanel';
 import { CommerceStorePanel } from '../components/dashboard/CommerceStorePanel';
+import { CommunityPanel } from '../components/dashboard/CommunityPanel';
 import { CoursesLmsPanel } from '../components/dashboard/CoursesLmsPanel';
 import { EmailMarketingPanel } from '../components/dashboard/EmailMarketingPanel';
 import { FunnelsPanel } from '../components/dashboard/FunnelsPanel';
 import { InboxContactsPanel } from '../components/dashboard/InboxContactsPanel';
 import { LeadCrmPanel } from '../components/dashboard/LeadCrmPanel';
+import { OnboardingWizardModal } from '../components/dashboard/OnboardingWizardModal';
 import { PipelinesPanel } from '../components/dashboard/PipelinesPanel';
+import { ProposalsPanel } from '../components/dashboard/ProposalsPanel';
 import { ReputationSocialPanel } from '../components/dashboard/ReputationSocialPanel';
 import { TeamWorkspacePanel } from '../components/dashboard/TeamWorkspacePanel';
 import { WorkflowsPanel } from '../components/dashboard/WorkflowsPanel';
@@ -88,6 +93,8 @@ export const DashboardPage: React.FC = () => {
     | 'courses'
     | 'calendar'
     | 'store'
+    | 'proposals'
+    | 'community'
     | 'reputation'
     | 'agency'
     | 'campaigns'
@@ -117,6 +124,7 @@ export const DashboardPage: React.FC = () => {
   const [showAiModal, setShowAiModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showAccountModal, setShowAccountModal] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const [qrPage, setQrPage] = useState<PageDocument | null>(null);
 
   const [webhookLogs, setWebhookLogs] = useState<WebhookLogItem[]>([]);
@@ -304,7 +312,7 @@ export const DashboardPage: React.FC = () => {
                 )}
               </div>
               <p className="hidden text-[11px] text-slate-400 md:block">
-                Full GoHighLevel + ClickFunnels 2.0 Suite (Phase 1–28) • Miễn phí 100% Trọn đời
+                Full GoHighLevel + ClickFunnels + Skool Suite (Phase 1–33) • Miễn phí 100% Trọn đời
               </p>
             </div>
           </Link>
@@ -372,6 +380,15 @@ export const DashboardPage: React.FC = () => {
 
             <button
               type="button"
+              onClick={() => setShowOnboarding(true)}
+              title="Thiết lập nhanh 60 giây & Cài App PWA"
+              className="hidden items-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-600 hover:text-white xl:inline-flex"
+            >
+              <Rocket className="h-3.5 w-3.5" /> 60s Setup
+            </button>
+
+            <button
+              type="button"
               onClick={() => setShowAiModal(true)}
               className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg shadow-violet-600/25 transition hover:opacity-95 sm:text-sm"
             >
@@ -420,8 +437,10 @@ export const DashboardPage: React.FC = () => {
               {
                 group: 'Bán Hàng & Đào Tạo',
                 items: [
-                  { id: 'store', label: 'Sản Phẩm, Mã & Đơn Hàng', icon: ShoppingBag, badge: 'MỚI' },
-                  { id: 'courses', label: 'Khóa Học & Portal LMS', icon: GraduationCap, badge: 'MỚI' },
+                  { id: 'store', label: 'Sản Phẩm, Mã & Đơn Hàng', icon: ShoppingBag },
+                  { id: 'proposals', label: 'Báo Giá & Ký Điện Tử', icon: FileSignature, badge: 'MỚI' },
+                  { id: 'courses', label: 'Khóa Học & Portal LMS', icon: GraduationCap },
+                  { id: 'community', label: 'Cộng Đồng Skool', icon: Trophy, badge: 'MỚI' },
                 ],
               },
               {
@@ -819,6 +838,20 @@ export const DashboardPage: React.FC = () => {
           </div>
         )}
 
+        {/* Phase 31: Proposals, E-Signature & VietQR Deposit */}
+        {activeTab === 'proposals' && (
+          <div className="mt-6">
+            <ProposalsPanel />
+          </div>
+        )}
+
+        {/* Phase 32: Community Groups & Skool Leaderboard */}
+        {activeTab === 'community' && (
+          <div className="mt-6">
+            <CommunityPanel />
+          </div>
+        )}
+
         {/* Phase 27: Reputation 5★ & AI Social Content Planner */}
         {activeTab === 'reputation' && (
           <div className="mt-6">
@@ -949,6 +982,14 @@ export const DashboardPage: React.FC = () => {
       <AuthModal open={showAuthModal} onClose={() => setShowAuthModal(false)} />
       <AiGeneratorModal open={showAiModal} onClose={() => setShowAiModal(false)} />
       <AccountSettingsModal open={showAccountModal} onClose={() => setShowAccountModal(false)} />
+      <OnboardingWizardModal
+        open={showOnboarding}
+        onClose={() => setShowOnboarding(false)}
+        onCreatedPage={(pageId) => {
+          setShowOnboarding(false);
+          navigate(`/editor/${pageId}`);
+        }}
+      />
       <QrShareModal page={qrPage} onClose={() => setQrPage(null)} />
     </div>
   );

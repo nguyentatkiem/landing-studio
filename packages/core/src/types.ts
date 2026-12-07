@@ -469,6 +469,9 @@ export type WorkflowTriggerType =
 
 export type WorkflowStepType =
   | 'condition'
+  | 'wait_delay'
+  | 'ab_split'
+  | 'auto_enroll_lms'
   | 'ai_lead_score'
   | 'crm_update_status'
   | 'crm_add_note'
@@ -482,6 +485,8 @@ export interface WorkflowStep {
   type: WorkflowStepType;
   label: string;
   config: Record<string, string>;
+  branch?: 'main' | 'yes' | 'no';
+  position?: { x: number; y: number };
 }
 
 export interface WorkflowDefinition {
@@ -951,6 +956,81 @@ export interface AgencySnapshotRecord {
   installsCount: number;
   bundleSummary: string;
   createdAt: string;
+}
+
+// Phase 31: Proposals, E-Signature & VietQR Deposit
+export interface ProposalItem {
+  id: string;
+  name: string;
+  description?: string;
+  qty: number;
+  unitPriceVnd: number;
+  optional?: boolean;
+  selected?: boolean;
+}
+
+export interface ProposalRecord {
+  id: string;
+  slug: string;
+  opportunityId?: string | null;
+  title: string;
+  clientName: string;
+  clientEmail?: string;
+  clientPhone?: string;
+  items: ProposalItem[];
+  depositPercent: number; // e.g. 30 or 50
+  totalVnd: number;
+  termsText: string;
+  status: 'draft' | 'sent' | 'signed' | 'paid';
+  signatureDataUrl?: string | null;
+  signedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Phase 32: Community Groups & Skool-style Gamification Leaderboard
+export interface CommunityGroup {
+  id: string;
+  slug: string;
+  name: string;
+  description?: string;
+  coverImage?: string;
+  linkedCourseSlug?: string;
+  postsCount?: number;
+  createdAt: string;
+}
+
+export interface CommunityComment {
+  id: string;
+  postId: string;
+  authorName: string;
+  authorEmail?: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface CommunityPost {
+  id: string;
+  groupId: string;
+  authorName: string;
+  authorEmail?: string;
+  category: 'discussion' | 'question' | 'win' | 'resource';
+  title: string;
+  body: string;
+  likesCount: number;
+  pinned?: boolean;
+  comments?: CommunityComment[];
+  createdAt: string;
+}
+
+export interface CommunityLeaderboardEntry {
+  authorName: string;
+  points: number;
+  level: number;
+  levelLabel: string;
+  postsCount: number;
+  commentsCount: number;
+  likesReceived: number;
 }
 
 export type TemplateId = string;

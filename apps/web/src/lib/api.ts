@@ -15,6 +15,9 @@ import {
   type CampaignItem,
   type CatalogProduct,
   type CommerceOrder,
+  type CommunityComment,
+  type CommunityGroup,
+  type CommunityPost,
   type ContactActivityItem,
   type ContactRecord,
   type ConversationChannel,
@@ -32,6 +35,7 @@ import {
   type PageDocument,
   type PageVersionItem,
   type PipelineDefinition,
+  type ProposalRecord,
   type ReputationSettings,
   type ReviewRecord,
   type SaaSLead,
@@ -920,6 +924,90 @@ export const saasApi = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  // Phase 29: Scheduled Drip & Appointment Reminder Runner
+  runScheduledAutomation: () =>
+    apiFetch<{
+      ok: boolean;
+      remindersSent: number;
+      dripCampaignsProcessed: number;
+      dripEmailsQueued: number;
+      ranAt: string;
+    }>('/api/automation/run-scheduled', { method: 'POST' }),
+
+  // Phase 31: Proposals, E-Signature & VietQR Deposit
+  listProposals: () => apiFetch<{ proposals: ProposalRecord[] }>('/api/proposals'),
+
+  saveProposal: (payload: Partial<ProposalRecord>) =>
+    apiFetch<{ proposal: ProposalRecord }>('/api/proposals', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteProposal: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/proposals/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  getPublicProposal: (slug: string) =>
+    apiFetch<{ proposal: ProposalRecord; senderName: string; senderEmail: string }>(
+      `/api/public/proposal/${encodeURIComponent(slug)}`
+    ),
+
+  signPublicProposal: (
+    slug: string,
+    payload: { signatureDataUrl: string; items?: ProposalRecord['items']; clientName?: string }
+  ) =>
+    apiFetch<{
+      ok: boolean;
+      status: string;
+      signedAt: string;
+      totalVnd: number;
+      depositVnd: number;
+      orderCode: string;
+    }>(`/api/public/proposal/${encodeURIComponent(slug)}`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  // Phase 32: Community Groups & Skool Gamification
+  listCommunities: () => apiFetch<{ groups: CommunityGroup[] }>('/api/community'),
+
+  createCommunity: (payload: Partial<CommunityGroup>) =>
+    apiFetch<{ group: CommunityGroup }>('/api/community', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteCommunity: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/community?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  getPublicCommunity: (slug: string) =>
+    apiFetch<{ group: CommunityGroup; posts: CommunityPost[] }>(
+      `/api/public/community/${encodeURIComponent(slug)}`
+    ),
+
+  postPublicCommunity: (
+    slug: string,
+    payload: {
+      action: 'create_post' | 'comment' | 'like';
+      postId?: string;
+      authorName?: string;
+      authorEmail?: string;
+      category?: string;
+      title?: string;
+      body?: string;
+    }
+  ) =>
+    apiFetch<{ ok?: boolean; post?: CommunityPost; comment?: CommunityComment }>(
+      `/api/public/community/${encodeURIComponent(slug)}`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    ),
 };
 
 export async function syncWorkspaceFromCloud(): Promise<void> {

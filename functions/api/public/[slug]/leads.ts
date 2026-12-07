@@ -227,7 +227,8 @@ export const onRequestPost = async ({ request, env, params }: PagesContext<{ slu
       }
     }
 
-    // Phase 26: Auto-create Commerce Order when VN Checkout or product price is submitted
+    // Phase 26 & 29: Auto-create Commerce Order + track Coupon used_count + Auto-Enroll LMS Course
+    let enrolledPortalUrl: string | null = null;
     if (enrichedData.orderCode || extracted.estimatedValueVnd > 0) {
       try {
         const orderCode =
@@ -235,10 +236,14 @@ export const onRequestPost = async ({ request, env, params }: PagesContext<{ slu
         const payMethod = /vietqr|qr|chuyển khoản|bank/i.test(String(enrichedData.paymentMethod || ''))
           ? 'vietqr'
           : 'cod';
+        const couponCode = String(enrichedData.couponCode || '').trim().toUpperCase();
+        const discountVnd = Math.max(0, Number(enrichedData.discountVnd || 0));
         const total = extracted.estimatedValueVnd || 490000;
+        const subtotal = total + discountVnd;
+
         await env.DB.prepare(
           `INSERT INTO commerce_orders (id, user_id, order_code, page_slug, customer_name, customer_phone, customer_email, shipping_address, items_summary, subtotal_vnd, discount_vnd, coupon_code, total_vnd, payment_method, payment_status, fulfillment_status, abandoned_recovered, created_at, updated_at)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 0, '', ?10, ?11, 'unpaid', 'pending', 0, ?12, ?12)`
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, 'unpaid', 'pending', 0, ?15, ?15)`
         )
           .bind(
             `ord_${randomHex(7)}`,
@@ -250,17 +255,58 @@ export const onRequestPost = async ({ request, env, params }: PagesContext<{ slu
             extracted.email || null,
             String(enrichedData.address || enrichedData.fullAddress || ''),
             String(enrichedData.product || enrichedData.variant || page.name),
+            subtotal,
+            discountVnd,
+            couponCode,
             total,
             payMethod,
             now
           )
           .run();
+
+        if (couponCode) {
+          await env.DB.prepare(
+            `UPDATE coupons SET used_count = used_count + 1 WHERE user_id = ?1 AND code = ?2`
+          )
+            .bind(page.userId, couponCode)
+            .run();
+        }
       } catch {
         // non-fatal
       }
     }
 
-    return json({ ok: true, id: leadId, webhooks: webhookResults, workflowsTriggered }, 201);
+    // Phase 29: Auto-Enroll LMS Course when autoEnrollCourseSlug & customer email are provided
+    const targetCourseSlug = String(enrichedData.autoEnrollCourseSlug || '').trim();
+    if (targetCourseSlug && extracted.email) {
+      try {
+        const course = await env.DB.prepare(
+          `SELECT id, slug FROM courses WHERE slug = ?1 AND user_id = ?2 LIMIT 1`
+        )
+          .bind(targetCourseSlug, page.userId)
+          .first<{ id: string; slug: string }>();
+        if (course) {
+          const existsEnr = await env.DB.prepare(
+            `SELECT id FROM course_enrollments WHERE course_id = ?1 AND student_email = ?2 LIMIT 1`
+          )
+            .bind(course.id, extracted.email)
+            .first();
+          if (!existsEnr) {
+            await env.DB.prepare(
+              `INSERT INTO course_enrollments (id, course_id, user_id, student_name, student_email, student_phone, completed_lessons_json, progress_pct, enrolled_at, updated_at)
+               VALUES (?1, ?2, ?3, ?4, ?5, ?6, '[]', 0, ?7, ?7)`
+            )
+              .bind(`enr_${randomHex(7)}`, course.id, page.userId, extracted.fullName, extracted.email, extracted.phone || '', now)
+              .run();
+          }
+          enrolledPortalUrl = `/portal/${course.slug}`;
+        }
+      } catch {
+        // non-fatal
+      }
+    }
+
+    return json({ ok: true, id: leadId, webhooks: webhookResults, workflowsTriggered, enrolledPortalUrl }, 201);
   } catch (err) {
     return errorJson(err instanceof Error ? err.message : 'Lỗi gửi form', 500);
   }

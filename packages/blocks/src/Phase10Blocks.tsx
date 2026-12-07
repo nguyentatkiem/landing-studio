@@ -572,11 +572,16 @@ export const VnCheckoutWidget: React.FC<Phase10WidgetProps> = ({
   const [qty, setQty] = useState(1);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [provinceIdx, setProvinceIdx] = useState(0);
   const [district, setDistrict] = useState(() => Object.keys(VN_LOCATIONS[0].districts)[0]);
   const [ward, setWard] = useState(() => Object.values(VN_LOCATIONS[0].districts)[0][0]);
   const [street, setStreet] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'cod' | 'vietqr'>('cod');
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountVnd: number } | null>(null);
+  const [couponMsg, setCouponMsg] = useState<string | null>(null);
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
   const [honeypot, setHoneypot] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submittedOrder, setSubmittedOrder] = useState<{ code: string; total: number } | null>(null);
@@ -587,8 +592,39 @@ export const VnCheckoutWidget: React.FC<Phase10WidgetProps> = ({
 
   const selectedProduct = products[prodIdx] || products[0];
   const subtotal = selectedProduct.price * qty;
+  const discountVnd = appliedCoupon ? Math.min(subtotal, appliedCoupon.discountVnd) : 0;
   const shippingFee = subtotal >= freeShipThreshold ? 0 : baseShippingFee;
-  const grandTotal = subtotal + shippingFee;
+  const grandTotal = Math.max(0, subtotal - discountVnd + shippingFee);
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code || isEditor) return;
+    setCheckingCoupon(true);
+    setCouponMsg(null);
+    try {
+      const resp = await fetch('/api/public/coupons/validate', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ code, subtotalVnd: subtotal }),
+      });
+      const data = (await resp.json().catch(() => ({}))) as {
+        valid?: boolean;
+        discountVnd?: number;
+        reason?: string;
+      };
+      if (data.valid && Number(data.discountVnd || 0) > 0) {
+        setAppliedCoupon({ code, discountVnd: Number(data.discountVnd) });
+        setCouponMsg(`✅ Đã áp dụng mã ${code}: Giảm ${formatVnd(Number(data.discountVnd))}!`);
+      } else {
+        setAppliedCoupon(null);
+        setCouponMsg(`⚠️ ${data.reason || 'Mã giảm giá không hợp lệ'}`);
+      }
+    } catch {
+      setCouponMsg('⚠️ Không thể kiểm tra mã giảm giá lúc này.');
+    } finally {
+      setCheckingCoupon(false);
+    }
+  };
 
   const handleProvinceChange = (nextIdx: number) => {
     setProvinceIdx(nextIdx);
@@ -616,9 +652,12 @@ export const VnCheckoutWidget: React.FC<Phase10WidgetProps> = ({
       orderCode,
       fullName: fullName.trim(),
       phone: phone.trim(),
+      ...(email.trim() ? { email: email.trim() } : {}),
       product: `${selectedProduct.name} × ${qty}`,
       address: `${street.trim()}, ${ward}, ${district}, ${currentProvince.name}`,
       paymentMethod: paymentMethod === 'vietqr' ? 'Chuyển khoản VietQR' : 'Thanh toán khi nhận hàng (COD)',
+      ...(appliedCoupon ? { couponCode: appliedCoupon.code, discountVnd: String(discountVnd) } : {}),
+      ...(node.props.autoEnrollCourseSlug ? { autoEnrollCourseSlug: String(node.props.autoEnrollCourseSlug) } : {}),
       total: formatVnd(grandTotal),
       _hp: honeypot,
     });
@@ -660,6 +699,17 @@ export const VnCheckoutWidget: React.FC<Phase10WidgetProps> = ({
               <span className="mt-2 text-[11px] font-bold text-slate-700">
                 Quét mã VietQR để thanh toán nhanh đơn #{submittedOrder.code}
               </span>
+            </div>
+          )}
+          {node.props.autoEnrollCourseSlug && (
+            <div className="mt-4">
+              <a
+                href={`/portal/${encodeURIComponent(String(node.props.autoEnrollCourseSlug))}`}
+                style={{ backgroundColor: theme.primaryColor }}
+                className="inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-xs font-black text-white shadow"
+              >
+                🎓 Vào Lớp Học / Nhận Tài Liệu Ngay →
+              </a>
             </div>
           )}
         </div>
@@ -790,7 +840,7 @@ export const VnCheckoutWidget: React.FC<Phase10WidgetProps> = ({
             </div>
           </div>
 
-          <div>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <input
               type="text"
               required={!isEditor}
@@ -800,6 +850,37 @@ export const VnCheckoutWidget: React.FC<Phase10WidgetProps> = ({
               placeholder="Số nhà, tên đường, tòa nhà / căn hộ..."
               className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500"
             />
+            <input
+              type="email"
+              disabled={isEditor}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email nhận hóa đơn / mở khóa học (tùy chọn)"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          {/* Phase 29: Live Coupon Code Box */}
+          <div className="rounded-xl border border-dashed border-amber-300 bg-amber-50/70 p-3">
+            <div className="flex gap-2">
+              <input
+                type="text"
+                disabled={isEditor}
+                value={couponInput}
+                onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                placeholder="Nhập mã giảm giá (VD: WELCOME20, SALE20)..."
+                className="flex-1 rounded-lg border border-amber-200 bg-white px-3 py-2 font-mono text-xs font-bold text-slate-900 uppercase outline-none focus:border-amber-500"
+              />
+              <button
+                type="button"
+                disabled={isEditor || checkingCoupon || !couponInput.trim()}
+                onClick={handleApplyCoupon}
+                className="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-black text-slate-950 hover:bg-amber-400 disabled:opacity-50"
+              >
+                {checkingCoupon ? 'Đang kiểm...' : 'Áp dụng'}
+              </button>
+            </div>
+            {couponMsg && <div className="mt-1.5 text-[11px] font-bold text-slate-700">{couponMsg}</div>}
           </div>
 
           {/* Step 4: COD vs VietQR */}
@@ -834,6 +915,12 @@ export const VnCheckoutWidget: React.FC<Phase10WidgetProps> = ({
               <span>Tạm tính ({qty} sản phẩm):</span>
               <span>{formatVnd(subtotal)}</span>
             </div>
+            {discountVnd > 0 && appliedCoupon && (
+              <div className="mt-1 flex justify-between font-bold text-emerald-600">
+                <span>Mã giảm giá ({appliedCoupon.code}):</span>
+                <span>-{formatVnd(discountVnd)}</span>
+              </div>
+            )}
             <div className="mt-1 flex justify-between text-slate-600">
               <span>Phí giao hàng:</span>
               <span className={shippingFee === 0 ? 'font-bold text-emerald-600' : ''}>

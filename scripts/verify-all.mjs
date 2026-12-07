@@ -247,6 +247,45 @@ for (const snp of core.INDUSTRY_SNAPSHOT_BLUEPRINTS) {
 }
 console.log('  ✓ Wave 3 (Phase 27-28) Reputation 5★ Smart Routing & 5 Industry Snapshots verified');
 
+// 3f. Verify Wave 4 (Phase 29-33): Proposals Totals, Community Leaderboard & PWA Manifest
+const propTotals = core.calculateProposalTotals(
+  [
+    { id: '1', name: 'Core', qty: 1, unitPriceVnd: 10000000 },
+    { id: '2', name: 'Optional Included', qty: 1, unitPriceVnd: 2000000, optional: true, selected: true },
+    { id: '3', name: 'Optional Excluded', qty: 1, unitPriceVnd: 5000000, optional: true, selected: false },
+  ],
+  30
+);
+assert.equal(propTotals.totalVnd, 12000000);
+assert.equal(propTotals.depositVnd, 3600000);
+assert.equal(propTotals.remainingVnd, 8400000);
+
+const lb = core.calculateCommunityLeaderboard([
+  {
+    id: 'p1',
+    groupId: 'g1',
+    authorName: 'Minh Anh',
+    category: 'win',
+    title: 'Win',
+    body: 'Body',
+    likesCount: 5,
+    comments: [{ id: 'c1', postId: 'p1', authorName: 'Quốc Bảo', body: 'Nice!', createdAt: '' }],
+    createdAt: '',
+  },
+]);
+assert.equal(lb[0].authorName, 'Minh Anh');
+assert.equal(lb[0].points, 20); // 10 post + 5*2 likes
+assert.equal(lb[0].level, 2);
+assert.equal(lb[1].authorName, 'Quốc Bảo');
+assert.equal(lb[1].points, 3);
+
+const manifestPath = path.join(rootDir, 'apps/web/public/manifest.webmanifest');
+assert.ok(fs.existsSync(manifestPath), 'PWA manifest.webmanifest missing');
+const manifestJson = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+assert.equal(manifestJson.display, 'standalone');
+assert.ok(fs.existsSync(path.join(rootDir, 'apps/web/public/sw.js')), 'PWA sw.js missing');
+console.log('  ✓ Wave 4 (Phase 29-33) Proposals Totals, Community Leaderboard & PWA Manifest verified');
+
 // 4. Verify VN Locations, Phone Validator, DTR Ads Replacement & Plan Quotas
 assert.ok(core.VN_LOCATIONS.length >= 15, 'Expected >= 15 VN provinces');
 assert.equal(core.isValidVnPhone('0987654321'), true);

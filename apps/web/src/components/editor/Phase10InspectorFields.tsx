@@ -90,6 +90,20 @@ export const Phase10InspectorFields: React.FC<Phase10InspectorFieldsProps> = ({
           />
         </div>
 
+        <div className="space-y-1.5 rounded-xl border border-violet-500/30 bg-violet-500/5 p-2.5">
+          <div className="text-[10px] font-bold text-violet-300 uppercase">Tự mở Khóa Học LMS (Phase 29)</div>
+          <input
+            type="text"
+            value={node.props.autoEnrollCourseSlug || ''}
+            onChange={(e) => updateBlockProps(node.id, { autoEnrollCourseSlug: e.target.value.trim() })}
+            placeholder="Slug khóa học (VD: pheu-ban-hang-x3)"
+            className="w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-white"
+          />
+          <p className="text-[10px] text-slate-400">
+            Khi khách đặt đơn kèm Email, tự động cấp quyền vào /portal/[slug] ngay lập tức.
+          </p>
+        </div>
+
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="font-semibold text-slate-300">Danh sách gói sản phẩm</span>

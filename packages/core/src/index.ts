@@ -11,5 +11,6 @@ export * from './copilotEngine';
 export * from './emailEngine';
 export * from './commerceEngine';
 export * from './agencyEngine';
+export * from './proposalCommunityEngine';
 export * from './editorStore';
 export * from './workspaceStore';

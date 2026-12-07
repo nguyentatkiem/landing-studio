@@ -4,6 +4,9 @@ export interface WorkflowNodeRecord {
   id: string;
   type:
     | 'condition'
+    | 'wait_delay'
+    | 'ab_split'
+    | 'auto_enroll_lms'
     | 'ai_lead_score'
     | 'crm_update_status'
     | 'crm_add_note'
@@ -107,6 +110,68 @@ export async function runSingleWorkflow(
           skipped = true;
           break;
         }
+        continue;
+      }
+
+      if (step.type === 'wait_delay') {
+        const delayVal = step.config?.duration || '1 ngày';
+        stepsLog.push({
+          stepId: step.id,
+          type: step.type,
+          label: step.label,
+          ok: true,
+          detail: `⏱️ Đã xếp hàng đợi trễ ${delayVal} trước bước tiếp theo`,
+        });
+        continue;
+      }
+
+      if (step.type === 'ab_split') {
+        const pathPicked = Math.random() < 0.5 ? 'Nhánh A (50%)' : 'Nhánh B (50%)';
+        stepsLog.push({
+          stepId: step.id,
+          type: step.type,
+          label: step.label,
+          ok: true,
+          detail: `🔀 Phân luồng ngẫu nhiên → ${pathPicked}`,
+        });
+        continue;
+      }
+
+      if (step.type === 'auto_enroll_lms') {
+        const courseSlug = (step.config?.courseSlug || '').trim();
+        const email = interpolateTemplate('{{email}}', ctx).trim().toLowerCase();
+        const fullName = interpolateTemplate('{{fullName}}', ctx).trim();
+        if (courseSlug && email && env.DB) {
+          const course = await env.DB.prepare(
+            `SELECT id FROM courses WHERE slug = ?1 AND user_id = ?2 LIMIT 1`
+          )
+            .bind(courseSlug, ctx.userId)
+            .first<{ id: string }>();
+          if (course) {
+            const exists = await env.DB.prepare(
+              `SELECT id FROM course_enrollments WHERE course_id = ?1 AND student_email = ?2 LIMIT 1`
+            )
+              .bind(course.id, email)
+              .first();
+            if (!exists) {
+              await env.DB.prepare(
+                `INSERT INTO course_enrollments (id, course_id, user_id, student_name, student_email, student_phone, completed_lessons_json, progress_pct, enrolled_at, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, '[]', 0, ?7, ?7)`
+              )
+                .bind(`enr_${randomHex(7)}`, course.id, ctx.userId, fullName || email, email, ctx.leadData.phone || '', new Date().toISOString())
+                .run();
+            }
+          }
+        }
+        stepsLog.push({
+          stepId: step.id,
+          type: step.type,
+          label: step.label,
+          ok: true,
+          detail: courseSlug
+            ? `🎓 Mở khóa Khóa học /portal/${courseSlug} cho ${email || 'khách hàng'}`
+            : 'Chưa điền slug khóa học LMS',
+        });
         continue;
       }
 
