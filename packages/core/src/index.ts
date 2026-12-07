@@ -9,5 +9,6 @@ export * from './phase6Templates';
 export * from './aiHydrator';
 export * from './copilotEngine';
 export * from './emailEngine';
+export * from './commerceEngine';
 export * from './editorStore';
 export * from './workspaceStore';

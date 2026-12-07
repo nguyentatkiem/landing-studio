@@ -178,6 +178,88 @@ export const onRequestPost = async ({ request, env, params }: PagesContext<{ slu
       meta: { leadId, slug: page.slug, utmSource, utmCampaign },
     });
 
+    // Phase 25: Auto-create Appointment in Calendar Suite with Round-Robin staff assignment
+    if (isBooking) {
+      try {
+        const bDate = String(enrichedData.bookingDate || new Date().toISOString().slice(0, 10));
+        const bTime = String(enrichedData.bookingTime || '10:00');
+        const cfgRow = await env.DB.prepare(
+          `SELECT settings_json as settingsJson FROM calendar_settings WHERE user_id = ?1`
+        )
+          .bind(page.userId)
+          .first<{ settingsJson: string }>();
+        const cfg = cfgRow ? JSON.parse(cfgRow.settingsJson || '{}') : {};
+        const staffList = Array.isArray(cfg.staff)
+          ? cfg.staff.filter((s: any) => s && s.active !== false)
+          : [];
+        const cntRow = await env.DB.prepare(
+          `SELECT COUNT(*) as cnt FROM appointments WHERE user_id = ?1`
+        )
+          .bind(page.userId)
+          .first<{ cnt: number }>();
+        const assignedStaff =
+          staffList.length > 0
+            ? staffList[Number(cntRow?.cnt || 0) % staffList.length].name
+            : 'Chuyên viên trực lịch';
+
+        await env.DB.prepare(
+          `INSERT INTO appointments (id, user_id, page_slug, service_name, booking_date, booking_time, duration_min, customer_name, customer_phone, customer_email, assigned_staff, status, notes, reminder_sent, created_at, updated_at)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 'pending', ?12, 0, ?13, ?13)`
+        )
+          .bind(
+            `apt_${randomHex(7)}`,
+            page.userId,
+            page.slug,
+            String(enrichedData.service || enrichedData.bookingService || page.name),
+            bDate,
+            bTime,
+            Number(cfg.slotDurationMin || 45),
+            extracted.fullName,
+            extracted.phone || 'Chưa có SĐT',
+            extracted.email || null,
+            assignedStaff,
+            summaryBody,
+            now
+          )
+          .run();
+      } catch {
+        // non-fatal
+      }
+    }
+
+    // Phase 26: Auto-create Commerce Order when VN Checkout or product price is submitted
+    if (enrichedData.orderCode || extracted.estimatedValueVnd > 0) {
+      try {
+        const orderCode =
+          String(enrichedData.orderCode || '').trim() || `ORD${randomHex(3).toUpperCase()}`;
+        const payMethod = /vietqr|qr|chuyển khoản|bank/i.test(String(enrichedData.paymentMethod || ''))
+          ? 'vietqr'
+          : 'cod';
+        const total = extracted.estimatedValueVnd || 490000;
+        await env.DB.prepare(
+          `INSERT INTO commerce_orders (id, user_id, order_code, page_slug, customer_name, customer_phone, customer_email, shipping_address, items_summary, subtotal_vnd, discount_vnd, coupon_code, total_vnd, payment_method, payment_status, fulfillment_status, abandoned_recovered, created_at, updated_at)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 0, '', ?10, ?11, 'unpaid', 'pending', 0, ?12, ?12)`
+        )
+          .bind(
+            `ord_${randomHex(7)}`,
+            page.userId,
+            orderCode,
+            page.slug,
+            extracted.fullName,
+            extracted.phone || 'Chưa có SĐT',
+            extracted.email || null,
+            String(enrichedData.address || enrichedData.fullAddress || ''),
+            String(enrichedData.product || enrichedData.variant || page.name),
+            total,
+            payMethod,
+            now
+          )
+          .run();
+      } catch {
+        // non-fatal
+      }
+    }
+
     return json({ ok: true, id: leadId, webhooks: webhookResults, workflowsTriggered }, 201);
   } catch (err) {
     return errorJson(err instanceof Error ? err.message : 'Lỗi gửi form', 500);

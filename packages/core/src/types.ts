@@ -733,4 +733,138 @@ export interface EmailCampaignRecord {
   updatedAt: string;
 }
 
+// Phase 24: Membership Portal & Course LMS
+export interface CourseLesson {
+  id: string;
+  title: string;
+  videoUrl?: string;
+  content: string;
+  durationMin: number;
+  dripDay: number; // 0 = immediate
+  resourceUrl?: string;
+  isFreePreview?: boolean;
+}
+
+export interface CourseModule {
+  id: string;
+  title: string;
+  lessons: CourseLesson[];
+}
+
+export interface CourseDefinition {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle?: string;
+  coverImage?: string;
+  instructorName: string;
+  priceVnd: number;
+  status: 'published' | 'draft';
+  modules: CourseModule[];
+  enrollmentCount?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CourseEnrollment {
+  id: string;
+  courseId: string;
+  studentName: string;
+  studentEmail: string;
+  studentPhone?: string;
+  completedLessonIds: string[];
+  progressPct: number;
+  certificateIssuedAt?: string | null;
+  enrolledAt: string;
+}
+
+// Phase 25: Appointment Calendar Suite & Round-Robin
+export interface CalendarStaffMember {
+  id: string;
+  name: string;
+  role: string;
+  color: string;
+  active: boolean;
+}
+
+export interface CalendarSettings {
+  workingHoursStart: string;
+  workingHoursEnd: string;
+  bufferMinutes: number;
+  slotDurationMin: number;
+  roundRobinEnabled: boolean;
+  staff: CalendarStaffMember[];
+}
+
+export type AppointmentStatus = 'pending' | 'confirmed' | 'completed' | 'noshow' | 'cancelled';
+
+export interface AppointmentRecord {
+  id: string;
+  pageSlug?: string;
+  serviceName: string;
+  bookingDate: string; // YYYY-MM-DD
+  bookingTime: string; // HH:mm
+  durationMin: number;
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  assignedStaff: string;
+  status: AppointmentStatus;
+  notes?: string;
+  reminderSent: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Phase 26: E-Commerce Product Catalog, Coupons & Orders
+export interface CatalogProduct {
+  id: string;
+  sku: string;
+  name: string;
+  description?: string;
+  priceVnd: number;
+  compareAtPriceVnd?: number;
+  imageUrl?: string;
+  category: string;
+  stockQty: number;
+  variants: string[];
+  status: 'active' | 'draft';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CouponCodeRecord {
+  id: string;
+  code: string;
+  discountType: 'percent' | 'fixed';
+  discountValue: number;
+  minOrderVnd: number;
+  maxUses: number;
+  usedCount: number;
+  expiresAt?: string | null;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface CommerceOrder {
+  id: string;
+  orderCode: string;
+  pageSlug?: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  shippingAddress?: string;
+  itemsSummary: string;
+  subtotalVnd: number;
+  discountVnd: number;
+  couponCode?: string;
+  totalVnd: number;
+  paymentMethod: 'cod' | 'vietqr';
+  paymentStatus: 'unpaid' | 'paid' | 'refunded';
+  fulfillmentStatus: 'pending' | 'shipping' | 'delivered' | 'cancelled';
+  abandonedRecovered?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type TemplateId = string;

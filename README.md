@@ -162,6 +162,11 @@ Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engin
   - **Cloudflare Edge Email Tracking**: Pixel `1×1` đo Open Rate (`/api/email/track/open`), Redirect 302 đo Click Rate (`/api/email/track/click`) & Hủy đăng ký tự động (`/api/email/unsubscribe`).
 - **Dashboard Left Sidebar 4 Nhóm chuẩn GoHighLevel**: Tổ chức gọn 13 phân hệ thành 4 nhóm rõ ràng (*Xây Dựng & Phễu*, *CRM & Hội Thoại*, *Marketing & Tự Động*, *Phân Tích & Đội Nhóm*).
 
+### Siêu Nâng Cấp Đợt 2 — LMS Membership, Calendar Suite & E-Commerce Store (Phase 24 → 26)
+- **Phase 24 — Membership Portal & Khóa Học LMS** (`CoursesLmsPanel.tsx`, `PortalPage.tsx`, `/portal/:slug`, `/api/courses/*`): Tạo Chương → Bài học Video/Tài liệu, mở bài nhỏ giọt (**Drip Day**), quản lý học viên, theo dõi tiến độ `%` & tự động cấp **Chứng chỉ hoàn thành** có thể in/xuất PDF.
+- **Phase 25 — Appointment Calendar Suite & Round-Robin** (`CalendarSuitePanel.tsx`, `/api/calendar/*`): Lịch hẹn 7 ngày + Danh sách đồng bộ tự động từ Block #38, **chặn trùng slot trên D1**, xoay vòng **Round-Robin** cho nhiều chuyên viên/bác sĩ, cấu hình Buffer Time & nhắc lịch hẹn 1 chạm.
+- **Phase 26 — Product Catalog, Coupons, Orders & Cart Recovery** (`CommerceStorePanel.tsx`, `/api/commerce/*`, `/api/public/coupons/validate`): Kho Sản Phẩm trung tâm, Mã giảm giá (`%` / VNĐ, đơn tối thiểu, giới hạn lượt), quản lý Đơn hàng đồng bộ từ VN Checkout, xuất mã **VietQR hóa đơn** & nút **Thu hồi giỏ hàng bỏ quên (-5%)**.
+
 ## Cấu hình Secret Vận Hành Thực Tế (Tùy chọn)
 
 ```bash

@@ -202,6 +202,34 @@ assert.equal(forecast.wonValueVnd, 5000000);
 assert.equal(forecast.winRatePct, 50);
 console.log('  ✓ Wave 1 (Phase 21-23) Email Engine (8 templates + Edge Tracking) & Multi-Pipeline Forecast verified');
 
+// 3d. Verify Wave 2 (Phase 24-26): LMS Progress, Calendar Round-Robin & Coupon Evaluator
+const sampleModules = core.buildSampleCourseModules();
+const prog50 = core.calculateCourseProgress(sampleModules, ['les_1_1', 'les_1_2']);
+assert.equal(prog50.totalLessons, 4);
+assert.equal(prog50.progressPct, 50);
+const prog100 = core.calculateCourseProgress(sampleModules, ['les_1_1', 'les_1_2', 'les_2_1', 'les_2_2']);
+assert.equal(prog100.progressPct, 100);
+
+const staff0 = core.pickRoundRobinStaff(core.DEFAULT_CALENDAR_SETTINGS.staff, 0);
+const staff1 = core.pickRoundRobinStaff(core.DEFAULT_CALENDAR_SETTINGS.staff, 1);
+const staff3 = core.pickRoundRobinStaff(core.DEFAULT_CALENDAR_SETTINGS.staff, 3);
+assert.notEqual(staff0, staff1, 'Round-Robin must rotate staff');
+assert.equal(staff0, staff3, 'Round-Robin must wrap cleanly across 3 active staff');
+
+const couponPct = core.evaluateCouponDiscount(
+  { code: 'SALE20', discountType: 'percent', discountValue: 20, minOrderVnd: 300000, maxUses: 100, usedCount: 5, active: true },
+  1000000
+);
+assert.equal(couponPct.valid, true);
+assert.equal(couponPct.discountVnd, 200000);
+assert.equal(couponPct.finalTotalVnd, 800000);
+const couponTooSmall = core.evaluateCouponDiscount(
+  { code: 'SALE20', discountType: 'percent', discountValue: 20, minOrderVnd: 500000, maxUses: 100, usedCount: 5, active: true },
+  200000
+);
+assert.equal(couponTooSmall.valid, false);
+console.log('  ✓ Wave 2 (Phase 24-26) LMS Progress, Calendar Round-Robin & Coupon Evaluator verified');
+
 // 4. Verify VN Locations, Phone Validator, DTR Ads Replacement & Plan Quotas
 assert.ok(core.VN_LOCATIONS.length >= 15, 'Expected >= 15 VN provinces');
 assert.equal(core.isValidVnPhone('0987654321'), true);

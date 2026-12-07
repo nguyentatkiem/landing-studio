@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
+  Calendar,
   Cloud,
   CloudOff,
   Code2,
@@ -14,6 +15,7 @@ import {
   Gift,
   GitBranch,
   Globe,
+  GraduationCap,
   Images,
   Inbox,
   Kanban,
@@ -31,6 +33,7 @@ import {
   Search,
   Settings,
   Shield,
+  ShoppingBag,
   Sparkles,
   Star,
   Trash2,
@@ -55,7 +58,10 @@ import { TemplateMarketplaceModal } from '../components/TemplateMarketplaceModal
 import { AccountSettingsModal } from '../components/dashboard/AccountSettingsModal';
 import { AffiliatePanel } from '../components/dashboard/AffiliatePanel';
 import { AnalyticsPanel } from '../components/dashboard/AnalyticsPanel';
+import { CalendarSuitePanel } from '../components/dashboard/CalendarSuitePanel';
 import { CampaignsPanel } from '../components/dashboard/CampaignsPanel';
+import { CommerceStorePanel } from '../components/dashboard/CommerceStorePanel';
+import { CoursesLmsPanel } from '../components/dashboard/CoursesLmsPanel';
 import { EmailMarketingPanel } from '../components/dashboard/EmailMarketingPanel';
 import { FunnelsPanel } from '../components/dashboard/FunnelsPanel';
 import { InboxContactsPanel } from '../components/dashboard/InboxContactsPanel';
@@ -74,6 +80,9 @@ export const DashboardPage: React.FC = () => {
     | 'inbox'
     | 'pipelines'
     | 'email'
+    | 'courses'
+    | 'calendar'
+    | 'store'
     | 'campaigns'
     | 'workflows'
     | 'analytics'
@@ -373,15 +382,23 @@ export const DashboardPage: React.FC = () => {
               {
                 group: 'CRM & Hội Thoại',
                 items: [
-                  { id: 'inbox', label: 'Hộp Thư & Contacts 360°', icon: Inbox, badge: 'MỚI' },
-                  { id: 'pipelines', label: 'Pipelines & Doanh Thu', icon: Kanban, badge: 'MỚI' },
+                  { id: 'inbox', label: 'Hộp Thư & Contacts 360°', icon: Inbox },
+                  { id: 'pipelines', label: 'Pipelines & Doanh Thu', icon: Kanban },
+                  { id: 'calendar', label: 'Lịch Hẹn Calendar', icon: Calendar, badge: 'MỚI' },
                   { id: 'leads', label: 'Leads CRM & Webhook', icon: Users, count: leads.length },
+                ],
+              },
+              {
+                group: 'Bán Hàng & Đào Tạo',
+                items: [
+                  { id: 'store', label: 'Sản Phẩm, Mã & Đơn Hàng', icon: ShoppingBag, badge: 'MỚI' },
+                  { id: 'courses', label: 'Khóa Học & Portal LMS', icon: GraduationCap, badge: 'MỚI' },
                 ],
               },
               {
                 group: 'Marketing & Tự Động',
                 items: [
-                  { id: 'email', label: 'Email & Drip Builder', icon: Mail, badge: 'MỚI' },
+                  { id: 'email', label: 'Email & Drip Builder', icon: Mail },
                   { id: 'campaigns', label: 'Chiến dịch UTM', icon: Rocket },
                   { id: 'workflows', label: 'Workflows Tự Động', icon: Workflow },
                 ],
@@ -747,6 +764,27 @@ export const DashboardPage: React.FC = () => {
         {activeTab === 'email' && (
           <div className="mt-6">
             <EmailMarketingPanel />
+          </div>
+        )}
+
+        {/* Phase 24: Courses LMS & Membership Portal */}
+        {activeTab === 'courses' && (
+          <div className="mt-6">
+            <CoursesLmsPanel />
+          </div>
+        )}
+
+        {/* Phase 25: Appointment Calendar Suite & Round-Robin */}
+        {activeTab === 'calendar' && (
+          <div className="mt-6">
+            <CalendarSuitePanel />
+          </div>
+        )}
+
+        {/* Phase 26: Product Catalog, Coupons & Commerce Orders */}
+        {activeTab === 'store' && (
+          <div className="mt-6">
+            <CommerceStorePanel />
           </div>
         )}
 

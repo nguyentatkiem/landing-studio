@@ -5,15 +5,22 @@ import {
   type AffiliateDashboardData,
   type AiGeneratedCopy,
   type AnalyticsSummary,
+  type AppointmentRecord,
   type AuthUser,
   type BillingOrder,
   type BlockNode,
+  type CalendarSettings,
   type CampaignItem,
+  type CatalogProduct,
+  type CommerceOrder,
   type ContactActivityItem,
   type ContactRecord,
   type ConversationChannel,
   type ConversationMessage,
   type ConversationThread,
+  type CouponCodeRecord,
+  type CourseDefinition,
+  type CourseEnrollment,
   type EmailCampaignRecord,
   type FunnelDefinition,
   type FunnelStep,
@@ -678,6 +685,139 @@ export const saasApi = {
     }>(`/api/email/campaigns/${encodeURIComponent(id)}/send`, {
       method: 'POST',
       body: JSON.stringify(payload),
+    }),
+
+  // Phase 24: Courses LMS & Public Student Portal
+  listCourses: () => apiFetch<{ courses: CourseDefinition[] }>('/api/courses'),
+
+  saveCourse: (payload: Partial<CourseDefinition>) =>
+    apiFetch<{ course: CourseDefinition }>('/api/courses', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteCourse: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/courses/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  listCourseEnrollments: (courseId: string) =>
+    apiFetch<{ enrollments: CourseEnrollment[] }>(`/api/courses/${encodeURIComponent(courseId)}`),
+
+  enrollCourseStudent: (
+    courseId: string,
+    payload: { studentName: string; studentEmail: string; studentPhone?: string }
+  ) =>
+    apiFetch<{ enrollment: CourseEnrollment }>(`/api/courses/${encodeURIComponent(courseId)}/enroll`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  getPublicPortalCourse: (slug: string, email?: string) => {
+    const qs = email ? `?email=${encodeURIComponent(email)}` : '';
+    return apiFetch<{ course: CourseDefinition; enrollment: CourseEnrollment | null }>(
+      `/api/public/portal/${encodeURIComponent(slug)}${qs}`
+    );
+  },
+
+  submitPortalAction: (
+    slug: string,
+    payload: {
+      action: 'access' | 'toggle_lesson';
+      studentName?: string;
+      studentEmail: string;
+      studentPhone?: string;
+      lessonId?: string;
+    }
+  ) =>
+    apiFetch<{ enrollment: CourseEnrollment }>(`/api/public/portal/${encodeURIComponent(slug)}`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  // Phase 25: Appointment Calendar Suite & Round-Robin
+  getCalendarData: () =>
+    apiFetch<{ appointments: AppointmentRecord[]; settings: CalendarSettings }>('/api/calendar'),
+
+  createAppointment: (payload: Partial<AppointmentRecord>) =>
+    apiFetch<{ appointment: AppointmentRecord }>('/api/calendar', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  saveCalendarSettings: (settings: CalendarSettings) =>
+    apiFetch<{ ok: boolean; settings: CalendarSettings }>('/api/calendar', {
+      method: 'PUT',
+      body: JSON.stringify(settings),
+    }),
+
+  updateAppointment: (
+    id: string,
+    payload: Partial<AppointmentRecord> & { sendReminder?: boolean }
+  ) =>
+    apiFetch<{ ok: boolean; reminderNote?: string }>(`/api/calendar/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteAppointment: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/calendar/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  // Phase 26: Product Catalog, Coupons & Commerce Orders
+  listProducts: () => apiFetch<{ products: CatalogProduct[] }>('/api/commerce/products'),
+
+  saveProduct: (payload: Partial<CatalogProduct>) =>
+    apiFetch<{ product: CatalogProduct }>('/api/commerce/products', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteProduct: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/commerce/products/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  listCoupons: () => apiFetch<{ coupons: CouponCodeRecord[] }>('/api/commerce/coupons'),
+
+  createCoupon: (payload: Partial<CouponCodeRecord>) =>
+    apiFetch<{ coupon: CouponCodeRecord }>('/api/commerce/coupons', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  toggleCoupon: (id: string, active: boolean) =>
+    apiFetch<{ ok: boolean }>(`/api/commerce/coupons/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ active }),
+    }),
+
+  deleteCoupon: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/commerce/coupons/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  listOrders: () => apiFetch<{ orders: CommerceOrder[] }>('/api/commerce/orders'),
+
+  createOrder: (payload: Partial<CommerceOrder>) =>
+    apiFetch<{ order: CommerceOrder }>('/api/commerce/orders', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateOrder: (
+    id: string,
+    payload: Partial<CommerceOrder> & { recoverAbandoned?: boolean }
+  ) =>
+    apiFetch<{ ok: boolean; recoveryNote?: string }>(`/api/commerce/orders/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteOrder: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/commerce/orders/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
     }),
 };
 
