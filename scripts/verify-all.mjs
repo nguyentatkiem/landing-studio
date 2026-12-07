@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -160,5 +161,17 @@ assert.equal(core.getPlanConfig('pro').maxLivePages, -1);
 const qrUrl = core.buildVietQrUrl({ amount: 299000, addInfo: 'LSPRO123456' });
 assert.ok(qrUrl.includes('img.vietqr.io/image/') && qrUrl.includes('LSPRO123456'));
 console.log('  ✓ VN Locations, Phone Validation, DTR Ads, Plan Quotas & VietQR verified');
+
+// 5. Verify Tailwind v4 compiled CSS includes packages/blocks classes (prevents grid/col-span collapse)
+const assetsDir = path.join(rootDir, 'apps/web/dist/assets');
+if (fs.existsSync(assetsDir)) {
+  const cssFile = fs.readdirSync(assetsDir).find((f) => f.startsWith('index-') && f.endsWith('.css'));
+  assert.ok(cssFile, 'Built CSS bundle not found in apps/web/dist/assets');
+  const cssText = fs.readFileSync(path.join(assetsDir, cssFile), 'utf8');
+  for (const requiredClass of ['md\\:col-span-6', 'md\\:col-span-7', 'sm\\:col-span-8', 'h-\\[360px\\]', 'max-w-\\[880px\\]']) {
+    assert.ok(cssText.includes(requiredClass), `Compiled CSS missing Tailwind class from packages/blocks: ${requiredClass}`);
+  }
+  console.log(`  ✓ Compiled Tailwind v4 CSS (${cssFile}) verified with packages/blocks @source classes`);
+}
 
 console.log('✅ ALL AUTOMATED TESTS PASSED (0 failures)!');

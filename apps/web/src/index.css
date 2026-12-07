@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source "../../../packages/blocks/src";
+@source "../../../packages/core/src";
 
 @layer base {
   html {

@@ -88,17 +88,17 @@ export const ProductShowcaseWidget: React.FC<Phase10WidgetProps> = ({
           />
         </div>
         {images.length > 1 && (
-          <div className="mt-3 flex gap-2.5">
+          <div className="mt-3 flex flex-wrap gap-2.5">
             {images.map((src, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => setImgIdx(i)}
-                className={`overflow-hidden rounded-xl border-2 transition ${
+                className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition ${
                   i === imgIdx ? 'border-indigo-600 ring-2 ring-indigo-500/30' : 'border-slate-200 opacity-75 hover:opacity-100'
                 }`}
               >
-                <img src={src} alt={`Ảnh ${i + 1}`} className="h-14 w-14 object-cover" />
+                <img src={src} alt={`Ảnh ${i + 1}`} className="h-full w-full object-cover" />
               </button>
             ))}
           </div>
