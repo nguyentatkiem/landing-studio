@@ -113,7 +113,7 @@ function DraggableBlockTile({
       {...listeners}
       onClick={() => onClickAdd(def.type)}
       title={`${def.description} — Kéo thả hoặc click để thêm`}
-      className={`group flex cursor-grab flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/90 p-2.5 text-center transition hover:border-indigo-500/70 hover:bg-slate-800/90 active:cursor-grabbing ${
+      className={`group flex cursor-grab touch-none select-none flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/90 p-2.5 text-center transition hover:border-indigo-500/70 hover:bg-slate-800/90 active:cursor-grabbing ${
         isDragging ? 'opacity-40' : ''
       }`}
     >
@@ -143,7 +143,7 @@ function DraggableSectionCard({
       {...attributes}
       {...listeners}
       onClick={() => onClickAdd(preset)}
-      className={`group flex cursor-grab items-center justify-between rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2 transition hover:border-indigo-500/70 hover:bg-slate-800 active:cursor-grabbing ${
+      className={`group flex cursor-grab touch-none select-none items-center justify-between rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2 transition hover:border-indigo-500/70 hover:bg-slate-800 active:cursor-grabbing ${
         isDragging ? 'opacity-40' : ''
       }`}
     >
@@ -178,7 +178,7 @@ function DraggableSavedBlockCard({
       {...attributes}
       {...listeners}
       onClick={() => onClickAdd(saved)}
-      className={`group flex cursor-grab items-center justify-between rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2 transition hover:border-amber-400 hover:bg-amber-500/10 active:cursor-grabbing ${
+      className={`group flex cursor-grab touch-none select-none items-center justify-between rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2 transition hover:border-amber-400 hover:bg-amber-500/10 active:cursor-grabbing ${
         isDragging ? 'opacity-40' : ''
       }`}
     >
@@ -302,10 +302,33 @@ export const LeftSidebar: React.FC = () => {
   const [sectionCat, setSectionCat] = useState<'all' | StarterSectionPreset['category']>('all');
 
   const doc = useEditorStore((s) => s.doc);
+  const selectedId = useEditorStore((s) => s.selectedId);
   const addBlock = useEditorStore((s) => s.addBlock);
   const addBlockNode = useEditorStore((s) => s.addBlockNode);
   const updateTheme = useEditorStore((s) => s.updateTheme);
   const updateMeta = useEditorStore((s) => s.updateMeta);
+
+  const scrollToNode = (nodeId: string) => {
+    window.setTimeout(() => {
+      const el = document.querySelector(`[data-ls-node-id="${nodeId}"]`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  };
+
+  const insertSectionSmart = (node: BlockNode) => {
+    let insertIdx: number | undefined;
+    if (selectedId) {
+      const topIdx = doc.root.findIndex((r) => {
+        if (r.id === selectedId) return true;
+        const contains = (n: BlockNode): boolean =>
+          n.id === selectedId || Boolean(n.children?.some(contains));
+        return contains(r);
+      });
+      if (topIdx >= 0) insertIdx = topIdx + 1;
+    }
+    const newId = addBlockNode(node, null, insertIdx);
+    scrollToNode(newId);
+  };
 
   const savedBlocks = useWorkspaceStore((s) => s.savedBlocks);
   const token = useWorkspaceStore((s) => s.token);
@@ -383,7 +406,11 @@ export const LeftSidebar: React.FC = () => {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={tab === 'sections' ? 'Tìm trong 21 khối dựng sẵn...' : 'Tìm trong 20 block...'}
+              placeholder={
+                tab === 'sections'
+                  ? `Tìm trong ${STARTER_SECTIONS.length} khối dựng sẵn...`
+                  : `Tìm trong ${BLOCK_DEFINITIONS.length} block...`
+              }
               className="w-full rounded-lg border border-slate-800 bg-slate-900 py-2 pr-3 pl-8 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-indigo-500"
             />
           </div>
@@ -402,7 +429,7 @@ export const LeftSidebar: React.FC = () => {
                     <DraggableSavedBlockCard
                       key={sb.id}
                       saved={sb}
-                      onClickAdd={(s) => addBlockNode(s.node, null)}
+                      onClickAdd={(s) => insertSectionSmart(s.node)}
                       onDelete={handleDeleteSaved}
                     />
                   ))}
@@ -446,7 +473,7 @@ export const LeftSidebar: React.FC = () => {
                 <DraggableSectionCard
                   key={preset.id}
                   preset={preset}
-                  onClickAdd={(p) => addBlockNode(p.build(), null)}
+                  onClickAdd={(p) => insertSectionSmart(p.build())}
                 />
               ))}
             </div>
@@ -468,7 +495,10 @@ export const LeftSidebar: React.FC = () => {
                       <DraggableBlockTile
                         key={def.type}
                         def={def}
-                        onClickAdd={(type) => addBlock(type)}
+                        onClickAdd={(type) => {
+                          const newId = addBlock(type);
+                          scrollToNode(newId);
+                        }}
                       />
                     ))}
                   </div>

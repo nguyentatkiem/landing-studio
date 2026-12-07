@@ -278,6 +278,7 @@ const EditorNodeWrapper: React.FC<BlockNodeRendererProps> = ({
 
   return (
     <div
+      data-ls-node-id={node.id}
       ref={(el) => {
         setNodeRef(el);
         (sectionHostRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
@@ -309,8 +310,16 @@ const EditorNodeWrapper: React.FC<BlockNodeRendererProps> = ({
           : isHovered
           ? 'ring-1 ring-indigo-400/70'
           : ''
-      } ${isOver && acceptsChildren ? 'ring-2 ring-emerald-500' : ''}`}
+      } ${isOver ? 'ring-2 ring-emerald-500' : ''}`}
     >
+      {isOver && (
+        <div className="pointer-events-none absolute inset-x-0 -bottom-1 z-40 flex items-center justify-center">
+          <div className="h-1 w-full rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/50" />
+          <span className="absolute rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-black text-white shadow">
+            Thả vào đây
+          </span>
+        </div>
+      )}
       {/* Floating Header & Quick Actions */}
       {(isSelected || isHovered) && (
         <div

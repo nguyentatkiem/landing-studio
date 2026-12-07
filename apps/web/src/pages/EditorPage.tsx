@@ -4,10 +4,12 @@ import {
   DndContext,
   DragOverlay,
   PointerSensor,
-  closestCenter,
+  pointerWithin,
+  rectIntersection,
   useDroppable,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
@@ -40,6 +42,84 @@ import { AiCopilotModal } from '../components/editor/AiCopilotModal';
 import { QrShareModal } from '../components/QrShareModal';
 import { AssetManagerModal } from '../components/AssetManagerModal';
 import { saasApi } from '../lib/api';
+
+function findTopLevelIndex(root: BlockNode[], targetId: string): number {
+  const contains = (node: BlockNode): boolean =>
+    node.id === targetId || Boolean(node.children?.some(contains));
+  return root.findIndex(contains);
+}
+
+const smartCollisionDetection: CollisionDetection = (args) => {
+  const activeData = args.active.data.current as any;
+  const isDraggingSection =
+    activeData?.kind === 'palette-section' ||
+    ((activeData?.kind === 'palette-block' || activeData?.kind === 'canvas-node') &&
+      (activeData?.blockType === 'section' || activeData?.blockType === 'navbar'));
+
+  const rankHits = (hits: ReturnType<typeof pointerWithin>) => {
+    const specific = hits.filter(
+      (c) => c.id !== 'dropzone:root' && c.id !== 'dropzone:viewport'
+    );
+    if (specific.length === 0) return hits;
+
+    if (isDraggingSection) {
+      const sectionHits = specific.filter((c) => {
+        const d = c.data?.droppableContainer?.data?.current as any;
+        return d?.kind === 'canvas-node' && (d?.blockType === 'section' || d?.blockType === 'navbar');
+      });
+      if (sectionHits.length > 0) return sectionHits;
+      return specific;
+    }
+
+    // For regular inner blocks: prefer container-dropzone, then smallest (innermost) node
+    return [...specific].sort((a, b) => {
+      const da = a.data?.droppableContainer?.data?.current as any;
+      const db = b.data?.droppableContainer?.data?.current as any;
+      if (da?.kind === 'container-dropzone' && db?.kind !== 'container-dropzone') return -1;
+      if (db?.kind === 'container-dropzone' && da?.kind !== 'container-dropzone') return 1;
+      const ra = a.data?.droppableContainer?.rect?.current;
+      const rb = b.data?.droppableContainer?.rect?.current;
+      const areaA = ra ? ra.width * ra.height : Number.MAX_SAFE_INTEGER;
+      const areaB = rb ? rb.width * rb.height : Number.MAX_SAFE_INTEGER;
+      return areaA - areaB;
+    });
+  };
+
+  const pointerHits = pointerWithin(args);
+  if (pointerHits.length > 0) return rankHits(pointerHits);
+
+  const rectHits = rectIntersection(args);
+  if (rectHits.length > 0) return rankHits(rectHits);
+
+  return [];
+};
+
+function CanvasViewportDropArea({
+  children,
+  onBackgroundClick,
+}: {
+  children: React.ReactNode;
+  onBackgroundClick: () => void;
+}) {
+  const { setNodeRef } = useDroppable({
+    id: 'dropzone:viewport',
+    data: { kind: 'root-dropzone' },
+  });
+  return (
+    <main
+      ref={setNodeRef}
+      onClick={onBackgroundClick}
+      className="relative flex-1 overflow-y-auto bg-slate-900/95 p-6"
+      style={{
+        backgroundImage:
+          'radial-gradient(circle, rgba(148,163,184,0.14) 1px, transparent 1px)',
+        backgroundSize: '20px 20px',
+      }}
+    >
+      {children}
+    </main>
+  );
+}
 
 function RootCanvasDropZone({ children, isEmpty }: { children: React.ReactNode; isEmpty: boolean }) {
   const { isOver, setNodeRef } = useDroppable({
@@ -294,6 +374,13 @@ export const EditorPage: React.FC = () => {
     else setActiveDragLabel('Block');
   };
 
+  const scrollToNode = (nodeId: string) => {
+    window.setTimeout(() => {
+      const el = document.querySelector(`[data-ls-node-id="${nodeId}"]`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     setActiveDragLabel(null);
     const { active, over } = event;
@@ -307,55 +394,74 @@ export const EditorPage: React.FC = () => {
     if (activeData?.kind === 'palette-saved') {
       const saved = savedBlocks.find((b) => b.id === activeData.savedId);
       if (!saved) return;
-      if (overData?.kind === 'canvas-node') {
+      let newId: string;
+      if (saved.node.type === 'section' || saved.node.type === 'navbar') {
+        const topIdx =
+          overData?.kind === 'canvas-node'
+            ? findTopLevelIndex(currentRoot, overData.nodeId)
+            : -1;
+        newId = addBlockNode(saved.node, null, topIdx >= 0 ? topIdx + 1 : undefined);
+      } else if (overData?.kind === 'canvas-node') {
         const lookup = findParentAndIndex(currentRoot, overData.nodeId);
-        if (lookup) {
-          addBlockNode(saved.node, lookup.parent?.id ?? null, lookup.index + 1);
-          return;
-        }
+        newId = lookup
+          ? addBlockNode(saved.node, lookup.parent?.id ?? null, lookup.index + 1)
+          : addBlockNode(saved.node, null);
+      } else {
+        newId = addBlockNode(saved.node, null);
       }
-      addBlockNode(saved.node, null);
+      scrollToNode(newId);
+      showToast(`Đã thả khối cá nhân "${saved.name}" vào trang!`);
       return;
     }
 
-    // 2. Palette Starter Section dropped
+    // 2. Palette Starter Section dropped (works even when dropped onto ANY inner child of a section!)
     if (activeData?.kind === 'palette-section') {
       const preset = STARTER_SECTIONS.find((s) => s.id === activeData.presetId);
       if (!preset) return;
+      let insertIdx: number | undefined;
       if (overData?.kind === 'canvas-node') {
-        const lookup = findParentAndIndex(currentRoot, overData.nodeId);
-        if (lookup && lookup.parent === null) {
-          addBlockNode(preset.build(), null, lookup.index + 1);
-          return;
-        }
+        const topIdx = findTopLevelIndex(currentRoot, overData.nodeId);
+        if (topIdx >= 0) insertIdx = topIdx + 1;
+      } else if (overData?.kind === 'container-dropzone' && overData.parentId) {
+        const topIdx = findTopLevelIndex(currentRoot, overData.parentId);
+        if (topIdx >= 0) insertIdx = topIdx + 1;
       }
-      addBlockNode(preset.build(), null);
+      const newId = addBlockNode(preset.build(), null, insertIdx);
+      scrollToNode(newId);
+      showToast(`Đã chèn Section "${preset.label}" vào trang!`);
       return;
     }
 
     // 3. Palette Block dropped
     if (activeData?.kind === 'palette-block') {
       const blockType = activeData.blockType as BlockType;
-      if (overData?.kind === 'container-dropzone') {
-        addBlock(blockType, overData.parentId, 0);
-        return;
-      }
-      if (overData?.kind === 'root-dropzone') {
-        addBlock(blockType, null);
-        return;
-      }
-      if (overData?.kind === 'canvas-node') {
-        if (overData.acceptsChildren && blockType !== 'section' && blockType !== 'navbar') {
-          addBlock(blockType, overData.nodeId);
-          return;
+      let newId: string;
+      if (blockType === 'section' || blockType === 'navbar') {
+        const topIdx =
+          overData?.kind === 'canvas-node'
+            ? findTopLevelIndex(currentRoot, overData.nodeId)
+            : overData?.kind === 'container-dropzone' && overData.parentId
+            ? findTopLevelIndex(currentRoot, overData.parentId)
+            : -1;
+        newId = addBlock(blockType, null, topIdx >= 0 ? topIdx + 1 : undefined);
+      } else if (overData?.kind === 'container-dropzone') {
+        newId = addBlock(blockType, overData.parentId, 0);
+      } else if (overData?.kind === 'root-dropzone') {
+        newId = addBlock(blockType, null);
+      } else if (overData?.kind === 'canvas-node') {
+        if (overData.acceptsChildren) {
+          newId = addBlock(blockType, overData.nodeId);
+        } else {
+          const lookup = findParentAndIndex(currentRoot, overData.nodeId);
+          newId = lookup
+            ? addBlock(blockType, lookup.parent?.id ?? null, lookup.index + 1)
+            : addBlock(blockType, null);
         }
-        const lookup = findParentAndIndex(currentRoot, overData.nodeId);
-        if (lookup) {
-          addBlock(blockType, lookup.parent?.id ?? null, lookup.index + 1);
-          return;
-        }
+      } else {
+        newId = addBlock(blockType, null);
       }
-      addBlock(blockType, null);
+      scrollToNode(newId);
+      showToast(`Đã thêm khối "${activeData.label || blockType}"!`);
       return;
     }
 
@@ -364,6 +470,19 @@ export const EditorPage: React.FC = () => {
       const activeId = String(active.id);
       const overId = String(over.id);
       if (activeId === overId) return;
+
+      if (activeData.blockType === 'section' || activeData.blockType === 'navbar') {
+        const activeTopIdx = findTopLevelIndex(currentRoot, activeId);
+        const overTopIdx =
+          overData?.kind === 'canvas-node'
+            ? findTopLevelIndex(currentRoot, overData.nodeId)
+            : -1;
+        if (activeTopIdx >= 0 && overTopIdx >= 0 && activeTopIdx !== overTopIdx) {
+          const targetIdx = activeTopIdx < overTopIdx ? overTopIdx + 1 : overTopIdx;
+          moveBlock(activeId, null, targetIdx);
+        }
+        return;
+      }
 
       if (overData?.kind === 'container-dropzone') {
         moveBlock(activeId, overData.parentId, 0);
@@ -383,11 +502,7 @@ export const EditorPage: React.FC = () => {
           const targetIdx =
             activeLookup.index < overLookup.index ? overLookup.index + 1 : overLookup.index;
           moveBlock(activeId, overLookup.parent?.id ?? null, targetIdx);
-        } else if (
-          canAcceptChildren(overData.blockType) &&
-          activeData.blockType !== 'section' &&
-          activeData.blockType !== 'navbar'
-        ) {
+        } else if (canAcceptChildren(overData.blockType)) {
           moveBlock(activeId, overId);
         } else {
           moveBlock(activeId, overLookup.parent?.id ?? null, overLookup.index);
@@ -427,22 +542,14 @@ export const EditorPage: React.FC = () => {
 
       <DndContext
         sensors={sensors}
-        collisionDetection={closestCenter}
+        collisionDetection={smartCollisionDetection}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
         <div className="flex min-h-0 flex-1 overflow-hidden">
           {!isPreview && <LeftSidebar />}
 
-          <main
-            onClick={() => setSelectedId(null)}
-            className="relative flex-1 overflow-y-auto bg-slate-900/95 p-6"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle, rgba(148,163,184,0.14) 1px, transparent 1px)',
-              backgroundSize: '20px 20px',
-            }}
-          >
+          <CanvasViewportDropArea onBackgroundClick={() => setSelectedId(null)}>
             <div
               data-ls-canvas="true"
               style={{
@@ -511,7 +618,7 @@ export const EditorPage: React.FC = () => {
                 </RootCanvasDropZone>
               )}
             </div>
-          </main>
+          </CanvasViewportDropArea>
 
           {!isPreview && (
             <RightInspector
@@ -526,7 +633,7 @@ export const EditorPage: React.FC = () => {
 
         <DragOverlay dropAnimation={null}>
           {activeDragLabel ? (
-            <div className="flex items-center gap-2 rounded-xl border border-indigo-400 bg-indigo-600/95 px-3.5 py-2 text-xs font-bold text-white shadow-xl">
+            <div className="pointer-events-none flex items-center gap-2 rounded-xl border border-indigo-400 bg-indigo-600/95 px-3.5 py-2 text-xs font-bold text-white shadow-xl">
               <GripVertical className="h-3.5 w-3.5" />
               {activeDragLabel}
             </div>
