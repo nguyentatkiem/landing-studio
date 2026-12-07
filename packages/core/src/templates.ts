@@ -1085,6 +1085,58 @@ export function createDefaultBlock(type: BlockType): BlockNode {
           },
         },
       };
+
+    case 'quiz-funnel':
+      return {
+        id,
+        type: 'quiz-funnel',
+        name: 'Form Khảo Sát Nhiều Bước (Quiz Funnel)',
+        props: {
+          badge: '🎯 KHẢO SÁT 30 GIÂY — NHẬN BÁO GIÁ & LỘ TRÌNH RIÊNG',
+          heading: 'Trả lời 2 câu hỏi nhanh để nhận phương án tối ưu nhất',
+          steps: [
+            {
+              question: 'Bước 1: Nhu cầu ưu tiên hàng đầu của bạn hiện tại là gì?',
+              options: [
+                'Tư vấn giải pháp trọn gói tiết kiệm chi phí',
+                'Tìm hiểu bảng giá & chính sách ưu đãi tháng này',
+                'Đặt lịch trải nghiệm / khám thực tế trực tiếp',
+                'Cần chuyên gia phân tích 1-1 theo nhu cầu riêng',
+              ],
+            },
+            {
+              question: 'Bước 2: Mức ngân sách dự kiến bạn đang cân nhắc?',
+              options: [
+                'Dưới 5 triệu đồng',
+                'Từ 5 – 20 triệu đồng',
+                'Từ 20 – 50 triệu đồng',
+                'Trên 50 triệu đồng (Gói VIP ưu tiên)',
+              ],
+            },
+          ],
+          finalTitle: 'Hoàn tất! Nhập SĐT để nhận báo giá & quà tặng riêng',
+          submitText: 'Nhận kết quả & ưu đãi ngay →',
+          successMessage: 'Cảm ơn bạn! Chuyên viên đã nhận bảng khảo sát và sẽ gửi lộ trình chi tiết qua Zalo/SĐT ngay.',
+        },
+        styles: {
+          base: {
+            width: '100%',
+            maxWidth: '720px',
+            marginLeft: 'auto',
+            marginRight: 'auto',
+            backgroundColor: '#ffffff',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: '#e2e8f0',
+            borderRadius: '20px',
+            paddingTop: '28px',
+            paddingBottom: '28px',
+            paddingLeft: '24px',
+            paddingRight: '24px',
+            boxShadow: '0 20px 40px -15px rgba(15,23,42,0.1)',
+          },
+        },
+      };
   }
 }
 

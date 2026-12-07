@@ -819,3 +819,187 @@ export const VnCheckoutWidget: React.FC<Phase10WidgetProps> = ({
     </div>
   );
 };
+
+export const QuizFunnelWidget: React.FC<Phase10WidgetProps> = ({
+  node,
+  css,
+  theme,
+  isEditor,
+  onFormSubmit,
+}) => {
+  const steps: Array<{ question: string; options: string[] }> =
+    Array.isArray(node.props.steps) && node.props.steps.length > 0
+      ? node.props.steps
+      : [
+          {
+            question: 'Bước 1: Nhu cầu của bạn là gì?',
+            options: ['Tư vấn trọn gói', 'Nhận bảng giá ưu đãi'],
+          },
+        ];
+
+  const [stepIdx, setStepIdx] = useState(0);
+  const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+
+  const totalSteps = steps.length + 1;
+  const pct = Math.min(100, Math.round(((stepIdx + 1) / totalSteps) * 100));
+  const isFinal = stepIdx >= steps.length;
+
+  const handleSelectOption = (option: string) => {
+    setAnswers((prev) => ({ ...prev, [stepIdx]: option }));
+    setStepIdx((s) => Math.min(steps.length, s + 1));
+  };
+
+  const handleFinish = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isEditor) return;
+    setError(null);
+    if (!isValidVnPhone(phone)) {
+      setError('Vui lòng nhập số điện thoại Việt Nam hợp lệ (10 số).');
+      return;
+    }
+    const payload: Record<string, string> = {
+      fullName: fullName.trim(),
+      phone: phone.trim(),
+    };
+    steps.forEach((st, i) => {
+      payload[`quiz_${i + 1}`] = `${st.question} → ${answers[i] || 'Chưa chọn'}`;
+    });
+    onFormSubmit?.(payload);
+    setDone(true);
+  };
+
+  return (
+    <div style={css} className="text-left">
+      <div className="text-center">
+        {node.props.badge && (
+          <span
+            style={{ backgroundColor: `${theme.primaryColor}18`, color: theme.primaryColor }}
+            className="inline-block rounded-full px-3 py-1 text-[11px] font-extrabold"
+          >
+            {node.props.badge}
+          </span>
+        )}
+        <h3 className="mt-2.5 text-xl font-black text-slate-900 sm:text-2xl">
+          {node.props.heading || 'Khảo sát nhanh nhận tư vấn riêng'}
+        </h3>
+      </div>
+
+      {/* Progress */}
+      <div className="mt-5">
+        <div className="flex justify-between text-[11px] font-bold text-slate-500">
+          <span>
+            Bước {Math.min(stepIdx + 1, totalSteps)} / {totalSteps}
+          </span>
+          <span style={{ color: theme.primaryColor }}>{pct}%</span>
+        </div>
+        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
+          <div
+            style={{ width: `${pct}%`, backgroundColor: theme.primaryColor }}
+            className="h-full rounded-full transition-all duration-300"
+          />
+        </div>
+      </div>
+
+      {done ? (
+        <div className="mt-6 rounded-2xl bg-emerald-50 p-6 text-center text-sm font-bold text-emerald-700">
+          🎉 {node.props.successMessage || 'Cảm ơn bạn đã hoàn thành khảo sát!'}
+        </div>
+      ) : !isFinal ? (
+        <div className="mt-6 space-y-3">
+          <div className="text-base font-extrabold text-slate-900">{steps[stepIdx].question}</div>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {(steps[stepIdx].options || []).map((opt) => {
+              const chosen = answers[stepIdx] === opt;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => handleSelectOption(opt)}
+                  style={chosen ? { borderColor: theme.primaryColor } : undefined}
+                  className={`flex items-center justify-between gap-2 rounded-xl border p-3.5 text-left text-xs font-bold transition ${
+                    chosen
+                      ? 'bg-indigo-50 text-slate-900'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-400 hover:bg-white'
+                  }`}
+                >
+                  <span>{opt}</span>
+                  <Check className={`h-4 w-4 shrink-0 ${chosen ? 'text-indigo-600' : 'opacity-20'}`} />
+                </button>
+              );
+            })}
+          </div>
+          {stepIdx > 0 && (
+            <button
+              type="button"
+              onClick={() => setStepIdx((s) => Math.max(0, s - 1))}
+              className="text-xs font-bold text-slate-400 hover:text-slate-700"
+            >
+              ← Quay lại bước trước
+            </button>
+          )}
+        </div>
+      ) : (
+        <form onSubmit={handleFinish} className="mt-6 space-y-3">
+          <div className="text-base font-extrabold text-slate-900">
+            {node.props.finalTitle || 'Hoàn tất! Nhập SĐT để nhận báo giá & lộ trình riêng'}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {Object.values(answers).map((ans, idx) => (
+              <span
+                key={idx}
+                className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700"
+              >
+                ✓ {ans}
+              </span>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <input
+              type="text"
+              required={!isEditor}
+              disabled={isEditor}
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Họ và tên của bạn *"
+              className="rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none focus:border-indigo-500"
+            />
+            <input
+              type="tel"
+              required={!isEditor}
+              disabled={isEditor}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="Số điện thoại Zalo *"
+              className="rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none focus:border-indigo-500"
+            />
+          </div>
+          {error && (
+            <div className="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+              {error}
+            </div>
+          )}
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setStepIdx(steps.length - 1)}
+              className="rounded-xl border border-slate-200 px-4 py-3 text-xs font-bold text-slate-600 hover:bg-slate-50"
+            >
+              ← Sửa lại
+            </button>
+            <button
+              type="submit"
+              style={{ backgroundColor: theme.primaryColor }}
+              className="flex-1 rounded-xl py-3 text-sm font-black text-white shadow-lg hover:opacity-95"
+            >
+              {node.props.submitText || 'Nhận kết quả & ưu đãi ngay →'}
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+};

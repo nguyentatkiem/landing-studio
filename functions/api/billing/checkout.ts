@@ -5,16 +5,19 @@ const PLAN_PRICES: Record<string, { monthly: number; yearlyTotal: number }> = {
   agency: { monthly: 899000, yearlyTotal: 629000 * 12 },
 };
 
-const BANK = {
-  bankId: 'MB',
-  bankName: 'MB Bank (Quân Đội)',
-  accountNo: '0988886688',
-  accountName: 'LANDINGSTUDIO SAAS',
-};
+function resolveBank(env: PagesContext['env']) {
+  return {
+    bankId: env.VIETQR_BANK_ID || 'MB',
+    bankName: env.VIETQR_BANK_NAME || 'MB Bank (Quân Đội)',
+    accountNo: env.VIETQR_ACCOUNT_NO || '0988886688',
+    accountName: env.VIETQR_ACCOUNT_NAME || 'LANDINGSTUDIO SAAS',
+  };
+}
 
 export const onRequestGet = async ({ request, env }: PagesContext) => {
   const user = await getAuthUser(request, env);
   if (!user) return errorJson('Vui lòng đăng nhập', 401);
+  const bank = resolveBank(env);
 
   const [ordersRes, livePagesRes, leadsMonthRes] = await Promise.all([
     env.DB.prepare(
@@ -40,13 +43,14 @@ export const onRequestGet = async ({ request, env }: PagesContext) => {
       livePages: livePagesRes?.cnt || 0,
       leadsLast30Days: leadsMonthRes?.cnt || 0,
     },
-    bank: BANK,
+    bank,
   });
 };
 
 export const onRequestPost = async ({ request, env }: PagesContext) => {
   const user = await getAuthUser(request, env);
   if (!user) return errorJson('Vui lòng đăng nhập', 401);
+  const bank = resolveBank(env);
 
   const body = (await request.json().catch(() => ({}))) as {
     plan?: string;
@@ -70,9 +74,9 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     .bind(id, user.id, plan, billingCycle, amountVnd, transferCode, now)
     .run();
 
-  const qrUrl = `https://img.vietqr.io/image/${BANK.bankId}-${BANK.accountNo}-compact2.png?amount=${amountVnd}&addInfo=${encodeURIComponent(
+  const qrUrl = `https://img.vietqr.io/image/${bank.bankId}-${bank.accountNo}-compact2.png?amount=${amountVnd}&addInfo=${encodeURIComponent(
     transferCode
-  )}&accountName=${encodeURIComponent(BANK.accountName)}`;
+  )}&accountName=${encodeURIComponent(bank.accountName)}`;
 
   return json(
     {
@@ -87,7 +91,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
         createdAt: now,
       },
       qrUrl,
-      bank: BANK,
+      bank,
     },
     201
   );

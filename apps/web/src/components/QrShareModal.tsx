@@ -11,6 +11,7 @@ export const QrShareModal: React.FC<QrShareModalProps> = ({ page, onClose }) => 
   const [utmSource, setUtmSource] = useState('');
   const [utmCampaign, setUtmCampaign] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copiedClone, setCopiedClone] = useState(false);
 
   const shareUrl = useMemo(() => {
     if (!page) return '';
@@ -119,6 +120,29 @@ export const QrShareModal: React.FC<QrShareModalProps> = ({ page, onClose }) => 
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? 'Đã copy' : 'Copy'}
             </button>
+          </div>
+
+          {/* Phase 16: Shareable Template Clone Link for Agencies */}
+          <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-3">
+            <div className="mb-1.5 text-[10px] font-bold tracking-wider text-indigo-300 uppercase">
+              Link chia sẻ mẫu cho khách / học viên nhân bản (1-Click Clone)
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="flex-1 truncate font-mono text-[11px] text-slate-200">
+                {`${window.location.origin}/clone/${page.slug}`}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(`${window.location.origin}/clone/${page.slug}`);
+                  setCopiedClone(true);
+                  window.setTimeout(() => setCopiedClone(false), 1800);
+                }}
+                className="shrink-0 rounded-lg bg-slate-900 px-2.5 py-1 text-[10px] font-bold text-indigo-300 hover:bg-indigo-600 hover:text-white"
+              >
+                {copiedClone ? 'Đã copy!' : 'Copy Clone Link'}
+              </button>
+            </div>
           </div>
 
           <div className="flex items-center justify-between pt-1">

@@ -221,6 +221,9 @@ ${pad}</div>`;
 
     case 'vn-checkout':
       return `${pad}<LeadForm title=${jsxText(node.props.heading || 'Đặt hàng nhanh')} subtitle=${jsxText(node.props.subtitle || '')} submitText=${jsxText(node.props.submitText || 'Hoàn tất đặt hàng')} successMessage="Đặt hàng thành công!" primaryColor=${jsxText(doc.theme.primaryColor)} fields={[{"name":"fullName","label":"Họ tên","type":"text","required":true},{"name":"phone","label":"Số điện thoại VN","type":"tel","required":true},{"name":"address","label":"Tỉnh/Huyện/Xã & Địa chỉ","type":"text","required":true}]} style={${styleExpr}} />`;
+
+    case 'quiz-funnel':
+      return `${pad}<LeadForm title=${jsxText(node.props.heading || 'Khảo sát nhanh')} subtitle=${jsxText(node.props.finalTitle || '')} submitText=${jsxText(node.props.submitText || 'Nhận kết quả')} successMessage=${jsxText(node.props.successMessage || 'Cảm ơn bạn!')} primaryColor=${jsxText(doc.theme.primaryColor)} fields={[{"name":"fullName","label":"Họ tên","type":"text","required":true},{"name":"phone","label":"Số điện thoại Zalo","type":"tel","required":true}]} style={${styleExpr}} />`;
   }
 }
 

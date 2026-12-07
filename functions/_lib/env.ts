@@ -34,6 +34,15 @@ export interface Env {
   DB: D1Database;
   ASSETS_BUCKET?: R2Bucket;
   AI?: WorkersAiBinding;
+  // Optional Production Secrets (wrangler secret put ...)
+  SEPAY_API_KEY?: string;
+  RESEND_API_KEY?: string;
+  EMAIL_FROM?: string;
+  VIETQR_BANK_ID?: string;
+  VIETQR_BANK_NAME?: string;
+  VIETQR_ACCOUNT_NO?: string;
+  VIETQR_ACCOUNT_NAME?: string;
+  PRODUCTION_BILLING_STRICT?: string;
 }
 
 export interface PagesContext<P extends Record<string, string> = Record<string, string>> {

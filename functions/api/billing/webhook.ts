@@ -68,10 +68,13 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     gateway?: string;
   };
 
-  // Mode 1: Authenticated user confirming their own order (demo / instant verification)
+  // Mode 1: Authenticated user confirming their own order (disabled when PRODUCTION_BILLING_STRICT === 'true')
   if (body.confirmOrderId) {
     const user = await getAuthUser(request, env);
     if (!user) return errorJson('Vui lòng đăng nhập', 401);
+    if (env.PRODUCTION_BILLING_STRICT === 'true' && user.role !== 'admin') {
+      return errorJson('Hệ thống đang ở chế độ đối soát ngân hàng tự động SePay. Vui lòng chuyển khoản đúng mã giao dịch.', 403);
+    }
 
     const row = await env.DB.prepare(
       'SELECT id, user_id as userId FROM billing_orders WHERE id = ?1'
@@ -87,7 +90,14 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     return json({ ok: true, order: done, plan: done?.plan });
   }
 
-  // Mode 2: SePay / Casso / PayOS Automated Bank Webhook
+  // Mode 2: SePay / Casso / PayOS Automated Bank Webhook (verifies SEPAY_API_KEY if configured)
+  if (env.SEPAY_API_KEY) {
+    const authHeader = request.headers.get('authorization') || request.headers.get('x-api-key') || '';
+    const cleanKey = authHeader.replace(/^(Apikey|Bearer)\s+/i, '').trim();
+    if (cleanKey !== env.SEPAY_API_KEY) {
+      return errorJson('Invalid webhook API key', 401);
+    }
+  }
   const desc = String(body.content || body.description || '').toUpperCase();
   const paidAmount = Number(body.transferAmount ?? body.amount ?? 0);
   const match = desc.match(/(LSPRO|LSAGY)[A-Z0-9]{6}/);

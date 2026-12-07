@@ -34,6 +34,7 @@ import {
   type StyleProperties,
 } from '@landing-studio/core';
 import { saasApi } from '../../lib/api';
+import { Phase10InspectorFields } from './Phase10InspectorFields';
 
 const GRADIENT_PRESETS = [
   { label: 'Không', value: '' },
@@ -1600,6 +1601,12 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                 ))}
               </div>
             )}
+
+            <Phase10InspectorFields
+              node={node}
+              updateBlockProps={updateBlockProps}
+              onOpenAssetPicker={onOpenAssetPicker}
+            />
 
             {(node.type === 'shopee-reviews' || node.type === 'video-reels') && (
               <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-slate-300">

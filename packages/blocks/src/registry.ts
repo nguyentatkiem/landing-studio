@@ -50,6 +50,7 @@ export const BLOCK_DEFINITIONS: BlockDefinition[] = [
   { type: 'pricing-toggle', label: 'Bảng Giá Toggle', category: 'conversion', description: 'Chuyển đổi Tháng/Năm giảm 30%', icon: 'CreditCard' },
   { type: 'order-bump', label: 'Combo Mua Kèm', category: 'conversion', description: 'Tick chọn mua kèm tăng giá trị đơn', icon: 'Gift' },
   { type: 'vn-checkout', label: 'Checkout VN', category: 'conversion', description: 'Tỉnh/Huyện/Xã + SĐT VN + COD/VietQR', icon: 'ShoppingBag' },
+  { type: 'quiz-funnel', label: 'Quiz Funnel', category: 'conversion', description: 'Form khảo sát nhiều bước tăng 2x CR', icon: 'ClipboardList' },
   { type: 'google-map', label: 'Bản Đồ Showroom', category: 'media', description: 'Nhúng Google Maps + Giờ mở cửa', icon: 'MapPin' },
   { type: 'marquee-ticker', label: 'Chữ Chạy Marquee', category: 'content', description: 'Thanh ưu đãi chạy vô hạn bắt mắt', icon: 'Sparkles' },
 ];

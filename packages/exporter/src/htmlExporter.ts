@@ -544,6 +544,18 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
   </form>
 </div>`;
     }
+
+    case 'quiz-funnel': {
+      return `<div class="${cls}" style="text-align:left">
+  <h3 style="margin:0 0 14px;font-size:22px;font-weight:900;text-align:center">${escapeHtml(node.props.heading || 'Khảo sát nhanh')}</h3>
+  <form class="ls-lead-form" data-success="${escapeHtml(node.props.successMessage || 'Cảm ơn bạn đã hoàn thành khảo sát!')}">
+    <input name="fullName" required placeholder="Họ và tên *" class="ls-input" style="margin-bottom:10px" />
+    <input name="phone" type="tel" required placeholder="Số điện thoại Zalo *" class="ls-input" style="margin-bottom:14px" />
+    <button type="submit" class="ls-submit" style="background:${escapeHtml(doc.theme.primaryColor)}">${escapeHtml(node.props.submitText || 'Nhận kết quả ngay')}</button>
+    <div class="ls-form-msg" style="display:none"></div>
+  </form>
+</div>`;
+    }
   }
 }
 

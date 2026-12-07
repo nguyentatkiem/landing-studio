@@ -50,7 +50,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     return json({ ok: true, message: 'Đặt lại mật khẩu thành công! Bạn có thể đăng nhập ngay.' });
   }
 
-  // Step 1: Issue 6-char recovery code
+  // Step 1: Issue 6-char recovery code & send real email via Resend if RESEND_API_KEY is configured
   const code = randomHex(3).toUpperCase();
   const now = new Date();
   const expires = new Date(now.getTime() + 15 * 60 * 1000);
@@ -60,6 +60,32 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
   )
     .bind(code, user.id, expires.toISOString(), now.toISOString())
     .run();
+
+  if (env.RESEND_API_KEY) {
+    try {
+      const resp = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${env.RESEND_API_KEY}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: env.EMAIL_FROM || 'LandingStudio <no-reply@landingstudio.vn>',
+          to: [email],
+          subject: `[LandingStudio] Mã khôi phục mật khẩu: ${code}`,
+          html: `<div style="font-family:sans-serif;padding:24px"><h2>Khôi phục mật khẩu LandingStudio</h2><p>Mã xác nhận có hiệu lực 15 phút của bạn là:</p><div style="font-size:28px;font-weight:900;letter-spacing:4px;color:#4f46e5">${code}</div></div>`,
+        }),
+      });
+      if (resp.ok) {
+        return json({
+          ok: true,
+          message: `Đã gửi mã khôi phục 6 ký tự tới email ${email}. Vui lòng kiểm tra hộp thư.`,
+        });
+      }
+    } catch {
+      // fall through to demo code if email fails
+    }
+  }
 
   return json({
     ok: true,

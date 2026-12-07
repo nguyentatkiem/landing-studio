@@ -30,6 +30,7 @@ import {
   OrderBumpWidget,
   PricingToggleWidget,
   ProductShowcaseWidget,
+  QuizFunnelWidget,
   VnCheckoutWidget,
 } from './Phase10Blocks';
 
@@ -859,6 +860,17 @@ export const BlockContent: React.FC<BlockContentProps> = ({
     case 'vn-checkout':
       return (
         <VnCheckoutWidget
+          node={node}
+          css={css}
+          theme={theme}
+          isEditor={isEditor}
+          onFormSubmit={onFormSubmit}
+        />
+      );
+
+    case 'quiz-funnel':
+      return (
+        <QuizFunnelWidget
           node={node}
           css={css}
           theme={theme}

@@ -102,7 +102,29 @@ Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engin
 
 ### Giai đoạn 15 — Kết Nối POS Việt Nam (Pancake/Haravan/Sapo/KiotViet/Zalo ZNS) & Khôi Phục Mật Khẩu
 - **POS & ZNS Connectors**: Payload chuẩn cho **Pancake POS**, **Haravan/Sapo**, **KiotViet** và **Zalo OA ZNS**.
-- **Khôi phục mật khẩu (`/api/auth/forgot-password`)**: Luồng Quên mật khẩu an toàn ngay trên trang `/login`.
+- **Khôi phục mật khẩu (`/api/auth/forgot-password`)**: Luồng Quên mật khẩu an toàn ngay trên trang `/login` (tự động gửi Email thật qua Resend khi cấu hình `RESEND_API_KEY`).
+
+### Giai đoạn 16 — Edge SEO OG Middleware, Quiz Funnel #37, Full Inspector, Template Clone Link & Automated Tests
+- **Cloudflare Edge OG Meta Middleware (`functions/_middleware.ts`)**: Tự động nhúng `<title>`, `og:title`, `og:description`, `og:image`, `twitter:card` & Google Fonts trực tiếp từ D1 vào HTML trả về cho mọi link `/p/:slug` (hiển thị đẹp khi share Facebook, Zalo, Telegram).
+- **Dynamic `/sitemap.xml` & `/robots.txt`**: Tự động liệt kê toàn bộ Landing Page đã xuất bản.
+- **Block #37 `quiz-funnel` (Form Khảo Sát Nhiều Bước)** + **Inspector trực quan cho toàn bộ 7 Block mới** (`vn-checkout`, `product-showcase`, `pricing-toggle`, `order-bump`, `google-map`, `marquee-ticker`, `quiz-funnel`).
+- **Shareable Template Clone Link (`/clone/:slug`)**: Gửi link chia sẻ để khách hàng/học viên nhân bản nguyên mẫu vào Workspace chỉ với 1 click.
+- **Bộ Kiểm Thử Tự Động (`pnpm test`)**: Kiểm chứng 54 Templates, 37 Blocks, 37 Sections, DTR, VN Checkout & 3 trình xuất mã nguồn.
+
+## Cấu hình Secret Vận Hành Thực Tế (Tùy chọn khi mở bán)
+
+```bash
+# 1. Ngân hàng nhận tiền VietQR thật & khóa webhook SePay/Casso
+wrangler pages secret put VIETQR_BANK_ID --project-name landing-studio
+wrangler pages secret put VIETQR_ACCOUNT_NO --project-name landing-studio
+wrangler pages secret put VIETQR_ACCOUNT_NAME --project-name landing-studio
+wrangler pages secret put SEPAY_API_KEY --project-name landing-studio
+wrangler pages secret put PRODUCTION_BILLING_STRICT --project-name landing-studio  # đặt "true" để khóa nút xác nhận demo
+
+# 2. Gửi Email thật qua Resend (Quên mật khẩu)
+wrangler pages secret put RESEND_API_KEY --project-name landing-studio
+wrangler pages secret put EMAIL_FROM --project-name landing-studio
+```
 
 ## Lệnh phát triển & Triển khai
 

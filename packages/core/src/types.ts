@@ -36,7 +36,8 @@ export type BlockType =
   | 'order-bump'
   | 'google-map'
   | 'marquee-ticker'
-  | 'vn-checkout';
+  | 'vn-checkout'
+  | 'quiz-funnel';
 
 export interface FreeformBox {
   x: number;
