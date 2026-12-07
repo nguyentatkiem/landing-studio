@@ -180,7 +180,7 @@ function makeBand(
     borderBottom?: string;
   }
 ): BlockNode {
-  const py = opts?.paddingY || '68px';
+  const py = opts?.paddingY || '48px';
   return {
     id: createNodeId('section'),
     type: 'section',
@@ -207,10 +207,10 @@ function makeBand(
         alignItems: 'center',
       },
       mobile: {
-        paddingTop: '44px',
-        paddingBottom: '44px',
-        paddingLeft: '16px',
-        paddingRight: '16px',
+        paddingTop: '32px',
+        paddingBottom: '32px',
+        paddingLeft: '14px',
+        paddingRight: '14px',
       },
     },
     children: [
@@ -222,10 +222,10 @@ function makeBand(
         styles: {
           base: {
             width: '100%',
-            maxWidth: opts?.maxWidth || '1140px',
+            maxWidth: opts?.maxWidth || '1120px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '24px',
+            gap: '18px',
           },
         },
         children,
@@ -234,7 +234,7 @@ function makeBand(
   };
 }
 
-function makeHeading(text: string, color: string, align: 'left' | 'center' = 'center', size = '34px'): BlockNode {
+function makeHeading(text: string, color: string, align: 'left' | 'center' = 'center', size = '30px'): BlockNode {
   return {
     ...createDefaultBlock('heading'),
     props: { text, level: 'h2' },
@@ -242,12 +242,12 @@ function makeHeading(text: string, color: string, align: 'left' | 'center' = 'ce
       base: {
         fontSize: size,
         fontWeight: '800',
-        lineHeight: '1.2',
+        lineHeight: '1.22',
         color,
         textAlign: align,
         letterSpacing: '-0.02em',
       },
-      mobile: { fontSize: '25px' },
+      mobile: { fontSize: '22px' },
     },
   };
 }
@@ -330,7 +330,7 @@ function secHero(bp: TemplateBlueprint, pal: SurfacePalette): BlockNode {
       styles: {
         base: {
           width: '100%',
-          minHeight: '560px',
+          minHeight: '530px',
           backgroundGradient: bp.heroGradient,
           paddingTop: '0px',
           paddingBottom: '0px',
@@ -343,33 +343,33 @@ function secHero(bp: TemplateBlueprint, pal: SurfacePalette): BlockNode {
         {
           ...makeBadge(bp.heroBadge, 'rgba(255,255,255,0.16)', '#fef08a', 'left'),
           freeform: {
-            desktop: { x: 48, y: 64, w: 480, h: 36, rotate: 0, zIndex: 4 },
-            mobile: { x: 16, y: 26, w: 358, h: 36, rotate: 0, zIndex: 4 },
+            desktop: { x: 44, y: 48, w: 510, h: 32, rotate: 0, zIndex: 4 },
+            mobile: { x: 16, y: 22, w: 358, h: 32, rotate: 0, zIndex: 4 },
           },
         },
         {
           ...createDefaultBlock('heading'),
           props: { text: bp.heroTitle, richHtml: bp.heroRichTitle || bp.heroTitle, level: 'h1' },
           styles: {
-            base: { fontSize: '42px', fontWeight: '800', lineHeight: '1.15', color: '#ffffff', textAlign: 'left' },
-            mobile: { fontSize: '27px', textAlign: 'center' },
+            base: { fontSize: '36px', fontWeight: '800', lineHeight: '1.18', color: '#ffffff', textAlign: 'left' },
+            mobile: { fontSize: '23px', lineHeight: '1.24', textAlign: 'center' },
           },
           animation: { entrance: 'fade-up', durationMs: 600, delayMs: 0 },
           freeform: {
-            desktop: { x: 48, y: 116, w: 540, h: 128, rotate: 0, zIndex: 5 },
-            mobile: { x: 16, y: 76, w: 358, h: 98, rotate: 0, zIndex: 5 },
+            desktop: { x: 44, y: 96, w: 530, h: 146, rotate: 0, zIndex: 5 },
+            mobile: { x: 16, y: 66, w: 358, h: 112, rotate: 0, zIndex: 5 },
           },
         },
         {
           ...createDefaultBlock('text'),
           props: { text: bp.heroSubtitle },
           styles: {
-            base: { fontSize: '16px', lineHeight: '1.65', color: '#f1f5f9', textAlign: 'left' },
-            mobile: { fontSize: '14px', textAlign: 'center' },
+            base: { fontSize: '15px', lineHeight: '1.6', color: '#f1f5f9', textAlign: 'left' },
+            mobile: { fontSize: '13px', lineHeight: '1.55', textAlign: 'center' },
           },
           freeform: {
-            desktop: { x: 48, y: 258, w: 510, h: 96, rotate: 0, zIndex: 5 },
-            mobile: { x: 16, y: 186, w: 358, h: 88, rotate: 0, zIndex: 5 },
+            desktop: { x: 44, y: 256, w: 515, h: 108, rotate: 0, zIndex: 5 },
+            mobile: { x: 16, y: 194, w: 358, h: 108, rotate: 0, zIndex: 5 },
           },
         },
         {
@@ -379,20 +379,20 @@ function secHero(bp: TemplateBlueprint, pal: SurfacePalette): BlockNode {
             base: {
               backgroundColor: bp.secondaryColor,
               color: '#0f172a',
-              fontSize: '16px',
+              fontSize: '15px',
               fontWeight: '800',
               paddingTop: '14px',
               paddingBottom: '14px',
-              paddingLeft: '28px',
-              paddingRight: '28px',
+              paddingLeft: '26px',
+              paddingRight: '26px',
               borderRadius: pal.radius || '14px',
               boxShadow: '0 16px 32px -6px rgba(0,0,0,0.4)',
             },
           },
           animation: { entrance: 'zoom-in', attention: 'shine', durationMs: 500, delayMs: 180 },
           freeform: {
-            desktop: { x: 48, y: 376, w: 320, h: 56, rotate: 0, zIndex: 6 },
-            mobile: { x: 38, y: 292, w: 314, h: 54, rotate: 0, zIndex: 6 },
+            desktop: { x: 44, y: 386, w: 340, h: 52, rotate: 0, zIndex: 6 },
+            mobile: { x: 35, y: 320, w: 320, h: 48, rotate: 0, zIndex: 6 },
           },
         },
         {
@@ -409,8 +409,8 @@ function secHero(bp: TemplateBlueprint, pal: SurfacePalette): BlockNode {
           },
           animation: { entrance: 'fade-left', durationMs: 650, delayMs: 100 },
           freeform: {
-            desktop: { x: 636, y: 72, w: 434, h: 368, rotate: -2, zIndex: 3 },
-            mobile: { x: 24, y: 374, w: 342, h: 270, rotate: 0, zIndex: 3 },
+            desktop: { x: 616, y: 64, w: 460, h: 388, rotate: -1.5, zIndex: 3 },
+            mobile: { x: 20, y: 404, w: 350, h: 270, rotate: 0, zIndex: 3 },
           },
         },
         {
@@ -424,7 +424,7 @@ function secHero(bp: TemplateBlueprint, pal: SurfacePalette): BlockNode {
             base: {
               backgroundColor: bp.primaryColor,
               color: '#ffffff',
-              fontSize: '20px',
+              fontSize: '19px',
               fontWeight: '800',
               borderRadius: '9999px',
               boxShadow: '0 14px 28px rgba(0,0,0,0.45)',
@@ -432,8 +432,8 @@ function secHero(bp: TemplateBlueprint, pal: SurfacePalette): BlockNode {
           },
           animation: { entrance: 'zoom-in', attention: 'pulse', durationMs: 500, delayMs: 260 },
           freeform: {
-            desktop: { x: 988, y: 36, w: 112, h: 112, rotate: 12, zIndex: 10 },
-            mobile: { x: 272, y: 348, w: 94, h: 94, rotate: 10, zIndex: 10 },
+            desktop: { x: 984, y: 30, w: 108, h: 108, rotate: 12, zIndex: 10 },
+            mobile: { x: 278, y: 382, w: 90, h: 90, rotate: 10, zIndex: 10 },
           },
         },
       ],
@@ -507,7 +507,7 @@ function secHero(bp: TemplateBlueprint, pal: SurfacePalette): BlockNode {
       styles: {
         base: {
           width: '100%',
-          height: '440px',
+          height: '380px',
           objectFit: 'cover',
           borderRadius: pal.radius || '20px',
           borderWidth: pal.borderWidth || '1px',
@@ -517,7 +517,7 @@ function secHero(bp: TemplateBlueprint, pal: SurfacePalette): BlockNode {
             ? `0 24px 60px -15px ${bp.primaryColor}45`
             : '0 24px 50px -15px rgba(15,23,42,0.18)',
         },
-        mobile: { height: '260px' },
+        mobile: { height: '230px' },
       },
       animation: { entrance: 'fade-left', durationMs: 650, delayMs: 100 },
     };
@@ -536,15 +536,15 @@ function secHero(bp: TemplateBlueprint, pal: SurfacePalette): BlockNode {
               width: '100%',
               display: 'grid',
               gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-              gap: '44px',
+              gap: '36px',
               alignItems: 'center',
             },
-            mobile: { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
+            mobile: { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))', gap: '24px' },
           },
           children: reverseOrder ? [imgCol, textCol] : [textCol, imgCol],
         },
       ],
-      { paddingY: '76px', bottomDivider: divider, borderBottom: pal.isDark ? undefined : pal.cardBorder }
+      { paddingY: '56px', bottomDivider: divider, borderBottom: pal.isDark ? undefined : pal.cardBorder }
     );
   }
 
@@ -620,8 +620,8 @@ function secHero(bp: TemplateBlueprint, pal: SurfacePalette): BlockNode {
         styles: {
           base: {
             width: '100%',
-            maxWidth: '960px',
-            height: '440px',
+            maxWidth: '900px',
+            height: '370px',
             objectFit: 'cover',
             borderRadius: pal.radius || '20px',
             borderWidth: pal.borderWidth || '1px',
@@ -629,25 +629,25 @@ function secHero(bp: TemplateBlueprint, pal: SurfacePalette): BlockNode {
             borderColor: isLight ? pal.cardBorder : 'rgba(255,255,255,0.16)',
             marginLeft: 'auto',
             marginRight: 'auto',
-            marginTop: '14px',
-            boxShadow: '0 28px 56px -16px rgba(0,0,0,0.35)',
+            marginTop: '10px',
+            boxShadow: '0 24px 48px -16px rgba(0,0,0,0.35)',
           },
-          mobile: { height: '240px' },
+          mobile: { height: '220px' },
         },
         animation: { entrance: 'fade-up', durationMs: 700, delayMs: 180 },
       },
     ],
-    { paddingY: '82px', bottomDivider: divider }
+    { paddingY: '58px', bottomDivider: divider }
   );
 }
 
 function secLogoCloud(bp: TemplateBlueprint, pal: SurfacePalette, bgColor: string): BlockNode {
   const lc = createDefaultBlock('logo-cloud');
-  lc.props.heading = bp.logoCloud?.heading || `Được tin dùng & báo chí nhắc tên cùng ${bp.brand}`;
+  lc.props.title = bp.logoCloud?.heading || `Được tin dùng & báo chí nhắc tên cùng ${bp.brand}`;
   lc.props.logos =
     bp.logoCloud?.logos || ['VnExpress', 'CafeF', 'Forbes VN', 'VTV1', 'TikTok Shop Mall', 'Zalo OA Verified'];
   lc.styles.base.color = pal.isDark ? '#cbd5e1' : pal.mutedColor;
-  return makeBand('Đối tác & Chứng nhận', { color: bgColor }, [lc], { paddingY: '42px' });
+  return makeBand('Đối tác & Chứng nhận', { color: bgColor }, [lc], { paddingY: '28px' });
 }
 
 function secScarcity(bp: TemplateBlueprint, pal: SurfacePalette, withCountdown = false): BlockNode {
@@ -669,7 +669,7 @@ function secScarcity(bp: TemplateBlueprint, pal: SurfacePalette, withCountdown =
     cd.styles.base.borderRadius = pal.radius || '14px';
     children.unshift(cd);
   }
-  return makeBand('Thanh Khan Hiếm & Ưu Đãi', { color: pal.altBg }, children, { paddingY: '32px' });
+  return makeBand('Thanh Khan Hiếm & Ưu Đãi', { color: pal.altBg }, children, { paddingY: '24px' });
 }
 
 function secStats(bp: TemplateBlueprint, pal: SurfacePalette, bgColor: string): BlockNode {
@@ -678,10 +678,12 @@ function secStats(bp: TemplateBlueprint, pal: SurfacePalette, bgColor: string): 
   st.styles.base.backgroundColor = pal.darkBandBg;
   st.styles.base.color = '#ffffff';
   st.styles.base.borderRadius = pal.radius || '20px';
+  st.styles.base.paddingTop = '28px';
+  st.styles.base.paddingBottom = '28px';
   st.styles.base.borderWidth = pal.isDark ? '1px' : undefined;
   st.styles.base.borderStyle = pal.isDark ? 'solid' : undefined;
   st.styles.base.borderColor = pal.isDark ? `${bp.primaryColor}55` : undefined;
-  return makeBand('Con số chứng minh', { color: bgColor }, [st], { paddingY: '46px' });
+  return makeBand('Con số chứng minh', { color: bgColor }, [st], { paddingY: '32px' });
 }
 
 function secFeatures(bp: TemplateBlueprint, pal: SurfacePalette, bgColor: string): BlockNode {
@@ -745,6 +747,8 @@ function secProductShowcase(bp: TemplateBlueprint, pal: SurfacePalette, bgColor:
 
 function secBeforeAfter(bp: TemplateBlueprint, pal: SurfacePalette, bgColor: string): BlockNode {
   const ba = createDefaultBlock('before-after');
+  ba.styles.base.height = '350px';
+  ba.styles.mobile = { height: '230px' };
   if (bp.beforeAfter) {
     ba.props.beforeImage = bp.beforeAfter.beforeImg;
     ba.props.afterImage = bp.beforeAfter.afterImg;

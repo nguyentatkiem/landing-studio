@@ -10,8 +10,8 @@ import {
   Star,
   Zap,
 } from 'lucide-react';
-import type { BlockNode, StyleProperties, ThemeConfig } from '@landing-studio/core';
-import { stylePropertiesToCss } from './styleUtils';
+import type { BlockNode, StyleProperties, ThemeConfig, ViewportMode } from '@landing-studio/core';
+import { isDarkColor, stylePropertiesToCss } from './styleUtils';
 import { ShapeDivider } from './ShapeDivider';
 import { RichTextToolbar } from './RichTextToolbar';
 import {
@@ -48,6 +48,7 @@ interface BlockContentProps {
   node: BlockNode;
   resolvedStyles: StyleProperties;
   theme: ThemeConfig;
+  viewport?: ViewportMode;
   isEditor: boolean;
   onInlineTextChange?: (propKey: string, value: string) => void;
   onFormSubmit?: (data: Record<string, string>) => void;
@@ -105,34 +106,50 @@ function CountdownWidget({
 function AccordionWidget({
   items,
   css,
+  dark,
 }: {
   items: Array<{ question: string; answer: string }>;
   css: React.CSSProperties;
+  dark: boolean;
 }) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   return (
-    <div style={css} className="space-y-3">
+    <div style={css} className="mx-auto w-full max-w-3xl space-y-2.5">
       {items.map((item, idx) => {
         const isOpen = openIndex === idx;
         return (
           <div
             key={idx}
-            className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition"
+            className={`overflow-hidden rounded-xl border transition ${
+              dark
+                ? 'border-white/10 bg-white/[0.04] shadow-none'
+                : 'border-slate-200 bg-white shadow-xs'
+            }`}
           >
             <button
               type="button"
               onClick={() => setOpenIndex(isOpen ? null : idx)}
-              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-slate-900 hover:bg-slate-50"
+              className={`flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left text-sm font-bold transition ${
+                dark
+                  ? 'text-slate-100 hover:bg-white/[0.04]'
+                  : 'text-slate-900 hover:bg-slate-50'
+              }`}
             >
               <span>{item.question}</span>
               <ChevronDown
-                className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
-                  isOpen ? 'rotate-180' : ''
-                }`}
+                className={`h-4 w-4 shrink-0 transition-transform ${
+                  dark ? 'text-slate-400' : 'text-slate-500'
+                } ${isOpen ? 'rotate-180' : ''}`}
               />
             </button>
             {isOpen && (
-              <div className="border-t border-slate-100 px-5 py-3.5 text-sm leading-relaxed text-slate-600">
+              <div
+                className={`border-t px-5 py-3.5 text-sm leading-relaxed ${
+                  dark
+                    ? 'border-white/10 text-slate-300'
+                    : 'border-slate-100 text-slate-600'
+                }`}
+              >
                 {item.answer}
               </div>
             )}
@@ -239,6 +256,7 @@ export const BlockContent: React.FC<BlockContentProps> = ({
   node,
   resolvedStyles,
   theme,
+  viewport = 'desktop',
   isEditor,
   onInlineTextChange,
   onFormSubmit,
@@ -246,6 +264,8 @@ export const BlockContent: React.FC<BlockContentProps> = ({
 }) => {
   const [richFocused, setRichFocused] = useState(false);
   const css = stylePropertiesToCss(resolvedStyles);
+  const isMobile = viewport === 'mobile';
+  const isDarkSurface = isDarkColor(css.backgroundColor) || isDarkColor(theme.backgroundColor);
 
   switch (node.type) {
     case 'section': {
@@ -289,7 +309,7 @@ export const BlockContent: React.FC<BlockContentProps> = ({
         : [];
       return (
         <header style={css}>
-          <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-4">
+          <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-3">
             <span
               contentEditable={isEditor && !node.locked}
               suppressContentEditableWarning
@@ -297,25 +317,31 @@ export const BlockContent: React.FC<BlockContentProps> = ({
                 const next = e.currentTarget.textContent ?? '';
                 if (next !== node.props.brand) onInlineTextChange?.('brand', next);
               }}
-              className="text-lg font-extrabold tracking-tight outline-none"
+              className={`truncate font-extrabold tracking-tight outline-none ${
+                isMobile ? 'max-w-[165px] text-sm' : 'text-lg'
+              }`}
             >
               {node.props.brand || 'Brand'}
             </span>
-            <nav className="hidden items-center gap-6 text-sm font-medium opacity-85 md:flex">
-              {links.map((l, idx) => (
-                <a
-                  key={idx}
-                  href={isEditor ? undefined : l.href}
-                  className="transition hover:opacity-100"
-                >
-                  {l.label}
-                </a>
-              ))}
-            </nav>
+            {!isMobile && (
+              <nav className="hidden items-center gap-6 text-sm font-medium opacity-85 md:flex">
+                {links.map((l, idx) => (
+                  <a
+                    key={idx}
+                    href={isEditor ? undefined : l.href}
+                    className="whitespace-nowrap transition hover:opacity-100"
+                  >
+                    {l.label}
+                  </a>
+                ))}
+              </nav>
+            )}
             <a
               href={isEditor ? undefined : node.props.ctaHref || '#register'}
               style={{ backgroundColor: theme.primaryColor }}
-              className="rounded-lg px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:opacity-90"
+              className={`shrink-0 rounded-lg font-bold whitespace-nowrap text-white shadow-sm transition hover:opacity-90 ${
+                isMobile ? 'px-3 py-1.5 text-[11px]' : 'px-4 py-2 text-xs'
+              }`}
             >
               {node.props.ctaLabel || 'Bắt đầu'}
             </a>
@@ -490,7 +516,7 @@ export const BlockContent: React.FC<BlockContentProps> = ({
       const images: Array<{ src: string; caption?: string }> = Array.isArray(node.props.images)
         ? node.props.images
         : [];
-      const cols = Number(node.props.columns || 3);
+      const cols = isMobile ? 1 : viewport === 'tablet' ? 2 : Number(node.props.columns || 3);
       return (
         <div
           style={{
@@ -503,16 +529,26 @@ export const BlockContent: React.FC<BlockContentProps> = ({
           {images.map((img, i) => (
             <figure
               key={i}
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+              className={`group overflow-hidden rounded-2xl border transition duration-300 hover:-translate-y-0.5 hover:shadow-lg ${
+                isDarkSurface
+                  ? 'border-white/10 bg-white/[0.04]'
+                  : 'border-slate-200/90 bg-white shadow-sm'
+              }`}
             >
-              <img
-                src={img.src}
-                alt={img.caption || `Ảnh ${i + 1}`}
-                className="h-52 w-full object-cover"
-                loading="lazy"
-              />
+              <div className="overflow-hidden">
+                <img
+                  src={img.src}
+                  alt={img.caption || `Ảnh ${i + 1}`}
+                  className="h-48 w-full object-cover transition duration-500 group-hover:scale-105"
+                  loading="lazy"
+                />
+              </div>
               {img.caption && (
-                <figcaption className="px-3.5 py-2.5 text-xs font-medium text-slate-600">
+                <figcaption
+                  className={`px-3.5 py-2.5 text-xs font-semibold ${
+                    isDarkSurface ? 'text-slate-300' : 'text-slate-600'
+                  }`}
+                >
                   {img.caption}
                 </figcaption>
               )}
@@ -544,14 +580,18 @@ export const BlockContent: React.FC<BlockContentProps> = ({
 
     case 'icon-box': {
       const IconComp = ICON_MAP[node.props.icon || 'zap'] || Zap;
+      const darkCard = isDarkColor(css.backgroundColor) || isDarkColor(theme.backgroundColor);
       return (
-        <div style={css}>
+        <div
+          style={css}
+          className="h-full transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+        >
           <div
             style={{
-              backgroundColor: `${theme.primaryColor}18`,
+              backgroundColor: `${theme.primaryColor}20`,
               color: theme.primaryColor,
             }}
-            className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl"
+            className="mb-3.5 inline-flex h-11 w-11 items-center justify-center rounded-xl"
           >
             <IconComp className="h-5 w-5" />
           </div>
@@ -562,7 +602,8 @@ export const BlockContent: React.FC<BlockContentProps> = ({
               const next = e.currentTarget.textContent ?? '';
               if (next !== node.props.title) onInlineTextChange?.('title', next);
             }}
-            className="text-lg font-bold text-slate-900 outline-none"
+            style={{ color: darkCard ? '#f8fafc' : css.color || '#0f172a' }}
+            className="text-base font-extrabold leading-snug outline-none"
           >
             {node.props.title || 'Tính năng'}
           </h4>
@@ -573,7 +614,8 @@ export const BlockContent: React.FC<BlockContentProps> = ({
               const next = e.currentTarget.textContent ?? '';
               if (next !== node.props.description) onInlineTextChange?.('description', next);
             }}
-            className="mt-2 text-sm leading-relaxed text-slate-600 outline-none"
+            style={{ color: darkCard ? '#cbd5e1' : '#475569' }}
+            className="mt-2 text-sm leading-relaxed outline-none"
           >
             {node.props.description || 'Mô tả ngắn gọn giá trị tính năng.'}
           </p>
@@ -583,8 +625,12 @@ export const BlockContent: React.FC<BlockContentProps> = ({
 
     case 'testimonial': {
       const rating = Math.min(5, Math.max(1, Number(node.props.rating || 5)));
+      const darkCard = isDarkColor(css.backgroundColor) || isDarkColor(theme.backgroundColor);
       return (
-        <div style={css} className="flex flex-col justify-between gap-4">
+        <div
+          style={css}
+          className="flex h-full flex-col justify-between gap-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+        >
           <div>
             <div className="mb-3 flex items-center gap-0.5 text-amber-400">
               {Array.from({ length: rating }).map((_, i) => (
@@ -598,7 +644,8 @@ export const BlockContent: React.FC<BlockContentProps> = ({
                 const next = e.currentTarget.textContent ?? '';
                 if (next !== node.props.quote) onInlineTextChange?.('quote', next);
               }}
-              className="text-sm leading-relaxed text-slate-700 outline-none"
+              style={{ color: darkCard ? '#e2e8f0' : '#334155' }}
+              className="text-sm leading-relaxed outline-none"
             >
               “{node.props.quote || ''}”
             </p>
@@ -608,12 +655,22 @@ export const BlockContent: React.FC<BlockContentProps> = ({
               <img
                 src={node.props.avatar}
                 alt={node.props.author || 'Author'}
-                className="h-10 w-10 rounded-full object-cover"
+                className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-white/20"
               />
             )}
-            <div>
-              <div className="text-sm font-bold text-slate-900">{node.props.author || 'Khách hàng'}</div>
-              <div className="text-xs text-slate-500">{node.props.role || ''}</div>
+            <div className="min-w-0">
+              <div
+                style={{ color: darkCard ? '#ffffff' : '#0f172a' }}
+                className="truncate text-sm font-bold"
+              >
+                {node.props.author || 'Khách hàng'}
+              </div>
+              <div
+                style={{ color: darkCard ? '#94a3b8' : '#64748b' }}
+                className="truncate text-xs"
+              >
+                {node.props.role || ''}
+              </div>
             </div>
           </div>
         </div>
@@ -626,16 +683,20 @@ export const BlockContent: React.FC<BlockContentProps> = ({
         : [];
       return (
         <div style={css}>
-          <div className="grid grid-cols-2 gap-6 text-center md:grid-cols-4">
+          <div
+            className={`grid gap-5 text-center ${
+              isMobile ? 'grid-cols-2' : 'grid-cols-2 md:grid-cols-4'
+            }`}
+          >
             {items.map((item, i) => (
               <div key={i}>
                 <div
-                  style={{ color: theme.primaryColor }}
-                  className="text-3xl font-extrabold tracking-tight"
+                  style={{ color: theme.secondaryColor || theme.primaryColor }}
+                  className={isMobile ? 'text-2xl font-extrabold tracking-tight' : 'text-3xl font-extrabold tracking-tight'}
                 >
                   {item.value}
                 </div>
-                <div className="mt-1 text-xs font-medium opacity-80">{item.label}</div>
+                <div className="mt-1 text-xs font-medium opacity-85">{item.label}</div>
               </div>
             ))}
           </div>
@@ -647,23 +708,24 @@ export const BlockContent: React.FC<BlockContentProps> = ({
       const items: Array<{ question: string; answer: string }> = Array.isArray(node.props.items)
         ? node.props.items
         : [];
-      return <AccordionWidget items={items} css={css} />;
+      return <AccordionWidget items={items} css={css} dark={isDarkColor(theme.backgroundColor)} />;
     }
 
     case 'logo-cloud': {
       const logos: string[] = Array.isArray(node.props.logos) ? node.props.logos : [];
+      const titleText = node.props.title || node.props.heading;
       return (
         <div style={css}>
-          {node.props.title && (
+          {titleText && (
             <div className="mb-4 text-[11px] font-bold uppercase tracking-widest opacity-70">
-              {node.props.title}
+              {titleText}
             </div>
           )}
-          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
             {logos.map((logo, idx) => (
               <span
                 key={idx}
-                className="text-base font-black tracking-wider opacity-55 transition hover:opacity-90"
+                className="text-sm font-black tracking-wider opacity-65 transition hover:opacity-100 sm:text-base"
               >
                 {logo}
               </span>
@@ -788,19 +850,19 @@ export const BlockContent: React.FC<BlockContentProps> = ({
       );
 
     case 'shopee-reviews':
-      return <ShopeeReviewsWidget node={node} css={css} />;
+      return <ShopeeReviewsWidget node={node} css={css} viewport={viewport} />;
 
     case 'video-reels':
-      return <VideoReelsWidget node={node} css={css} />;
+      return <VideoReelsWidget node={node} css={css} viewport={viewport} />;
 
     case 'comparison-table':
-      return <ComparisonTableWidget node={node} css={css} theme={theme} />;
+      return <ComparisonTableWidget node={node} css={css} theme={theme} viewport={viewport} />;
 
     case 'timeline':
-      return <TimelineWidget node={node} css={css} theme={theme} />;
+      return <TimelineWidget node={node} css={css} theme={theme} viewport={viewport} />;
 
     case 'progress-bar':
-      return <ProgressBarWidget node={node} css={css} />;
+      return <ProgressBarWidget node={node} css={css} theme={theme} />;
 
     case 'tabs':
       return <TabsWidget node={node} css={css} theme={theme} />;
@@ -811,6 +873,7 @@ export const BlockContent: React.FC<BlockContentProps> = ({
           node={node}
           css={css}
           theme={theme}
+          viewport={viewport}
           isEditor={isEditor}
           onFormSubmit={onFormSubmit}
         />
@@ -822,6 +885,7 @@ export const BlockContent: React.FC<BlockContentProps> = ({
           node={node}
           css={css}
           theme={theme}
+          viewport={viewport}
           isEditor={isEditor}
         />
       );
@@ -832,6 +896,7 @@ export const BlockContent: React.FC<BlockContentProps> = ({
           node={node}
           css={css}
           theme={theme}
+          viewport={viewport}
           isEditor={isEditor}
           onFormSubmit={onFormSubmit}
         />
@@ -843,6 +908,7 @@ export const BlockContent: React.FC<BlockContentProps> = ({
           node={node}
           css={css}
           theme={theme}
+          viewport={viewport}
           isEditor={isEditor}
         />
       );
@@ -853,6 +919,7 @@ export const BlockContent: React.FC<BlockContentProps> = ({
           node={node}
           css={css}
           theme={theme}
+          viewport={viewport}
           isEditor={isEditor}
         />
       );
@@ -863,6 +930,7 @@ export const BlockContent: React.FC<BlockContentProps> = ({
           node={node}
           css={css}
           theme={theme}
+          viewport={viewport}
           isEditor={isEditor}
           onFormSubmit={onFormSubmit}
         />
@@ -874,6 +942,7 @@ export const BlockContent: React.FC<BlockContentProps> = ({
           node={node}
           css={css}
           theme={theme}
+          viewport={viewport}
           isEditor={isEditor}
           onFormSubmit={onFormSubmit}
         />

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -356,6 +356,7 @@ const EditorNodeWrapper: React.FC<BlockNodeRendererProps> = ({
         node={node}
         resolvedStyles={resolvedStyles}
         theme={theme}
+        viewport={viewport}
         isEditor={true}
         onInlineTextChange={(propKey, value) =>
           callbacks?.onInlineTextChange(node.id, propKey, value)
@@ -378,6 +379,64 @@ const EditorNodeWrapper: React.FC<BlockNodeRendererProps> = ({
   );
 };
 
+/**
+ * Proportionally scales Free-Form sections designed for 1140px (desktop) or 390px (mobile)
+ * when rendered inside narrower viewports (laptops, tablets, split modals), preventing any
+ * clipping, horizontal scroll, or squeezed stickers/images.
+ */
+const ResponsiveFreeformStage: React.FC<{
+  designWidth: number;
+  designHeight: number;
+  children: React.ReactNode;
+}> = ({ designWidth, designHeight, children }) => {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
+    const update = () => {
+      const w = el.clientWidth;
+      if (w > 0 && w < designWidth) {
+        setScale(Math.max(0.45, w / designWidth));
+      } else {
+        setScale(1);
+      }
+    };
+    update();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(update);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [designWidth]);
+
+  return (
+    <div
+      ref={hostRef}
+      className="relative mx-auto w-full overflow-hidden"
+      style={{
+        maxWidth: `${designWidth}px`,
+        height: `${Math.round(designHeight * scale)}px`,
+      }}
+    >
+      <div
+        className="relative"
+        style={{
+          width: `${designWidth}px`,
+          height: `${designHeight}px`,
+          transform: scale < 1 ? `scale(${scale})` : undefined,
+          transformOrigin: 'top left',
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+};
+
 export const BlockNodeRenderer: React.FC<BlockNodeRendererProps> = (props) => {
   const { node, viewport, theme, isEditor, onFormSubmit } = props;
 
@@ -394,22 +453,18 @@ export const BlockNodeRenderer: React.FC<BlockNodeRendererProps> = (props) => {
 
   let childrenSlot: React.ReactNode = undefined;
   if (isFreeformSection) {
+    const designW = viewport === 'mobile' ? 390 : 1140;
+    const designH = parseInt(resolvedStyles.minHeight || '540', 10) || 540;
     childrenSlot = (
-      <div
-        className="relative mx-auto w-full"
-        style={{
-          maxWidth: viewport === 'mobile' ? '390px' : '1180px',
-          minHeight: resolvedStyles.minHeight || '520px',
-        }}
-      >
+      <ResponsiveFreeformStage designWidth={designW} designHeight={designH}>
         {(node.children ?? []).map((child, idx) => (
           <FreeformItem
             key={child.id}
             node={child}
             index={idx}
             siblings={node.children ?? []}
-            sectionWidth={viewport === 'mobile' ? 390 : 1180}
-            sectionHeight={parseInt(resolvedStyles.minHeight || '520', 10) || 520}
+            sectionWidth={designW}
+            sectionHeight={designH}
             viewport={viewport}
             theme={theme}
             isEditor={false}
@@ -425,7 +480,7 @@ export const BlockNodeRenderer: React.FC<BlockNodeRendererProps> = (props) => {
             onFormSubmit={onFormSubmit}
           />
         ))}
-      </div>
+      </ResponsiveFreeformStage>
     );
   } else if (canAcceptChildren(node.type)) {
     childrenSlot = (node.children ?? []).map((child) => (
@@ -445,6 +500,7 @@ export const BlockNodeRenderer: React.FC<BlockNodeRendererProps> = (props) => {
       node={node}
       resolvedStyles={resolvedStyles}
       theme={theme}
+      viewport={viewport}
       isEditor={false}
       onFormSubmit={onFormSubmit}
       childrenSlot={childrenSlot}

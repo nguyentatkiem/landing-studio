@@ -246,20 +246,20 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
     case 'icon-box':
       return `<div class="${cls}">
   <div class="ls-icon-pill" style="background:${escapeHtml(doc.theme.primaryColor)}1a;color:${escapeHtml(doc.theme.primaryColor)}">✦</div>
-  <h4 style="margin:0 0 8px;font-size:18px;font-weight:700;color:#0f172a">${escapeHtml(node.props.title || '')}</h4>
-  <p style="margin:0;font-size:14px;line-height:1.6;color:#475569">${escapeHtml(node.props.description || '')}</p>
+  <h4 style="margin:0 0 8px;font-size:18px;font-weight:700;color:inherit">${escapeHtml(node.props.title || '')}</h4>
+  <p style="margin:0;font-size:14px;line-height:1.6;color:inherit;opacity:.8">${escapeHtml(node.props.description || '')}</p>
 </div>`;
 
     case 'testimonial': {
       const stars = '★'.repeat(Math.min(5, Math.max(1, Number(node.props.rating || 5))));
       return `<div class="${cls}">
   <div style="color:#f59e0b;font-size:16px;margin-bottom:10px">${stars}</div>
-  <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#334155">“${escapeHtml(node.props.quote || '')}”</p>
+  <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:inherit;opacity:.88">“${escapeHtml(node.props.quote || '')}”</p>
   <div style="display:flex;align-items:center;gap:12px">
     ${node.props.avatar ? `<img src="${escapeHtml(node.props.avatar)}" alt="${escapeHtml(node.props.author || '')}" style="width:40px;height:40px;border-radius:9999px;object-fit:cover" />` : ''}
     <div>
-      <div style="font-size:14px;font-weight:700;color:#0f172a">${escapeHtml(node.props.author || '')}</div>
-      <div style="font-size:12px;color:#64748b">${escapeHtml(node.props.role || '')}</div>
+      <div style="font-size:14px;font-weight:700;color:inherit">${escapeHtml(node.props.author || '')}</div>
+      <div style="font-size:12px;color:inherit;opacity:.65">${escapeHtml(node.props.role || '')}</div>
     </div>
   </div>
 </div>`;
@@ -295,11 +295,12 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
 
     case 'logo-cloud': {
       const logos: string[] = Array.isArray(node.props.logos) ? node.props.logos : [];
+      const titleText = node.props.title || node.props.heading;
       const spans = logos
-        .map((l) => `<span style="font-size:16px;font-weight:900;letter-spacing:.08em;opacity:.55">${escapeHtml(l)}</span>`)
+        .map((l) => `<span style="font-size:16px;font-weight:900;letter-spacing:.08em;opacity:.65">${escapeHtml(l)}</span>`)
         .join('');
       return `<div class="${cls}">
-  ${node.props.title ? `<div style="margin-bottom:16px;font-size:11px;font-weight:700;letter-spacing:.12em;opacity:.7">${escapeHtml(node.props.title)}</div>` : ''}
+  ${titleText ? `<div style="margin-bottom:16px;font-size:11px;font-weight:700;letter-spacing:.12em;opacity:.7">${escapeHtml(titleText)}</div>` : ''}
   <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:24px 40px">${spans}</div>
 </div>`;
     }

@@ -1,6 +1,26 @@
 import type React from 'react';
 import type { StyleProperties } from '@landing-studio/core';
 
+export function isDarkColor(color?: string): boolean {
+  if (!color || typeof color !== 'string') return false;
+  const trimmed = color.trim().toLowerCase();
+  const hexMatch = trimmed.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+  if (!hexMatch) return false;
+  let hex = hexMatch[1];
+  if (hex.length === 3) {
+    hex = hex
+      .split('')
+      .map((c) => c + c)
+      .join('');
+  }
+  const r = parseInt(hex.slice(0, 2), 16);
+  const g = parseInt(hex.slice(2, 4), 16);
+  const b = parseInt(hex.slice(4, 6), 16);
+  // Relative perceived luminance (0..255)
+  const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+  return luminance < 115;
+}
+
 export function stylePropertiesToCss(styles: StyleProperties): React.CSSProperties {
   const css: React.CSSProperties = {};
 

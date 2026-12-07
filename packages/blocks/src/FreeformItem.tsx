@@ -251,12 +251,19 @@ export const FreeformItem: React.FC<FreeformItemProps> = ({
     window.addEventListener('pointerup', onUp);
   };
 
+  const fillHeight =
+    node.type === 'image' || node.type === 'shape' || node.type === 'sticker' || node.type === 'video';
+  const itemStyles = fillHeight
+    ? { ...resolvedStyles, width: '100%', height: '100%' }
+    : { ...resolvedStyles, width: '100%' };
+
   const containerStyle: React.CSSProperties = {
     position: 'absolute',
     left: `${box.x}px`,
     top: `${box.y}px`,
     width: `${box.w}px`,
-    height: `${box.h}px`,
+    height: fillHeight ? `${box.h}px` : undefined,
+    minHeight: fillHeight ? undefined : `${box.h}px`,
     zIndex: box.zIndex ?? index + 1,
     transform: box.rotate ? `rotate(${box.rotate}deg)` : undefined,
     transformOrigin: 'center center',
@@ -265,11 +272,12 @@ export const FreeformItem: React.FC<FreeformItemProps> = ({
   if (!isEditor) {
     return (
       <div style={containerStyle}>
-        <AnimationWrapper animation={node.animation} enabled={true} className="h-full w-full">
+        <AnimationWrapper animation={node.animation} enabled={true} className={fillHeight ? 'h-full w-full' : 'w-full'}>
           <BlockContent
             node={node}
-            resolvedStyles={{ ...resolvedStyles, width: '100%', height: '100%' }}
+            resolvedStyles={itemStyles}
             theme={theme}
+            viewport={viewport}
             isEditor={false}
             onFormSubmit={onFormSubmit}
           />
@@ -372,11 +380,12 @@ export const FreeformItem: React.FC<FreeformItemProps> = ({
         </>
       )}
 
-      <div className="h-full w-full">
+      <div className={fillHeight ? 'h-full w-full' : 'w-full'}>
         <BlockContent
           node={node}
-          resolvedStyles={{ ...resolvedStyles, width: '100%', height: '100%' }}
+          resolvedStyles={itemStyles}
           theme={theme}
+          viewport={viewport}
           isEditor={true}
           onInlineTextChange={(propKey, value) => onInlineTextChange(node.id, propKey, value)}
         />

@@ -1,9 +1,23 @@
 @import "tailwindcss";
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
   body {
     font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
   }
+}
+
+/* Canvas isolation: smooth rendering & zero stray horizontal overflow */
+[data-ls-canvas="true"] {
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+}
+[data-ls-canvas="true"] img {
+  max-width: 100%;
 }
 
 /* Custom slim scrollbars for studio panels */

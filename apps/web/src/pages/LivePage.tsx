@@ -281,7 +281,7 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
         backgroundColor: page.theme.backgroundColor,
         color: page.theme.textColor,
       }}
-      className="min-h-screen"
+      className="min-h-screen overflow-x-hidden"
     >
       <ConversionWidgetsOverlay doc={page} onFormSubmit={handleFormSubmit} />
       <AiChatbotOverlay doc={page} onLeadCaptured={handleFormSubmit} />

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, CheckCircle2, Eye, Gift, Play, Star, X } from 'lucide-react';
-import type { BlockNode, ThemeConfig } from '@landing-studio/core';
+import type { BlockNode, ThemeConfig, ViewportMode } from '@landing-studio/core';
+import { isDarkColor } from './styleUtils';
 
 /* 1. BEFORE / AFTER IMAGE SLIDER */
 export const BeforeAfterWidget: React.FC<{
@@ -241,7 +242,9 @@ export const LuckySpinWidget: React.FC<{
 export const ShopeeReviewsWidget: React.FC<{
   node: BlockNode;
   css: React.CSSProperties;
-}> = ({ node, css }) => {
+  viewport?: ViewportMode;
+}> = ({ node, css, viewport = 'desktop' }) => {
+  const isMobile = viewport === 'mobile';
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
   const avg = Number(node.props.averageRating || 4.9);
   const total = Number(node.props.totalReviews || 1250);
@@ -265,8 +268,12 @@ export const ShopeeReviewsWidget: React.FC<{
   return (
     <div style={css} className="text-left text-slate-900">
       {/* Top Rating Summary */}
-      <div className="grid grid-cols-1 gap-6 rounded-2xl border border-amber-200/80 bg-amber-50/70 p-5 sm:grid-cols-12 sm:items-center">
-        <div className="text-center sm:col-span-4">
+      <div
+        className={`grid grid-cols-1 gap-5 rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 sm:p-5 ${
+          isMobile ? '' : 'sm:grid-cols-12 sm:items-center'
+        }`}
+      >
+        <div className={isMobile ? 'text-center' : 'text-center sm:col-span-4'}>
           <div className="text-4xl font-black text-rose-600">
             {avg.toFixed(1)}
             <span className="text-lg font-bold text-slate-500"> / 5</span>
@@ -281,7 +288,7 @@ export const ShopeeReviewsWidget: React.FC<{
           </div>
         </div>
 
-        <div className="space-y-1.5 sm:col-span-8">
+        <div className={isMobile ? 'space-y-1.5' : 'space-y-1.5 sm:col-span-8'}>
           {bars.map((b) => (
             <div key={b.star} className="flex items-center gap-2 text-xs">
               <span className="w-8 font-bold text-slate-700">{b.star}★</span>
@@ -361,7 +368,9 @@ export const ShopeeReviewsWidget: React.FC<{
 export const VideoReelsWidget: React.FC<{
   node: BlockNode;
   css: React.CSSProperties;
-}> = ({ node, css }) => {
+  viewport?: ViewportMode;
+}> = ({ node, css, viewport = 'desktop' }) => {
+  const isMobile = viewport === 'mobile';
   const [activeVideo, setActiveVideo] = useState<string | null>(null);
   const items: Array<{
     title: string;
@@ -372,13 +381,15 @@ export const VideoReelsWidget: React.FC<{
   }> = Array.isArray(node.props.items) ? node.props.items : [];
 
   return (
-    <div style={css}>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div style={css} className="mx-auto w-full max-w-[880px]">
+      <div className={`grid gap-4 ${isMobile ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-3'}`}>
         {items.map((item, idx) => (
           <div
             key={idx}
             onClick={() => item.videoUrl && setActiveVideo(item.videoUrl)}
-            className="group relative aspect-[9/16] cursor-pointer overflow-hidden rounded-2xl bg-slate-800 shadow-xl ring-1 ring-white/10"
+            className={`group relative cursor-pointer overflow-hidden rounded-2xl bg-slate-800 shadow-xl ring-1 ring-white/10 ${
+              isMobile ? 'h-[300px]' : 'h-[360px]'
+            }`}
           >
             <img
               src={item.poster}
@@ -428,52 +439,66 @@ export const ComparisonTableWidget: React.FC<{
   node: BlockNode;
   css: React.CSSProperties;
   theme: ThemeConfig;
-}> = ({ node, css, theme }) => {
+  viewport?: ViewportMode;
+}> = ({ node, css, theme, viewport = 'desktop' }) => {
+  const isMobile = viewport === 'mobile';
+  const dark = isDarkColor(theme.backgroundColor);
   const rows: Array<{ feature: string; us: boolean; them: boolean }> = Array.isArray(node.props.rows)
     ? node.props.rows
     : [];
 
   return (
-    <div style={css} className="overflow-hidden shadow-sm">
+    <div
+      style={{
+        ...css,
+        backgroundColor: dark ? 'rgba(255,255,255,0.03)' : css.backgroundColor || '#ffffff',
+        borderColor: dark ? 'rgba(255,255,255,0.12)' : css.borderColor || '#e2e8f0',
+      }}
+      className="mx-auto w-full max-w-4xl overflow-hidden shadow-sm"
+    >
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className={`w-full text-left ${isMobile ? 'text-xs' : 'text-sm'}`}>
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50">
-              <th className="px-5 py-4 font-bold text-slate-700">Tiêu chí so sánh</th>
+            <tr className={dark ? 'border-b border-white/10 bg-white/[0.04]' : 'border-b border-slate-200 bg-slate-50'}>
+              <th className={`font-bold ${isMobile ? 'px-3 py-3' : 'px-5 py-3.5'} ${dark ? 'text-slate-200' : 'text-slate-700'}`}>
+                Tiêu chí so sánh
+              </th>
               <th
-                style={{ backgroundColor: `${theme.primaryColor}14`, color: theme.primaryColor }}
-                className="px-5 py-4 text-center font-extrabold"
+                style={{ backgroundColor: `${theme.primaryColor}20`, color: dark ? '#ffffff' : theme.primaryColor }}
+                className={`text-center font-extrabold ${isMobile ? 'px-2.5 py-3' : 'px-5 py-3.5'}`}
               >
                 {node.props.usTitle || 'Sản phẩm của chúng tôi'}
               </th>
-              <th className="px-5 py-4 text-center font-bold text-slate-500">
+              <th className={`text-center font-bold ${isMobile ? 'px-2.5 py-3' : 'px-5 py-3.5'} ${dark ? 'text-slate-400' : 'text-slate-500'}`}>
                 {node.props.themTitle || 'Thông thường'}
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className={dark ? 'divide-y divide-white/10' : 'divide-y divide-slate-100'}>
             {rows.map((r, i) => (
-              <tr key={i} className="bg-white">
-                <td className="px-5 py-3.5 font-medium text-slate-800">{r.feature}</td>
-                <td style={{ backgroundColor: `${theme.primaryColor}08` }} className="px-5 py-3.5 text-center">
+              <tr key={i} className={dark ? 'bg-transparent' : 'bg-white'}>
+                <td className={`font-medium ${isMobile ? 'px-3 py-2.5' : 'px-5 py-3'} ${dark ? 'text-slate-200' : 'text-slate-800'}`}>
+                  {r.feature}
+                </td>
+                <td style={{ backgroundColor: `${theme.primaryColor}10` }} className={`text-center ${isMobile ? 'px-2 py-2.5' : 'px-5 py-3'}`}>
                   {r.us ? (
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                      <Check className="h-4 w-4 stroke-[3]" />
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-500">
+                      <Check className="h-3.5 w-3.5 stroke-[3]" />
                     </span>
                   ) : (
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-rose-100 text-rose-500">
-                      <X className="h-4 w-4 stroke-[3]" />
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-500/20 text-rose-400">
+                      <X className="h-3.5 w-3.5 stroke-[3]" />
                     </span>
                   )}
                 </td>
-                <td className="px-5 py-3.5 text-center">
+                <td className={`text-center ${isMobile ? 'px-2 py-2.5' : 'px-5 py-3'}`}>
                   {r.them ? (
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                      <Check className="h-4 w-4 stroke-[3]" />
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-500">
+                      <Check className="h-3.5 w-3.5 stroke-[3]" />
                     </span>
                   ) : (
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-rose-100 text-rose-500">
-                      <X className="h-4 w-4 stroke-[3]" />
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-500/20 text-rose-400">
+                      <X className="h-3.5 w-3.5 stroke-[3]" />
                     </span>
                   )}
                 </td>
@@ -486,29 +511,46 @@ export const ComparisonTableWidget: React.FC<{
   );
 };
 
-/* 6. TIMELINE / LỘ TRÌNH */
+/* 6. TIMELINE / LỘ TRÌNH (Sleek 2x2 Grid on Desktop — Compact & Executive!) */
 export const TimelineWidget: React.FC<{
   node: BlockNode;
   css: React.CSSProperties;
   theme: ThemeConfig;
-}> = ({ node, css, theme }) => {
+  viewport?: ViewportMode;
+}> = ({ node, css, theme, viewport = 'desktop' }) => {
+  const isMobile = viewport === 'mobile';
+  const dark = isDarkColor(theme.backgroundColor);
   const steps: Array<{ step: string; title: string; desc: string }> = Array.isArray(node.props.steps)
     ? node.props.steps
     : [];
 
   return (
-    <div style={css} className="space-y-4 text-left">
+    <div
+      style={css}
+      className={`grid gap-4 text-left ${isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}
+    >
       {steps.map((s, idx) => (
-        <div key={idx} className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div
+          key={idx}
+          className={`flex gap-4 rounded-2xl border p-5 transition duration-200 hover:-translate-y-0.5 ${
+            dark
+              ? 'border-white/10 bg-white/[0.04] hover:border-white/20'
+              : 'border-slate-200 bg-white shadow-xs hover:shadow-md'
+          }`}
+        >
           <div
             style={{ backgroundColor: theme.primaryColor }}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-black text-white shadow-md"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-black text-white shadow-md"
           >
             {s.step || `0${idx + 1}`}
           </div>
-          <div>
-            <h4 className="text-base font-extrabold text-slate-900">{s.title}</h4>
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">{s.desc}</p>
+          <div className="min-w-0">
+            <h4 className={`text-sm font-extrabold sm:text-base ${dark ? 'text-white' : 'text-slate-900'}`}>
+              {s.title}
+            </h4>
+            <p className={`mt-1 text-xs leading-relaxed sm:text-sm ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
+              {s.desc}
+            </p>
           </div>
         </div>
       ))}
@@ -520,20 +562,32 @@ export const TimelineWidget: React.FC<{
 export const ProgressBarWidget: React.FC<{
   node: BlockNode;
   css: React.CSSProperties;
-}> = ({ node, css }) => {
+  theme?: ThemeConfig;
+}> = ({ node, css, theme }) => {
+  const dark = isDarkColor(css.backgroundColor) || isDarkColor(theme?.backgroundColor);
   const current = Math.max(0, Number(node.props.current || 43));
   const total = Math.max(1, Number(node.props.total || 50));
   const pct = Math.min(100, Math.round((current / total) * 100));
 
   return (
-    <div style={css} className="text-left">
-      <div className="mb-2 flex items-center justify-between gap-2 text-xs font-bold text-slate-900 sm:text-sm">
+    <div
+      style={{
+        ...css,
+        backgroundColor: dark ? 'rgba(255,255,255,0.05)' : css.backgroundColor || '#ffffff',
+      }}
+      className="mx-auto w-full max-w-3xl text-left"
+    >
+      <div
+        className={`mb-2 flex items-center justify-between gap-2 text-xs font-bold sm:text-sm ${
+          dark ? 'text-white' : 'text-slate-900'
+        }`}
+      >
         <span>{node.props.label || `Đã bán ${current}/${total} suất ưu đãi`}</span>
-        <span className="shrink-0 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-extrabold text-rose-600">
+        <span className="shrink-0 rounded-full bg-rose-500/20 px-2.5 py-0.5 text-xs font-extrabold text-rose-500">
           {pct}%
         </span>
       </div>
-      <div className="h-3.5 w-full overflow-hidden rounded-full bg-rose-100">
+      <div className={`h-3 w-full overflow-hidden rounded-full ${dark ? 'bg-white/10' : 'bg-rose-100'}`}>
         <div
           style={{
             width: `${pct}%`,
@@ -552,6 +606,7 @@ export const TabsWidget: React.FC<{
   css: React.CSSProperties;
   theme: ThemeConfig;
 }> = ({ node, css, theme }) => {
+  const dark = isDarkColor(theme.backgroundColor);
   const tabs: Array<{ label: string; title: string; content: string }> = Array.isArray(node.props.tabs)
     ? node.props.tabs
     : [];
@@ -559,8 +614,15 @@ export const TabsWidget: React.FC<{
   const current = tabs[active] || tabs[0];
 
   return (
-    <div style={css} className="text-left">
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+    <div
+      style={{
+        ...css,
+        backgroundColor: dark ? 'rgba(255,255,255,0.04)' : css.backgroundColor || '#ffffff',
+        borderColor: dark ? 'rgba(255,255,255,0.12)' : css.borderColor || '#e2e8f0',
+      }}
+      className="mx-auto w-full max-w-4xl text-left"
+    >
+      <div className={`flex flex-wrap gap-2 border-b pb-3 ${dark ? 'border-white/10' : 'border-slate-200'}`}>
         {tabs.map((t, i) => (
           <button
             key={i}
@@ -568,7 +630,11 @@ export const TabsWidget: React.FC<{
             onClick={() => setActive(i)}
             style={active === i ? { backgroundColor: theme.primaryColor, color: '#ffffff' } : undefined}
             className={`rounded-xl px-4 py-2 text-xs font-bold transition sm:text-sm ${
-              active === i ? 'shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              active === i
+                ? 'shadow-md'
+                : dark
+                ? 'bg-white/[0.06] text-slate-300 hover:bg-white/[0.12]'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
             {t.label}
@@ -577,8 +643,12 @@ export const TabsWidget: React.FC<{
       </div>
       {current && (
         <div className="pt-5">
-          <h4 className="text-lg font-extrabold text-slate-900">{current.title}</h4>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">{current.content}</p>
+          <h4 className={`text-base font-extrabold sm:text-lg ${dark ? 'text-white' : 'text-slate-900'}`}>
+            {current.title}
+          </h4>
+          <p className={`mt-2 text-sm leading-relaxed ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
+            {current.content}
+          </p>
         </div>
       )}
     </div>

@@ -17,12 +17,15 @@ import {
   VN_LOCATIONS,
   type BlockNode,
   type ThemeConfig,
+  type ViewportMode,
 } from '@landing-studio/core';
+import { isDarkColor } from './styleUtils';
 
 interface Phase10WidgetProps {
   node: BlockNode;
   css: React.CSSProperties;
   theme: ThemeConfig;
+  viewport?: ViewportMode;
   isEditor: boolean;
   onFormSubmit?: (data: Record<string, string>) => void;
 }
@@ -35,9 +38,11 @@ export const ProductShowcaseWidget: React.FC<Phase10WidgetProps> = ({
   node,
   css,
   theme,
+  viewport = 'desktop',
   isEditor,
   onFormSubmit,
 }) => {
+  const isMobile = viewport === 'mobile';
   const images: string[] = Array.isArray(node.props.images) && node.props.images.length > 0
     ? node.props.images
     : ['https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=900&q=80'];
@@ -72,14 +77,14 @@ export const ProductShowcaseWidget: React.FC<Phase10WidgetProps> = ({
   };
 
   return (
-    <div style={css} className="grid grid-cols-1 gap-7 md:grid-cols-12">
+    <div style={css} className={`grid grid-cols-1 gap-6 ${isMobile ? '' : 'md:grid-cols-12'}`}>
       {/* Gallery Left */}
-      <div className="md:col-span-6">
+      <div className={isMobile ? '' : 'md:col-span-6'}>
         <div className="overflow-hidden rounded-2xl bg-slate-100">
           <img
             src={images[imgIdx] || images[0]}
             alt={node.props.title || 'Sản phẩm'}
-            className="h-80 w-full object-cover sm:h-96"
+            className={`w-full object-cover ${isMobile ? 'h-56' : 'h-72 sm:h-80'}`}
           />
         </div>
         {images.length > 1 && (
@@ -93,7 +98,7 @@ export const ProductShowcaseWidget: React.FC<Phase10WidgetProps> = ({
                   i === imgIdx ? 'border-indigo-600 ring-2 ring-indigo-500/30' : 'border-slate-200 opacity-75 hover:opacity-100'
                 }`}
               >
-                <img src={src} alt={`Ảnh ${i + 1}`} className="h-16 w-16 object-cover" />
+                <img src={src} alt={`Ảnh ${i + 1}`} className="h-14 w-14 object-cover" />
               </button>
             ))}
           </div>
@@ -101,7 +106,7 @@ export const ProductShowcaseWidget: React.FC<Phase10WidgetProps> = ({
       </div>
 
       {/* Purchase Panel Right */}
-      <div className="flex flex-col justify-between text-left md:col-span-6">
+      <div className={`flex flex-col justify-between text-left ${isMobile ? '' : 'md:col-span-6'}`}>
         <div>
           {node.props.badge && (
             <span className="inline-block rounded-full bg-rose-100 px-3 py-1 text-xs font-extrabold text-rose-600">
@@ -188,7 +193,7 @@ export const ProductShowcaseWidget: React.FC<Phase10WidgetProps> = ({
             🎉 Đặt hàng thành công ({selected.name} × {qty} — {formatVnd(total)})! Shop sẽ gọi xác nhận ngay.
           </div>
         ) : (
-          <form onSubmit={handleOrder} className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+          <form onSubmit={handleOrder} className={`mt-5 flex flex-col gap-2.5 ${isMobile ? '' : 'sm:flex-row'}`}>
             <input
               type="tel"
               required={!isEditor}
@@ -213,7 +218,9 @@ export const ProductShowcaseWidget: React.FC<Phase10WidgetProps> = ({
   );
 };
 
-export const PricingToggleWidget: React.FC<Phase10WidgetProps> = ({ node, css, theme }) => {
+export const PricingToggleWidget: React.FC<Phase10WidgetProps> = ({ node, css, theme, viewport = 'desktop' }) => {
+  const isMobile = viewport === 'mobile';
+  const dark = isDarkColor(theme.backgroundColor);
   const [yearly, setYearly] = useState(true);
   const plans: Array<{
     name: string;
@@ -227,13 +234,23 @@ export const PricingToggleWidget: React.FC<Phase10WidgetProps> = ({ node, css, t
 
   return (
     <div style={css}>
-      <div className="mb-8 flex justify-center">
-        <div className="inline-flex items-center gap-1 rounded-2xl border border-slate-200 bg-slate-100 p-1">
+      <div className="mb-7 flex justify-center">
+        <div
+          className={`inline-flex items-center gap-1 rounded-2xl border p-1 ${
+            dark ? 'border-white/15 bg-white/[0.06]' : 'border-slate-200 bg-slate-100'
+          }`}
+        >
           <button
             type="button"
             onClick={() => setYearly(false)}
             className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
-              !yearly ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+              !yearly
+                ? dark
+                  ? 'bg-white text-slate-950 shadow-sm'
+                  : 'bg-white text-slate-900 shadow-sm'
+                : dark
+                ? 'text-slate-300'
+                : 'text-slate-500'
             }`}
           >
             Thanh toán Tháng
@@ -242,7 +259,13 @@ export const PricingToggleWidget: React.FC<Phase10WidgetProps> = ({ node, css, t
             type="button"
             onClick={() => setYearly(true)}
             className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
-              yearly ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+              yearly
+                ? dark
+                  ? 'bg-white text-slate-950 shadow-sm'
+                  : 'bg-white text-slate-900 shadow-sm'
+                : dark
+                ? 'text-slate-300'
+                : 'text-slate-500'
             }`}
           >
             Thanh toán Năm
@@ -253,15 +276,17 @@ export const PricingToggleWidget: React.FC<Phase10WidgetProps> = ({ node, css, t
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <div className={`grid gap-5 ${isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-3'}`}>
         {plans.map((plan) => (
           <div
             key={plan.name}
             style={plan.featured ? { borderColor: theme.primaryColor } : undefined}
-            className={`relative flex flex-col justify-between rounded-2xl border p-6 text-left ${
+            className={`relative flex flex-col justify-between rounded-2xl border p-6 text-left transition duration-200 hover:-translate-y-0.5 ${
               plan.featured
                 ? 'bg-slate-950 text-white shadow-2xl ring-2 ring-indigo-500/30'
-                : 'border-slate-200 bg-white text-slate-900'
+                : dark
+                ? 'border-white/12 bg-white/[0.04] text-slate-100'
+                : 'border-slate-200 bg-white text-slate-900 shadow-xs'
             }`}
           >
             {plan.featured && (
@@ -274,7 +299,7 @@ export const PricingToggleWidget: React.FC<Phase10WidgetProps> = ({ node, css, t
             )}
             <div>
               <h4 className="text-lg font-extrabold">{plan.name}</h4>
-              <p className={`mt-1 text-xs ${plan.featured ? 'text-slate-400' : 'text-slate-500'}`}>
+              <p className={`mt-1 text-xs ${plan.featured || dark ? 'text-slate-400' : 'text-slate-500'}`}>
                 {plan.desc}
               </p>
               <div className="mt-4 text-3xl font-black">
@@ -296,6 +321,8 @@ export const PricingToggleWidget: React.FC<Phase10WidgetProps> = ({ node, css, t
               className={`mt-6 block rounded-xl py-2.5 text-center text-xs font-extrabold transition ${
                 plan.featured
                   ? 'text-white hover:opacity-95'
+                  : dark
+                  ? 'border border-white/15 bg-white/10 text-white hover:bg-white/20'
                   : 'border border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100'
               }`}
             >
@@ -312,9 +339,11 @@ export const OrderBumpWidget: React.FC<Phase10WidgetProps> = ({
   node,
   css,
   theme,
+  viewport = 'desktop',
   isEditor,
   onFormSubmit,
 }) => {
+  const isMobile = viewport === 'mobile';
   const basePrice = Number(node.props.basePrice || 590000);
   const addons: Array<{ id: string; title: string; price: number; originalPrice?: number; badge?: string }> =
     Array.isArray(node.props.addons) ? node.props.addons : [];
@@ -408,7 +437,7 @@ export const OrderBumpWidget: React.FC<Phase10WidgetProps> = ({
           ✓ Đã ghi nhận đơn hàng ({formatVnd(grandTotal)}). Chuyên viên sẽ gọi xác nhận ngay!
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <form onSubmit={handleSubmit} className={`mt-4 flex flex-col gap-2 ${isMobile ? '' : 'sm:flex-row'}`}>
           <input
             type="tel"
             required={!isEditor}
@@ -431,7 +460,9 @@ export const OrderBumpWidget: React.FC<Phase10WidgetProps> = ({
   );
 };
 
-export const GoogleMapWidget: React.FC<Phase10WidgetProps> = ({ node, css, theme, isEditor }) => {
+export const GoogleMapWidget: React.FC<Phase10WidgetProps> = ({ node, css, theme, viewport = 'desktop', isEditor }) => {
+  const isMobile = viewport === 'mobile';
+  const dark = isDarkColor(theme.backgroundColor);
   const address = String(node.props.address || 'Quận 1, TP. Hồ Chí Minh');
   const embedUrl = String(
     node.props.embedUrl ||
@@ -440,21 +471,30 @@ export const GoogleMapWidget: React.FC<Phase10WidgetProps> = ({ node, css, theme
   const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
   return (
-    <div style={css} className="grid grid-cols-1 gap-6 md:grid-cols-12">
-      <div className="flex flex-col justify-center space-y-3 text-left md:col-span-5">
-        <h4 className="text-xl font-black text-slate-900">{node.props.title || 'Địa Chỉ Showroom'}</h4>
-        <div className="flex items-start gap-2.5 text-xs text-slate-600">
+    <div
+      style={{
+        ...css,
+        backgroundColor: dark ? 'rgba(255,255,255,0.04)' : css.backgroundColor || '#ffffff',
+        borderColor: dark ? 'rgba(255,255,255,0.12)' : css.borderColor || '#e2e8f0',
+      }}
+      className={`grid grid-cols-1 gap-6 ${isMobile ? '' : 'md:grid-cols-12'}`}
+    >
+      <div className={`flex flex-col justify-center space-y-3 text-left ${isMobile ? '' : 'md:col-span-5'}`}>
+        <h4 className={`text-lg font-black sm:text-xl ${dark ? 'text-white' : 'text-slate-900'}`}>
+          {node.props.title || 'Địa Chỉ Showroom'}
+        </h4>
+        <div className={`flex items-start gap-2.5 text-xs ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
           <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
           <span>{address}</span>
         </div>
         {node.props.hours && (
-          <div className="flex items-center gap-2.5 text-xs text-slate-600">
-            <Clock className="h-4 w-4 shrink-0 text-indigo-500" />
+          <div className={`flex items-center gap-2.5 text-xs ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
+            <Clock className="h-4 w-4 shrink-0 text-indigo-400" />
             <span>{node.props.hours}</span>
           </div>
         )}
         {node.props.hotline && (
-          <div className="flex items-center gap-2.5 text-xs font-bold text-slate-900">
+          <div className={`flex items-center gap-2.5 text-xs font-bold ${dark ? 'text-white' : 'text-slate-900'}`}>
             <Phone className="h-4 w-4 shrink-0 text-emerald-500" />
             <span>Hotline: {node.props.hotline}</span>
           </div>
@@ -472,7 +512,11 @@ export const GoogleMapWidget: React.FC<Phase10WidgetProps> = ({ node, css, theme
         </div>
       </div>
 
-      <div className="relative h-72 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 md:col-span-7">
+      <div
+        className={`relative overflow-hidden rounded-2xl border bg-slate-100 ${
+          isMobile ? 'h-56' : 'h-68 md:col-span-7'
+        } ${dark ? 'border-white/15' : 'border-slate-200'}`}
+      >
         <iframe
           src={embedUrl}
           title={node.props.title || 'Bản đồ'}
@@ -493,7 +537,7 @@ export const MarqueeTickerWidget: React.FC<Phase10WidgetProps> = ({ node, css })
   const doubled = [...items, ...items];
 
   return (
-    <div style={css} className="overflow-hidden whitespace-nowrap">
+    <div style={css} className="w-full max-w-full overflow-hidden whitespace-nowrap">
       <div className="ls-marquee-track inline-flex items-center gap-10 text-xs font-extrabold tracking-wide uppercase">
         {doubled.map((text, idx) => (
           <span key={idx} className="inline-flex items-center gap-3">
@@ -510,9 +554,11 @@ export const VnCheckoutWidget: React.FC<Phase10WidgetProps> = ({
   node,
   css,
   theme,
+  viewport = 'desktop',
   isEditor,
   onFormSubmit,
 }) => {
+  const isMobile = viewport === 'mobile';
   const products: Array<{ name: string; price: number; originalPrice?: number }> =
     Array.isArray(node.props.products) && node.props.products.length > 0
       ? node.props.products
@@ -659,8 +705,8 @@ export const VnCheckoutWidget: React.FC<Phase10WidgetProps> = ({
           </div>
 
           {/* Step 2: Contact + Quantity */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-            <div className="sm:col-span-5">
+          <div className={`grid grid-cols-1 gap-3 ${isMobile ? '' : 'sm:grid-cols-12'}`}>
+            <div className={isMobile ? '' : 'sm:col-span-5'}>
               <label className="mb-1 block text-xs font-bold text-slate-700">Họ và tên *</label>
               <input
                 type="text"
@@ -672,7 +718,7 @@ export const VnCheckoutWidget: React.FC<Phase10WidgetProps> = ({
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500"
               />
             </div>
-            <div className="sm:col-span-5">
+            <div className={isMobile ? '' : 'sm:col-span-5'}>
               <label className="mb-1 block text-xs font-bold text-slate-700">Số điện thoại VN *</label>
               <input
                 type="tel"
@@ -684,7 +730,7 @@ export const VnCheckoutWidget: React.FC<Phase10WidgetProps> = ({
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500"
               />
             </div>
-            <div className="sm:col-span-2">
+            <div className={isMobile ? '' : 'sm:col-span-2'}>
               <label className="mb-1 block text-xs font-bold text-slate-700">SL</label>
               <input
                 type="number"
@@ -698,7 +744,7 @@ export const VnCheckoutWidget: React.FC<Phase10WidgetProps> = ({
           </div>
 
           {/* Step 3: Vietnam Cascading Address */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <div className={`grid grid-cols-1 gap-2.5 ${isMobile ? '' : 'sm:grid-cols-3'}`}>
             <div>
               <label className="mb-1 block text-xs font-bold text-slate-700">Tỉnh / Thành phố *</label>
               <select
@@ -756,7 +802,7 @@ export const VnCheckoutWidget: React.FC<Phase10WidgetProps> = ({
           </div>
 
           {/* Step 4: COD vs VietQR */}
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className={`grid gap-2.5 ${isMobile ? 'grid-cols-1' : 'grid-cols-2'}`}>
             <button
               type="button"
               onClick={() => setPaymentMethod('cod')}
@@ -824,9 +870,11 @@ export const QuizFunnelWidget: React.FC<Phase10WidgetProps> = ({
   node,
   css,
   theme,
+  viewport = 'desktop',
   isEditor,
   onFormSubmit,
 }) => {
+  const isMobile = viewport === 'mobile';
   const steps: Array<{ question: string; options: string[] }> =
     Array.isArray(node.props.steps) && node.props.steps.length > 0
       ? node.props.steps
@@ -911,7 +959,7 @@ export const QuizFunnelWidget: React.FC<Phase10WidgetProps> = ({
       ) : !isFinal ? (
         <div className="mt-6 space-y-3">
           <div className="text-base font-extrabold text-slate-900">{steps[stepIdx].question}</div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div className={`grid grid-cols-1 gap-2.5 ${isMobile ? '' : 'sm:grid-cols-2'}`}>
             {(steps[stepIdx].options || []).map((opt) => {
               const chosen = answers[stepIdx] === opt;
               return (
@@ -957,7 +1005,7 @@ export const QuizFunnelWidget: React.FC<Phase10WidgetProps> = ({
               </span>
             ))}
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className={`grid grid-cols-1 gap-3 ${isMobile ? '' : 'sm:grid-cols-2'}`}>
             <input
               type="text"
               required={!isEditor}

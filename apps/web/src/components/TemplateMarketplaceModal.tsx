@@ -181,8 +181,8 @@ export const TemplateMarketplaceModal: React.FC<TemplateMarketplaceModalProps> =
                 backgroundColor: previewDoc.theme.backgroundColor,
                 color: previewDoc.theme.textColor,
               }}
-              className={`mx-auto overflow-hidden rounded-2xl shadow-2xl ring-1 ring-slate-700 transition-all ${
-                previewVp === 'mobile' ? 'w-[390px]' : 'w-full max-w-[1160px]'
+              className={`mx-auto overflow-x-hidden rounded-2xl shadow-2xl ring-1 ring-slate-700 transition-all ${
+                previewVp === 'mobile' ? 'w-[390px] max-w-full' : 'w-full max-w-[1160px]'
               }`}
             >
               {previewDoc.root.map((node) => (

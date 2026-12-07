@@ -269,7 +269,7 @@ function makeSection(
   children: BlockNode[],
   opts?: { anchorId?: string; paddingY?: string; bottomDivider?: { type: ShapeDividerType; color: string; height: number } }
 ): BlockNode {
-  const py = opts?.paddingY || '68px';
+  const py = opts?.paddingY || '50px';
   return {
     id: createNodeId('section'),
     type: 'section',
@@ -293,10 +293,10 @@ function makeSection(
         alignItems: 'center',
       },
       mobile: {
-        paddingTop: '44px',
-        paddingBottom: '44px',
-        paddingLeft: '16px',
-        paddingRight: '16px',
+        paddingTop: '34px',
+        paddingBottom: '34px',
+        paddingLeft: '14px',
+        paddingRight: '14px',
       },
     },
     children: [
@@ -311,7 +311,7 @@ function makeSection(
             maxWidth: '1120px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '22px',
+            gap: '18px',
           },
         },
         children,
@@ -336,7 +336,7 @@ function buildHeroFromBlueprint(bp: TemplateBlueprint): BlockNode {
       styles: {
         base: {
           width: '100%',
-          minHeight: '560px',
+          minHeight: '530px',
           backgroundGradient: bp.heroGradient,
           paddingTop: '0px',
           paddingBottom: '0px',
@@ -363,33 +363,33 @@ function buildHeroFromBlueprint(bp: TemplateBlueprint): BlockNode {
             },
           },
           freeform: {
-            desktop: { x: 48, y: 66, w: 460, h: 36, rotate: 0, zIndex: 4 },
-            mobile: { x: 16, y: 28, w: 358, h: 36, rotate: 0, zIndex: 4 },
+            desktop: { x: 44, y: 48, w: 500, h: 32, rotate: 0, zIndex: 4 },
+            mobile: { x: 16, y: 22, w: 358, h: 32, rotate: 0, zIndex: 4 },
           },
         },
         {
           ...createDefaultBlock('heading'),
           props: { text: bp.heroTitle, richHtml: bp.heroRichTitle || bp.heroTitle, level: 'h1' },
           styles: {
-            base: { fontSize: '42px', fontWeight: '800', lineHeight: '1.16', color: '#ffffff', textAlign: 'left' },
-            mobile: { fontSize: '27px', textAlign: 'center' },
+            base: { fontSize: '36px', fontWeight: '800', lineHeight: '1.18', color: '#ffffff', textAlign: 'left' },
+            mobile: { fontSize: '23px', lineHeight: '1.24', textAlign: 'center' },
           },
           animation: { entrance: 'fade-up', durationMs: 600, delayMs: 0 },
           freeform: {
-            desktop: { x: 48, y: 118, w: 540, h: 124, rotate: 0, zIndex: 5 },
-            mobile: { x: 16, y: 78, w: 358, h: 96, rotate: 0, zIndex: 5 },
+            desktop: { x: 44, y: 96, w: 530, h: 146, rotate: 0, zIndex: 5 },
+            mobile: { x: 16, y: 66, w: 358, h: 112, rotate: 0, zIndex: 5 },
           },
         },
         {
           ...createDefaultBlock('text'),
           props: { text: bp.heroSubtitle },
           styles: {
-            base: { fontSize: '16px', lineHeight: '1.65', color: '#e2e8f0', textAlign: 'left' },
-            mobile: { fontSize: '14px', textAlign: 'center' },
+            base: { fontSize: '15px', lineHeight: '1.6', color: '#e2e8f0', textAlign: 'left' },
+            mobile: { fontSize: '13px', lineHeight: '1.55', textAlign: 'center' },
           },
           freeform: {
-            desktop: { x: 48, y: 256, w: 510, h: 96, rotate: 0, zIndex: 5 },
-            mobile: { x: 16, y: 186, w: 358, h: 88, rotate: 0, zIndex: 5 },
+            desktop: { x: 44, y: 256, w: 515, h: 108, rotate: 0, zIndex: 5 },
+            mobile: { x: 16, y: 194, w: 358, h: 108, rotate: 0, zIndex: 5 },
           },
         },
         {
@@ -399,20 +399,20 @@ function buildHeroFromBlueprint(bp: TemplateBlueprint): BlockNode {
             base: {
               backgroundColor: bp.secondaryColor,
               color: '#0f172a',
-              fontSize: '16px',
+              fontSize: '15px',
               fontWeight: '800',
               paddingTop: '14px',
               paddingBottom: '14px',
-              paddingLeft: '28px',
-              paddingRight: '28px',
+              paddingLeft: '26px',
+              paddingRight: '26px',
               borderRadius: '14px',
               boxShadow: '0 16px 32px -6px rgba(0,0,0,0.4)',
             },
           },
           animation: { entrance: 'zoom-in', attention: 'shine', durationMs: 500, delayMs: 180 },
           freeform: {
-            desktop: { x: 48, y: 374, w: 310, h: 56, rotate: 0, zIndex: 6 },
-            mobile: { x: 40, y: 290, w: 310, h: 54, rotate: 0, zIndex: 6 },
+            desktop: { x: 44, y: 386, w: 330, h: 52, rotate: 0, zIndex: 6 },
+            mobile: { x: 35, y: 320, w: 320, h: 48, rotate: 0, zIndex: 6 },
           },
         },
         {
@@ -423,14 +423,14 @@ function buildHeroFromBlueprint(bp: TemplateBlueprint): BlockNode {
               width: '100%',
               height: '100%',
               objectFit: 'cover',
-              borderRadius: '24px',
+              borderRadius: '22px',
               boxShadow: '0 28px 56px -14px rgba(0,0,0,0.5)',
             },
           },
           animation: { entrance: 'fade-left', durationMs: 650, delayMs: 100 },
           freeform: {
-            desktop: { x: 640, y: 74, w: 430, h: 365, rotate: -2, zIndex: 3 },
-            mobile: { x: 24, y: 374, w: 342, h: 270, rotate: 0, zIndex: 3 },
+            desktop: { x: 616, y: 64, w: 460, h: 388, rotate: -1.5, zIndex: 3 },
+            mobile: { x: 20, y: 404, w: 350, h: 270, rotate: 0, zIndex: 3 },
           },
         },
         {
@@ -444,7 +444,7 @@ function buildHeroFromBlueprint(bp: TemplateBlueprint): BlockNode {
             base: {
               backgroundColor: bp.primaryColor,
               color: '#ffffff',
-              fontSize: '21px',
+              fontSize: '19px',
               fontWeight: '800',
               borderRadius: '9999px',
               boxShadow: '0 14px 28px rgba(0,0,0,0.45)',
@@ -452,8 +452,8 @@ function buildHeroFromBlueprint(bp: TemplateBlueprint): BlockNode {
           },
           animation: { entrance: 'zoom-in', attention: 'pulse', durationMs: 500, delayMs: 260 },
           freeform: {
-            desktop: { x: 990, y: 38, w: 112, h: 112, rotate: 12, zIndex: 10 },
-            mobile: { x: 272, y: 348, w: 94, h: 94, rotate: 10, zIndex: 10 },
+            desktop: { x: 984, y: 30, w: 108, h: 108, rotate: 12, zIndex: 10 },
+            mobile: { x: 278, y: 382, w: 90, h: 90, rotate: 10, zIndex: 10 },
           },
         },
       ],
