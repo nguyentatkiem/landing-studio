@@ -108,7 +108,7 @@ const HERO_FEATURES = [
 
 const COMPARE_ROWS = [
   { label: 'Kéo thả Free-Form (x,y) + Auto-Layout + Auto-Mobile', ls: true, ladi: 'Chỉ Free-Form', wf: 'Chỉ Box-Model', code: 'Chậm' },
-  { label: 'Kho 54 Template 10 ngành chuyên sâu Tiếng Việt', ls: true, ladi: true, wf: false, code: false },
+  { label: 'Kho 104 Template 14 ngành & 10 kiến trúc thiết kế (12–13 phần)', ls: true, ladi: true, wf: false, code: false },
   { label: 'Before/After, Vòng Quay May Mắn, Shopee Reviews 4.9★', ls: true, ladi: 'Gói trả phí cao', wf: false, code: 'Tự code' },
   { label: 'Cloudflare Workers AI sinh trọn trang & viết lại Copy', ls: true, ladi: 'Giới hạn lượt', wf: 'Tính phí thêm', code: false },
   { label: 'A/B Testing 50/50 + Lead CRM + Webhook Sheets/Telegram', ls: true, ladi: true, wf: 'Cần tool ngoài', code: 'Tự build' },
@@ -120,11 +120,11 @@ const COMPARE_ROWS = [
 const HOME_FAQS = [
   {
     q: 'Tôi không biết lập trình có tự tạo được Landing Page đẹp không?',
-    a: 'Hoàn toàn được! Bạn chỉ cần chọn 1 trong 54 mẫu thiết kế sẵn theo đúng ngành nghề (hoặc để AI tự tạo), sau đó bấm trực tiếp lên chữ để sửa, kéo thả ảnh và nhấn Xuất bản. Toàn bộ quá trình chỉ mất 5–10 phút.',
+    a: 'Hoàn toàn được! Bạn chỉ cần chọn 1 trong 104 mẫu thiết kế sẵn (10 kiến trúc khác biệt hoàn toàn, đủ 12–13 phần chi tiết) theo đúng ngành nghề hoặc để AI tự tạo, sau đó bấm trực tiếp lên chữ để sửa và nhấn Xuất bản.',
   },
   {
     q: 'Tôi có thể trải nghiệm trước khi đăng ký tài khoản không?',
-    a: 'Có! Bạn có thể bấm "Thử kéo thả ngay" để vào thẳng Workspace trải nghiệm đầy đủ 54 mẫu và 30 block. Khi muốn xuất bản link công khai /p/slug, lưu Cloud D1 và thu Lead thật, bạn chỉ mất 10 giây đăng ký miễn phí.',
+    a: 'Có! Bạn có thể bấm "Thử kéo thả ngay" để vào thẳng Workspace trải nghiệm đầy đủ 104 mẫu và 37 block. Khi muốn xuất bản link công khai /p/slug, lưu Cloud D1 và thu Lead thật, bạn chỉ mất 10 giây đăng ký miễn phí.',
   },
   {
     q: 'LandingStudio có hỗ trợ gắn tên miền riêng và Tracking Pixel quảng cáo không?',
@@ -245,7 +245,7 @@ export const HomePage: React.FC = () => {
           <nav className="hidden items-center gap-7 text-xs font-semibold text-slate-300 md:flex">
             <a href="#features" className="transition hover:text-white">Tính năng</a>
             <Link to="/templates" className="transition hover:text-white">
-              Kho 54 Template
+              Kho 104 Template
             </Link>
             <a href="#compare" className="transition hover:text-white">So sánh</a>
             <a href="#pricing" className="transition hover:text-white">Bảng giá</a>
@@ -298,7 +298,7 @@ export const HomePage: React.FC = () => {
         {mobileMenuOpen && (
           <div className="space-y-2 border-t border-slate-800 bg-slate-950 px-4 py-4 md:hidden">
             <a href="#features" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-900">Tính năng</a>
-            <Link to="/templates" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-900">Kho 54 Template</Link>
+            <Link to="/templates" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-900">Kho 104 Template</Link>
             <a href="#pricing" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-900">Bảng giá</a>
             <div className="flex flex-col gap-2 pt-2">
               <Link to="/login" className="rounded-xl border border-slate-700 py-2.5 text-center text-xs font-bold text-white">Đăng nhập</Link>
@@ -313,7 +313,7 @@ export const HomePage: React.FC = () => {
         <div className="mx-auto max-w-6xl text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-bold text-indigo-300 backdrop-blur">
             <Zap className="h-3.5 w-3.5 text-amber-400" />
-            All-in-One Landing Page SaaS • 54 Template 10 Ngành • Cloudflare Edge + Workers AI
+            All-in-One Landing Page SaaS • 104 Template 14 Ngành (10 Kiến trúc) • Cloudflare Edge + Workers AI
           </div>
 
           <h1 className="mx-auto mt-6 max-w-4xl text-4xl leading-[1.12] font-black tracking-tight text-white sm:text-6xl">
@@ -326,7 +326,7 @@ export const HomePage: React.FC = () => {
 
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
             Kéo thả tự do chuẩn <strong className="text-slate-200">LadiPage × Figma</strong>, tích hợp sẵn{' '}
-            <strong className="text-slate-200">54 Template ngành Việt Nam</strong>, Vòng quay may mắn, Before/After, AI viết nội dung, A/B Testing & xuất code sạch HTML/React/Next.js.
+            <strong className="text-slate-200">104 Template ngành Việt Nam (đủ 12–13 phần)</strong>, Vòng quay may mắn, Before/After, AI viết nội dung, A/B Testing & xuất code sạch HTML/React/Next.js.
           </p>
 
           {/* Hero CTA Buttons */}
@@ -353,7 +353,7 @@ export const HomePage: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-2xl border border-slate-800 bg-slate-950 px-5 py-3.5 text-sm font-bold text-slate-300 transition hover:border-slate-600 hover:text-white"
             >
               <Eye className="h-4 w-4 text-indigo-400" />
-              Xem 54 Template
+              Xem 104 Template
             </Link>
           </div>
 
@@ -626,7 +626,7 @@ export const HomePage: React.FC = () => {
           <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
             <div>
               <span className="rounded-full bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-300">
-                KHO 54 TEMPLATE 10 LĨNH VỰC
+                KHO 104 TEMPLATE • 14 NGÀNH • 10 KIẾN TRÚC THIẾT KẾ
               </span>
               <h2 className="mt-3 text-3xl font-black text-white sm:text-4xl">
                 Chọn Ngành Nghề — Xem Trước Sống — Dùng Ngay 1 Click
@@ -639,7 +639,7 @@ export const HomePage: React.FC = () => {
               to="/templates"
               className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-extrabold text-slate-950 transition hover:bg-indigo-100"
             >
-              Mở toàn bộ 54 Template <ArrowRight className="h-4 w-4" />
+              Mở toàn bộ 104 Template <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
@@ -815,7 +815,7 @@ export const HomePage: React.FC = () => {
                 cta: 'Bắt đầu miễn phí',
                 features: [
                   'Tối đa 3 Landing Page Live (/p/slug)',
-                  'Toàn bộ 54 Template đa ngành',
+                  'Toàn bộ 104 Template đa ngành (12–13 phần)',
                   'Đủ 30 Block & 30 Section chuyển đổi',
                   'Thu tối đa 300 Leads/tháng trên Cloud D1',
                   'Xuất file HTML/CSS/JS độc lập',
@@ -966,7 +966,7 @@ export const HomePage: React.FC = () => {
             Sẵn Sàng Nhân Đôi Tỷ Lệ Chốt Đơn Ngay Hôm Nay?
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm text-slate-300">
-            Khởi tạo tài khoản miễn phí trong 10 giây — nhận ngay toàn bộ 54 Template đa ngành, Cloudflare AI Builder và hệ thống xuất bản tốc độ cao.
+            Khởi tạo tài khoản miễn phí trong 10 giây — nhận ngay toàn bộ 104 Template đa ngành (10 kiến trúc), Cloudflare AI Builder và hệ thống xuất bản tốc độ cao.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
@@ -1004,7 +1004,7 @@ export const HomePage: React.FC = () => {
             <h4 className="text-xs font-extrabold tracking-wider text-white uppercase">Sản phẩm</h4>
             <ul className="mt-3 space-y-2 text-xs text-slate-400">
               <li><a href="#features" className="hover:text-white">Visual Editor Pro</a></li>
-              <li><Link to="/templates" className="hover:text-white">Kho 54 Template</Link></li>
+              <li><Link to="/templates" className="hover:text-white">Kho 104 Template</Link></li>
               <li><a href="#pricing" className="hover:text-white">Bảng giá SaaS</a></li>
               <li><Link to="/dashboard" className="hover:text-white">Workspace Dashboard</Link></li>
             </ul>

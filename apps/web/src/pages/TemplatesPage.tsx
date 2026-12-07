@@ -15,9 +15,12 @@ import {
 } from 'lucide-react';
 import {
   createPageFromTemplate,
+  TEMPLATE_ARCHITECTURE_LABELS,
+  TEMPLATE_ARCHITECTURE_SHORT,
   TEMPLATE_CATALOG,
   TEMPLATE_CATEGORY_LABELS,
   useWorkspaceStore,
+  type TemplateArchitectureId,
   type TemplateCatalogItem,
   type TemplateId,
   type ViewportMode,
@@ -25,14 +28,6 @@ import {
 import { BlockNodeRenderer } from '@landing-studio/blocks';
 import { saasApi } from '../lib/api';
 import { ThemeToggleButton } from '../lib/uiTheme';
-
-const HERO_LAYOUT_LABELS: Record<'all' | TemplateCatalogItem['heroLayout'], string> = {
-  all: 'Tất cả bố cục Hero',
-  'freeform-sticker': '✨ Free-Form (x,y)',
-  'split-2col': 'Split 2 Cột',
-  'editorial-light': 'Editorial Sáng',
-  'dark-gradient': 'Dark Pro',
-};
 
 const HERO_LAYOUT_SHORT: Record<TemplateCatalogItem['heroLayout'], string> = {
   'freeform-sticker': 'Free-Form',
@@ -49,7 +44,7 @@ export const TemplatesPage: React.FC = () => {
   const saveProject = useWorkspaceStore((s) => s.saveProject);
 
   const [category, setCategory] = useState<'all' | TemplateCatalogItem['category']>('all');
-  const [layoutFilter, setLayoutFilter] = useState<'all' | TemplateCatalogItem['heroLayout']>('all');
+  const [archFilter, setArchFilter] = useState<'all' | TemplateArchitectureId>('all');
   const [query, setQuery] = useState('');
   const [previewId, setPreviewId] = useState<TemplateId | null>(null);
   const [previewVp, setPreviewVp] = useState<ViewportMode>('desktop');
@@ -62,14 +57,14 @@ export const TemplatesPage: React.FC = () => {
   const q = query.trim().toLowerCase();
   const filtered = TEMPLATE_CATALOG.filter((item) => {
     const matchCategory = category === 'all' || item.category === category;
-    const matchLayout = layoutFilter === 'all' || item.heroLayout === layoutFilter;
+    const matchArch = archFilter === 'all' || item.architecture === archFilter;
     const matchQuery =
       !q ||
       item.title.toLowerCase().includes(q) ||
       item.desc.toLowerCase().includes(q) ||
       item.badge.toLowerCase().includes(q) ||
       item.highlights.some((h) => h.toLowerCase().includes(q));
-    return matchCategory && matchLayout && matchQuery;
+    return matchCategory && matchArch && matchQuery;
   });
 
   const handleUseTemplate = async (templateId: TemplateId, title: string) => {
@@ -142,10 +137,10 @@ export const TemplatesPage: React.FC = () => {
       <section className="border-b border-slate-800/80 bg-gradient-to-b from-indigo-950/40 to-slate-950 px-4 py-12 sm:px-6">
         <div className="mx-auto max-w-7xl">
           <h1 className="text-3xl font-black text-white sm:text-4xl">
-            Thư Viện {TEMPLATE_CATALOG.length} Mẫu Landing Page Chuyên Sâu 10 Ngành
+            Thư Viện {TEMPLATE_CATALOG.length} Mẫu Landing Page — 14 Ngành • 10 Kiến Trúc Thiết Kế
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-400">
-            Mỗi mẫu có sẵn 8–12 khối nội dung bán hàng Tiếng Việt, hình ảnh chuẩn ngành, Form riêng và bộ chuyển đổi cao. Bấm <strong>Xem trước</strong> hoặc <strong>Dùng mẫu ngay</strong> để chỉnh sửa trực tiếp.
+          <p className="mt-2 max-w-3xl text-sm text-slate-400">
+            50+ mẫu thế hệ mới sở hữu <strong className="text-emerald-300">đủ 12–13 section chi tiết</strong>, bảng màu bề mặt & bố cục cấu trúc khác biệt hoàn toàn theo từng ngành kinh doanh (Dark Cyber, Luxury Serif, TMĐT VietQR, Clinic Y khoa, F&B, Swiss B2B...).
           </p>
 
           {/* Search & Filters */}
@@ -163,13 +158,13 @@ export const TemplatesPage: React.FC = () => {
             <div className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 md:col-span-4">
               <Layout className="h-4 w-4 shrink-0 text-slate-400" />
               <select
-                value={layoutFilter}
-                onChange={(e) => setLayoutFilter(e.target.value as 'all' | TemplateCatalogItem['heroLayout'])}
+                value={archFilter}
+                onChange={(e) => setArchFilter(e.target.value as 'all' | TemplateArchitectureId)}
                 className="w-full bg-transparent py-2.5 text-xs font-bold text-slate-200 outline-none"
               >
-                {(Object.keys(HERO_LAYOUT_LABELS) as Array<keyof typeof HERO_LAYOUT_LABELS>).map((key) => (
+                {(Object.keys(TEMPLATE_ARCHITECTURE_LABELS) as Array<keyof typeof TEMPLATE_ARCHITECTURE_LABELS>).map((key) => (
                   <option key={key} value={key} className="bg-slate-900 text-white">
-                    {HERO_LAYOUT_LABELS[key]}
+                    {TEMPLATE_ARCHITECTURE_LABELS[key]}
                   </option>
                 ))}
               </select>
@@ -201,12 +196,12 @@ export const TemplatesPage: React.FC = () => {
           <span>
             Đang hiển thị <strong className="text-white">{filtered.length}</strong> / {TEMPLATE_CATALOG.length} mẫu
           </span>
-          {(category !== 'all' || layoutFilter !== 'all' || query) && (
+          {(category !== 'all' || archFilter !== 'all' || query) && (
             <button
               type="button"
               onClick={() => {
                 setCategory('all');
-                setLayoutFilter('all');
+                setArchFilter('all');
                 setQuery('');
               }}
               className="inline-flex items-center gap-1 font-bold text-indigo-400 hover:underline"
@@ -246,9 +241,25 @@ export const TemplatesPage: React.FC = () => {
                   )}
                 </div>
                 <div className="absolute inset-x-3 bottom-2.5">
-                  <span className="mb-1 inline-block rounded bg-white/15 px-1.5 py-0.5 text-[9px] font-bold text-slate-100 uppercase backdrop-blur">
-                    {HERO_LAYOUT_SHORT[tpl.heroLayout]}
-                  </span>
+                  <div className="mb-1 flex items-center justify-between gap-1.5">
+                    <div className="flex items-center gap-1">
+                      <span className="inline-block rounded bg-white/15 px-1.5 py-0.5 text-[9px] font-bold text-slate-100 uppercase backdrop-blur">
+                        {tpl.architecture
+                          ? TEMPLATE_ARCHITECTURE_SHORT[tpl.architecture]
+                          : HERO_LAYOUT_SHORT[tpl.heroLayout]}
+                      </span>
+                      {tpl.sectionCount >= 12 && (
+                        <span className="inline-block rounded bg-emerald-500/85 px-1.5 py-0.5 text-[9px] font-extrabold text-white">
+                          {tpl.sectionCount} phần
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1 rounded-full bg-slate-950/75 px-1.5 py-0.5 backdrop-blur">
+                      <span style={{ backgroundColor: tpl.surfaceBg }} className="h-2.5 w-2.5 rounded-full ring-1 ring-white/50" />
+                      <span style={{ backgroundColor: tpl.primaryColor }} className="h-2.5 w-2.5 rounded-full ring-1 ring-white/50" />
+                      <span style={{ backgroundColor: tpl.secondaryColor }} className="h-2.5 w-2.5 rounded-full ring-1 ring-white/50" />
+                    </div>
+                  </div>
                   <h3 className="line-clamp-1 text-sm font-extrabold text-white">{tpl.title}</h3>
                 </div>
               </div>

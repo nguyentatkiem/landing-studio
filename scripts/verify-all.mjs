@@ -27,18 +27,55 @@ const exporter = loadTsBundle('packages/exporter/src/index.ts');
 
 console.log('🧪 Running LandingStudio Automated Verification Suite...');
 
-// 1. Verify all 54 Templates
-assert.equal(core.TEMPLATE_CATALOG.length, 54, 'Expected exactly 54 templates');
+// 1. Verify all 104 Templates (50 brand-new 12-13 section architectural + 53 existing + 1 blank)
+assert.equal(core.TEMPLATE_CATALOG.length, 104, 'Expected exactly 104 templates');
 const uniqueIds = new Set(core.TEMPLATE_CATALOG.map((t) => t.id));
-assert.equal(uniqueIds.size, 54, 'All 54 template IDs must be unique');
+assert.equal(uniqueIds.size, 104, 'All 104 template IDs must be unique');
+const archSet = new Set();
+let archTemplateCount = 0;
+const uniqueSurfaceBgs = new Set();
 for (const tpl of core.TEMPLATE_CATALOG) {
   const doc = core.createPageFromTemplate(tpl.id);
   assert.ok(doc && doc.id && doc.slug && doc.root.length > 0, `Template ${tpl.id} failed to synthesize`);
-  if (tpl.id !== 'blank') {
+  if (tpl.architecture) {
+    archTemplateCount++;
+    archSet.add(tpl.architecture);
+    uniqueSurfaceBgs.add(tpl.surfaceBg);
+    assert.ok(
+      doc.root.length >= 12,
+      `Phase 18 template ${tpl.id} (${tpl.architecture}) must have >= 12 sections, got ${doc.root.length}`
+    );
+  } else if (tpl.id !== 'blank') {
     assert.ok(doc.root.length >= 8, `Template ${tpl.id} should have >= 8 sections`);
   }
 }
-console.log('  ✓ 54/54 Industry Templates synthesized cleanly');
+assert.equal(archTemplateCount, 50, 'Expected exactly 50 Phase 18 architectural 12+ section templates');
+assert.equal(archSet.size, 10, 'All 10 distinct design architectures must be represented');
+assert.ok(uniqueSurfaceBgs.size >= 15, `Expected >= 15 distinct surface palettes, got ${uniqueSurfaceBgs.size}`);
+console.log(
+  `  ✓ 104/104 Industry Templates verified (${archTemplateCount} new 12-13 section templates across ${archSet.size} architectures & ${uniqueSurfaceBgs.size} unique surface palettes)`
+);
+
+// 1b. Verify AI Hydrator generates 12+ section pages across diverse inferred architectures
+const sampleAiClinic = core.buildPageFromAiCopy({
+  brand: 'Nha Khoa SmileAI',
+  primaryColor: '#0284c7',
+  badge: 'Phòng khám nha khoa chuẩn Đức',
+  heroTitle: 'Trồng Răng Implant Không Đau',
+  heroSubtitle: 'Bác sĩ CKI thực hiện',
+  ctaLabel: 'Đặt lịch khám',
+  featuresTitle: 'Ưu điểm vượt trội',
+  features: [{ title: 'A', description: 'B' }, { title: 'C', description: 'D' }, { title: 'E', description: 'F' }],
+  stats: [{ value: '10+', label: 'Năm' }, { value: '99%', label: 'Hài lòng' }, { value: '5000+', label: 'Ca' }, { value: '0đ', label: 'Khám' }],
+  pricing: [{ name: 'Gói 1', price: '1Tr', desc: 'A' }, { name: 'Gói 2', price: '2Tr', desc: 'B' }, { name: 'Gói 3', price: '3Tr', desc: 'C' }],
+  testimonials: [{ quote: 'Tốt', author: 'A', role: 'B' }],
+  faqs: [{ question: 'Q?', answer: 'A' }],
+  formTitle: 'Đăng ký',
+  formSubtitle: 'Nhận tư vấn',
+  submitText: 'Gửi ngay',
+});
+assert.ok(sampleAiClinic.root.length >= 12, `AI Hydrator page must have >= 12 sections, got ${sampleAiClinic.root.length}`);
+console.log(`  ✓ Multi-Architecture AI Hydrator verified (${sampleAiClinic.root.length} sections generated)`);
 
 // 2. Verify all 37 Atomic Blocks & 37 Starter Sections
 const ALL_BLOCK_TYPES = [

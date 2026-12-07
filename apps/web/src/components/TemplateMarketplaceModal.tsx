@@ -13,8 +13,11 @@ import {
 } from 'lucide-react';
 import {
   createPageFromTemplate,
+  TEMPLATE_ARCHITECTURE_LABELS,
+  TEMPLATE_ARCHITECTURE_SHORT,
   TEMPLATE_CATALOG,
   TEMPLATE_CATEGORY_LABELS,
+  type TemplateArchitectureId,
   type TemplateCatalogItem,
   type TemplateId,
   type ViewportMode,
@@ -26,14 +29,6 @@ interface TemplateMarketplaceModalProps {
   onClose: () => void;
   onCreate: (name: string, templateId: TemplateId) => void;
 }
-
-const HERO_LAYOUT_LABELS: Record<'all' | TemplateCatalogItem['heroLayout'], string> = {
-  all: 'Tất cả bố cục',
-  'freeform-sticker': '✨ Free-Form (x,y)',
-  'split-2col': 'Split 2 Cột',
-  'editorial-light': 'Editorial Sáng',
-  'dark-gradient': 'Dark Pro',
-};
 
 const HERO_LAYOUT_SHORT: Record<TemplateCatalogItem['heroLayout'], string> = {
   'freeform-sticker': 'Free-Form',
@@ -48,9 +43,9 @@ export const TemplateMarketplaceModal: React.FC<TemplateMarketplaceModalProps> =
   onCreate,
 }) => {
   const [category, setCategory] = useState<'all' | TemplateCatalogItem['category']>('all');
-  const [layoutFilter, setLayoutFilter] = useState<'all' | TemplateCatalogItem['heroLayout']>('all');
+  const [archFilter, setArchFilter] = useState<'all' | TemplateArchitectureId>('all');
   const [query, setQuery] = useState('');
-  const [selectedId, setSelectedId] = useState<TemplateId>('skincare-beauty');
+  const [selectedId, setSelectedId] = useState<TemplateId>('organic-farm-food');
   const [customName, setCustomName] = useState('');
   const [previewId, setPreviewId] = useState<TemplateId | null>(null);
   const [previewVp, setPreviewVp] = useState<ViewportMode>('desktop');
@@ -65,7 +60,7 @@ export const TemplateMarketplaceModal: React.FC<TemplateMarketplaceModalProps> =
   const q = query.trim().toLowerCase();
   const filtered = TEMPLATE_CATALOG.filter((item) => {
     const matchCategory = category === 'all' || item.category === category;
-    const matchLayout = layoutFilter === 'all' || item.heroLayout === layoutFilter;
+    const matchArch = archFilter === 'all' || item.architecture === archFilter;
     const matchQuery =
       !q ||
       item.title.toLowerCase().includes(q) ||
@@ -73,7 +68,7 @@ export const TemplateMarketplaceModal: React.FC<TemplateMarketplaceModalProps> =
       item.badge.toLowerCase().includes(q) ||
       item.id.toLowerCase().includes(q) ||
       item.highlights.some((h) => h.toLowerCase().includes(q));
-    return matchCategory && matchLayout && matchQuery;
+    return matchCategory && matchArch && matchQuery;
   });
 
   const selectedItem = TEMPLATE_CATALOG.find((t) => t.id === selectedId);
@@ -97,7 +92,7 @@ export const TemplateMarketplaceModal: React.FC<TemplateMarketplaceModalProps> =
                 onClick={() => setPreviewId(null)}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-slate-800"
               >
-                <ArrowLeft className="h-3.5 w-3.5" /> Quay lại kho 54 mẫu
+                <ArrowLeft className="h-3.5 w-3.5" /> Quay lại kho {TEMPLATE_CATALOG.length} mẫu
               </button>
               <span className="text-sm font-extrabold text-white">
                 Xem trước trực tiếp: {previewDoc?.name}
@@ -119,11 +114,11 @@ export const TemplateMarketplaceModal: React.FC<TemplateMarketplaceModalProps> =
                     Kho {TEMPLATE_CATALOG.length} Template Đa Ngành Chuyên Sâu
                   </h2>
                   <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300 ring-1 ring-emerald-500/30">
-                    10 LĨNH VỰC
+                    14 NGÀNH • 10 KIẾN TRÚC • ĐỦ 12–13 PHẦN
                   </span>
                 </div>
                 <p className="text-xs text-slate-400">
-                  Mỗi mẫu có nội dung bán hàng chuẩn ngành, ảnh thực tế, bộ màu & Form riêng — Xem trước Desktop/Mobile & dùng ngay 1 click
+                  Mỗi mẫu sở hữu kiến trúc cấu trúc riêng, bảng màu bề mặt độc bản & 12–13 section chi tiết — Xem trước Desktop/Mobile & dùng ngay 1 click
                 </p>
               </div>
             </div>
@@ -228,13 +223,13 @@ export const TemplateMarketplaceModal: React.FC<TemplateMarketplaceModalProps> =
                 <div className="flex items-center gap-1 overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-1 md:col-span-3">
                   <Layout className="ml-1.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
                   <select
-                    value={layoutFilter}
-                    onChange={(e) => setLayoutFilter(e.target.value as 'all' | TemplateCatalogItem['heroLayout'])}
+                    value={archFilter}
+                    onChange={(e) => setArchFilter(e.target.value as 'all' | TemplateArchitectureId)}
                     className="w-full bg-transparent pr-2 text-xs font-semibold text-slate-200 outline-none"
                   >
-                    {(Object.keys(HERO_LAYOUT_LABELS) as Array<keyof typeof HERO_LAYOUT_LABELS>).map((key) => (
+                    {(Object.keys(TEMPLATE_ARCHITECTURE_LABELS) as Array<keyof typeof TEMPLATE_ARCHITECTURE_LABELS>).map((key) => (
                       <option key={key} value={key} className="bg-slate-900 text-white">
-                        {HERO_LAYOUT_LABELS[key]}
+                        {TEMPLATE_ARCHITECTURE_LABELS[key]}
                       </option>
                     ))}
                   </select>
@@ -274,12 +269,12 @@ export const TemplateMarketplaceModal: React.FC<TemplateMarketplaceModalProps> =
                     type="button"
                     onClick={() => {
                       setCategory('all');
-                      setLayoutFilter('all');
+                      setArchFilter('all');
                       setQuery('');
                     }}
                     className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-500"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" /> Hiển thị lại toàn bộ 54 mẫu
+                    <RotateCcw className="h-3.5 w-3.5" /> Hiển thị lại toàn bộ {TEMPLATE_CATALOG.length} mẫu
                   </button>
                 </div>
               ) : (
@@ -334,11 +329,27 @@ export const TemplateMarketplaceModal: React.FC<TemplateMarketplaceModalProps> =
                             )}
                           </div>
 
-                          {/* Bottom Row: Layout Style + Title */}
+                          {/* Bottom Row: Architecture + Section Count + Palette Swatches + Title */}
                           <div className="absolute inset-x-3 bottom-2.5">
-                            <span className="mb-1 inline-block rounded bg-white/15 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-slate-100 uppercase backdrop-blur">
-                              {HERO_LAYOUT_SHORT[tpl.heroLayout]}
-                            </span>
+                            <div className="mb-1 flex items-center justify-between gap-1.5">
+                              <div className="flex items-center gap-1">
+                                <span className="inline-block rounded bg-white/15 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-slate-100 uppercase backdrop-blur">
+                                  {tpl.architecture
+                                    ? TEMPLATE_ARCHITECTURE_SHORT[tpl.architecture]
+                                    : HERO_LAYOUT_SHORT[tpl.heroLayout]}
+                                </span>
+                                {tpl.sectionCount >= 12 && (
+                                  <span className="inline-block rounded bg-emerald-500/85 px-1.5 py-0.5 text-[9px] font-extrabold text-white">
+                                    {tpl.sectionCount} phần
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-1 rounded-full bg-slate-950/75 px-1.5 py-0.5 backdrop-blur" title={`Bảng màu: ${tpl.surfaceBg} / ${tpl.primaryColor} / ${tpl.secondaryColor}`}>
+                                <span style={{ backgroundColor: tpl.surfaceBg }} className="h-2.5 w-2.5 rounded-full ring-1 ring-white/50" />
+                                <span style={{ backgroundColor: tpl.primaryColor }} className="h-2.5 w-2.5 rounded-full ring-1 ring-white/50" />
+                                <span style={{ backgroundColor: tpl.secondaryColor }} className="h-2.5 w-2.5 rounded-full ring-1 ring-white/50" />
+                              </div>
+                            </div>
                             <h3 className="line-clamp-1 text-sm font-extrabold text-white drop-shadow">
                               {tpl.title}
                             </h3>

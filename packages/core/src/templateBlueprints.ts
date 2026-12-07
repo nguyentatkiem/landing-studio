@@ -1,30 +1,93 @@
 import { createNodeId, slugify } from './tree';
 import type { BlockNode, PageDocument, ShapeDividerType, ThemeConfig } from './types';
 import { createDefaultBlock, DEFAULT_THEME } from './templates';
+import { DEFAULT_PALETTE_BY_ARCH, synthesizeArchitecturalPage } from './templateArchitectures';
+
+export type TemplateArchitectureId =
+  | 'ecom-direct-checkout'
+  | 'luxury-editorial-serif'
+  | 'dark-cyber-saas'
+  | 'clinic-trust-medical'
+  | 'fnb-hospitality-warm'
+  | 'education-cohort-funnel'
+  | 'b2b-swiss-minimal'
+  | 'flash-gamified-viral'
+  | 'local-service-geo'
+  | 'event-creator-bold';
+
+export const TEMPLATE_ARCHITECTURE_LABELS: Record<'all' | TemplateArchitectureId, string> = {
+  all: 'Tất cả 10 kiến trúc thiết kế',
+  'ecom-direct-checkout': '🛒 TMĐT Chốt Đơn VN (13 phần)',
+  'luxury-editorial-serif': '✨ Luxury Editorial Serif (13 phần)',
+  'dark-cyber-saas': '⚡ Dark Cyber / SaaS (13 phần)',
+  'clinic-trust-medical': '🏥 Y Tế & Clinic Chuẩn (13 phần)',
+  'fnb-hospitality-warm': '🍽️ F&B & Lưu Trú Ấm Áp (13 phần)',
+  'education-cohort-funnel': '🎓 Giáo Dục Cohort (13 phần)',
+  'b2b-swiss-minimal': '📐 B2B Swiss Minimal (13 phần)',
+  'flash-gamified-viral': '🎰 Viral Flash Sale (12 phần)',
+  'local-service-geo': '📍 Dịch Vụ Địa Phương DTR (13 phần)',
+  'event-creator-bold': '🔥 Sự Kiện & Thể Thao (13 phần)',
+};
+
+export const TEMPLATE_ARCHITECTURE_SHORT: Record<TemplateArchitectureId, string> = {
+  'ecom-direct-checkout': 'TMĐT Chốt Đơn',
+  'luxury-editorial-serif': 'Luxury Serif',
+  'dark-cyber-saas': 'Dark Cyber',
+  'clinic-trust-medical': 'Clinic Y Khoa',
+  'fnb-hospitality-warm': 'F&B Ấm Áp',
+  'education-cohort-funnel': 'Giáo Dục Cohort',
+  'b2b-swiss-minimal': 'Swiss B2B',
+  'flash-gamified-viral': 'Flash Viral',
+  'local-service-geo': 'Local DTR',
+  'event-creator-bold': 'Event Bold',
+};
+
+export interface SurfacePalette {
+  pageBg: string;
+  altBg: string;
+  cardBg: string;
+  cardBorder: string;
+  darkBandBg: string;
+  textColor: string;
+  mutedColor: string;
+  accentSoftBg: string;
+  isDark?: boolean;
+  radius?: string;
+  borderWidth?: string;
+  navbarStyle?: 'dark' | 'light' | 'brand' | 'transparent-dark';
+}
 
 export type TemplateCategoryId =
   | 'ecommerce'
+  | 'home-living'
   | 'beauty'
+  | 'healthcare'
   | 'education'
   | 'realestate'
   | 'fnb'
   | 'travel'
   | 'auto-tech'
   | 'b2b'
+  | 'finance-legal'
+  | 'services-logistics'
   | 'events'
   | 'personal';
 
 export const TEMPLATE_CATEGORY_LABELS: Record<'all' | TemplateCategoryId, string> = {
-  all: 'Tất cả (54)',
-  ecommerce: 'TMĐT & Bán lẻ (8)',
-  beauty: 'Làm đẹp & Y tế (7)',
-  education: 'Giáo dục & Coaching (6)',
-  realestate: 'BĐS & Nội thất (6)',
-  fnb: 'Ẩm thực & F&B (5)',
-  travel: 'Du lịch & Resort (4)',
-  'auto-tech': 'Ô tô & Công nghệ (4)',
-  b2b: 'SaaS & Doanh nghiệp (6)',
-  events: 'Sự kiện & Cưới hỏi (4)',
+  all: 'Tất cả (104)',
+  ecommerce: 'TMĐT, Thời trang & Quà tặng (15)',
+  'home-living': 'Gia dụng, Nội thất & Sức khỏe (5)',
+  beauty: 'Làm đẹp, Spa & Thẩm mỹ (9)',
+  healthcare: 'Y tế, Phòng khám & Bệnh viện (4)',
+  education: 'Giáo dục, Kỹ năng & Đầu tư (11)',
+  realestate: 'BĐS, Kho xưởng & Xây dựng (9)',
+  fnb: 'Ẩm thực, F&B & Nhượng quyền (11)',
+  travel: 'Du lịch, Homestay & Visa (6)',
+  'auto-tech': 'Ô tô, Xe máy & Gaming (8)',
+  b2b: 'SaaS, AI & Công nghiệp B2B (12)',
+  'finance-legal': 'Tài chính & Ngân hàng (1)',
+  'services-logistics': 'Dịch vụ Gia đình & Logistics (3)',
+  events: 'Sự kiện, Thể thao & Cưới (6)',
   personal: 'Cá nhân & Tuyển dụng (4)',
 };
 
@@ -40,11 +103,67 @@ export interface TemplateBlueprint {
   primaryColor: string;
   secondaryColor: string;
   pageBg?: string;
+  architecture?: TemplateArchitectureId;
+  surfacePalette?: Partial<SurfacePalette>;
   heroLayout: 'dark-gradient' | 'split-2col' | 'freeform-sticker' | 'editorial-light';
   heroGradient: string;
   heroImage: string;
   dividerType?: ShapeDividerType;
   navLinks: Array<{ label: string; href: string }>;
+  marqueeItems?: string[];
+  logoCloud?: { heading: string; logos: string[] };
+  productShowcase?: {
+    badge: string;
+    title: string;
+    rating: number;
+    soldCount: number;
+    images: string[];
+    variants: Array<{ name: string; price: number; originalPrice: number; tag?: string }>;
+    ctaText: string;
+  };
+  orderBump?: {
+    heading: string;
+    baseProductName: string;
+    basePrice: number;
+    addons: Array<{ id: string; title: string; price: number; originalPrice: number; badge?: string }>;
+    submitText: string;
+  };
+  pricingToggle?: {
+    heading: string;
+    yearlyDiscountLabel: string;
+    plans: Array<{
+      name: string;
+      monthlyPrice: string;
+      yearlyPrice: string;
+      desc: string;
+      features: string[];
+      cta: string;
+      featured?: boolean;
+    }>;
+  };
+  quizFunnel?: {
+    badge: string;
+    heading: string;
+    steps: Array<{ question: string; options: string[] }>;
+    finalTitle: string;
+    submitText: string;
+    successMessage: string;
+  };
+  googleMap?: {
+    title: string;
+    address: string;
+    hotline: string;
+    hours: string;
+    embedUrl?: string;
+  };
+  vnCheckout?: {
+    heading: string;
+    subtitle: string;
+    freeShipThreshold?: number;
+    shippingFee?: number;
+    products: Array<{ name: string; price: number; originalPrice?: number }>;
+    submitText: string;
+  };
   heroBadge: string;
   heroTitle: string;
   heroRichTitle?: string;
@@ -97,12 +216,34 @@ export interface TemplateCatalogItem {
   category: TemplateCategoryId;
   heroImage: string;
   primaryColor: string;
+  secondaryColor: string;
+  surfaceBg: string;
+  fontFamily: string;
   heroGradient: string;
   heroLayout: TemplateBlueprint['heroLayout'];
+  architecture?: TemplateArchitectureId;
+  sectionCount: number;
   highlights: string[];
 }
 
 export function blueprintToCatalogItem(bp: TemplateBlueprint): TemplateCatalogItem {
+  const archPal = bp.architecture ? DEFAULT_PALETTE_BY_ARCH[bp.architecture] : undefined;
+  const surfaceBg = bp.surfacePalette?.pageBg || bp.pageBg || archPal?.pageBg || '#ffffff';
+  const sectionCount = bp.architecture
+    ? bp.architecture === 'flash-gamified-viral'
+      ? 12
+      : 13
+    : 8 +
+      (bp.scarcity ? 1 : 0) +
+      (bp.beforeAfter ? 1 : 0) +
+      (bp.videoReels ? 1 : 0) +
+      (bp.gallery ? 1 : 0) +
+      (bp.comparison ? 1 : 0) +
+      (bp.timeline ? 1 : 0) +
+      (bp.tabs ? 1 : 0) +
+      (bp.pricing ? 1 : 0) +
+      (bp.luckySpin ? 1 : 0);
+
   return {
     id: bp.id,
     title: bp.title,
@@ -111,8 +252,13 @@ export function blueprintToCatalogItem(bp: TemplateBlueprint): TemplateCatalogIt
     category: bp.category,
     heroImage: bp.heroImage,
     primaryColor: bp.primaryColor,
+    secondaryColor: bp.secondaryColor,
+    surfaceBg,
+    fontFamily: bp.fontFamily,
     heroGradient: bp.heroGradient,
     heroLayout: bp.heroLayout,
+    architecture: bp.architecture,
+    sectionCount,
     highlights: bp.highlights,
   };
 }
@@ -516,6 +662,9 @@ function buildHeroFromBlueprint(bp: TemplateBlueprint): BlockNode {
 }
 
 export function synthesizeTemplatePage(bp: TemplateBlueprint, customName?: string): PageDocument {
+  if (bp.architecture) {
+    return synthesizeArchitecturalPage(bp, customName);
+  }
   const now = new Date().toISOString();
   const name = customName?.trim() || bp.title;
   const pageBg = bp.pageBg || '#ffffff';

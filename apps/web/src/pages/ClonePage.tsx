@@ -94,7 +94,7 @@ export const ClonePage: React.FC = () => {
           to="/templates"
           className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white"
         >
-          <ArrowLeft className="h-4 w-4" /> Xem Kho 54 Template
+          <ArrowLeft className="h-4 w-4" /> Xem Kho 104 Template
         </Link>
       </div>
     );

@@ -118,6 +118,22 @@ Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engin
   - Hỗ trợ 8 loại node: `Điều kiện nhánh (If)`, `Workers AI chấm điểm Lead Hot/Warm`, `Chuyển trạng thái CRM`, `Gắn ghi chú CRM`, `Cảnh báo Telegram Sales`, `Gửi Email Resend tự động`, `Gửi Zalo OA ZNS`, `Gọi HTTP Webhook`.
   - Kèm 4 mẫu Workflow sẵn dùng, nút **Chạy thử ngay (Test Run)** xem log từng bước và **Lịch sử chạy Workflow (Execution Logs)** lưu trên D1.
 
+### Giai đoạn 18 — Hệ Thống 10 Kiến Trúc Thiết Kế Độc Bản & 50 Mẫu Mới Đủ 12–13 Phần (Tổng 104 Template • 14 Ngành)
+- **Động cơ Đa Kiến Trúc (`packages/core/src/templateArchitectures.ts`)**: Xây dựng **10 kiến trúc bố cục hoàn toàn khác nhau về cấu trúc & hệ thống bề mặt màu sắc (`SurfacePalette`)** — không còn tình trạng lặp lại màu sắc hay thứ tự section:
+  1. `ecom-direct-checkout` (TMĐT Chốt Đơn VN 13 phần: Marquee → Hero → Khan hiếm → Chọn biến thể → Reels → Order Bump → Shopee Reviews → VN Checkout VietQR)
+  2. `luxury-editorial-serif` (Luxury Serif 13 phần: Editorial → Báo chí → Heritage → Gallery → Tabs → Timeline → VIP Quiz → Showroom Map)
+  3. `dark-cyber-saas` (Full Dark Cyber Neon 13 phần: Nền tối toàn trang + Pricing Toggle Tháng/Năm + Comparison Matrix)
+  4. `clinic-trust-medical` (Y Tế & Thẩm Mỹ Chuẩn Clinic 13 phần: Before/After + Phác đồ + Sàng lọc Quiz + Bản đồ Phòng khám)
+  5. `fnb-hospitality-warm` (F&B & Lưu Trú Ấm Áp 13 phần: Free-Form Sticker + Gallery + Menu Tabs + Vòng quay Voucher + Map)
+  6. `education-cohort-funnel` (Giáo Dục Cohort 13 phần: Khan hiếm chỗ + Lộ trình 4 chặng + Video học viên + Bảng học phí)
+  7. `b2b-swiss-minimal` (B2B Swiss Tương Phản Cao 13 phần: Viền sắc nét 2px + Ma trận năng lực + Quiz đánh giá nhu cầu)
+  8. `flash-gamified-viral` (Viral Flash Sale 12 phần: Countdown + Sticker + Lucky Spin + Order Bump + VN Checkout)
+  9. `local-service-geo` (Dịch Vụ Địa Phương DTR 13 phần: Tự động chèn tỉnh/TP `{{city}}` + Before/After + Quiz báo giá + Map)
+  10. `event-creator-bold` (Sự Kiện & Thể Thao Nổi Bật 13 phần: Marquee + Countdown + Lịch trình + Hạng vé + Nhà tài trợ)
+- **50 Mẫu Mới Hoàn Toàn (Tổng 104 Template trên 14 ngành kinh doanh)** chia gọn 3 file code-splitting (`templateDataPart3.ts`, `templateDataPart4.ts`, `templateDataPart5.ts`) với **38 bảng màu bề mặt độc lập** & **đủ 12–13 section chi tiết** cho từng mẫu (Nông sản hữu cơ, Cà phê rang mộc, Kim cương GIA, Kính mắt Nhật, Đồng hồ Thụy Sĩ, Nệm 100 đêm, Máy lọc Ion kiềm, Ghế Massage 5D, Matcha Uji, Yến Sào, Xe đẩy Mẹ Bé, PC Gaming RTX, Bàn nâng hạ Công thái học, Đồ Camping, Tiệm Nail Hàn, Đông Y Cột sống, Nhi khoa Vắc-xin, BV Thẩm mỹ, BV Mắt SMILE, Da liễu Trị mụn, Lái xe B1/B2, Học viện Piano, Pha chế Mở quán, Bootcamp UI/UX, Đầu tư Chứng khoán, Shophouse, Kho xưởng KCN, Nhà thông minh, Hồ cá Koi, Vệ sinh Máy lạnh, Chuyển nhà, Logistics XNK, Nhà máy OEM Mỹ phẩm, Xưởng In Bao bì, Nhà hàng Hải sản, Nhượng quyền Trà sữa, Hầm rượu Steakhouse, Ẩm thực Chay Thiền, Farmstay Đà Lạt, Visa Mỹ/Úc/Âu, Thuê xe tự lái, Ô tô lướt 176 điểm, Xe PKL, AI Agent SaaS, HRM Tính lương, POS Đa kênh, An ninh mạng SOC, Thẻ tín dụng Hoàn 10%, Sân Pickleball, Giải chạy Marathon).
+- **Nâng cấp AI Multi-Architecture Hydrator (`aiHydrator.ts`)**: Trang do AI tự tạo giờ tự suy luận kiến trúc & bảng màu phù hợp ngành (Clinic / Luxury / F&B / Education / E-Com / Dark Cyber SaaS) với đầy đủ **13 section**.
+- **Marketplace UI nâng cấp**: Bộ lọc 10 kiến trúc thiết kế, bộ lọc 14 ngành, chấm tròn bảng màu 3 tông (`Surface / Primary / Accent`) & huy hiệu số phần (`12–13 phần`) trên từng thẻ mẫu.
+
 ## Cấu hình Secret Vận Hành Thực Tế (Tùy chọn khi mở bán)
 
 ```bash

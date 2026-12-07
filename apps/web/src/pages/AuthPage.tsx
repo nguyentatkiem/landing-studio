@@ -170,7 +170,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode }) => {
           </h1>
 
           <p className="mt-4 text-sm leading-relaxed text-slate-300">
-            Chỉ một tài khoản duy nhất để truy cập trọn bộ 54 Template đa ngành, trình kéo thả Free-Form (x,y), A/B Testing, Lead CRM và xuất bản tốc độ biên toàn cầu.
+            Chỉ một tài khoản duy nhất để truy cập trọn bộ 104 Template đa ngành (10 kiến trúc thiết kế), trình kéo thả Free-Form (x,y), A/B Testing, Lead CRM và xuất bản tốc độ biên toàn cầu.
           </p>
 
           <div className="mt-8 grid grid-cols-2 gap-3">
@@ -281,7 +281,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode }) => {
             <p className="mt-1.5 text-xs text-slate-400">
               {mode === 'login'
                 ? 'Đăng nhập để đồng bộ toàn bộ dự án, Leads CRM và kho Media trên Cloudflare D1.'
-                : 'Chỉ mất 10 giây — nhận ngay 54 Template đa ngành & xuất bản link công khai miễn phí.'}
+                : 'Chỉ mất 10 giây — nhận ngay 104 Template đa ngành (12–13 phần) & xuất bản link công khai miễn phí.'}
             </p>
           </div>
 

@@ -4,24 +4,38 @@ import { createDefaultBlock, type StarterSectionPreset } from './templates';
 import {
   blueprintToCatalogItem,
   synthesizeTemplatePage,
+  TEMPLATE_ARCHITECTURE_LABELS,
+  TEMPLATE_ARCHITECTURE_SHORT,
   TEMPLATE_CATEGORY_LABELS,
+  type SurfacePalette,
+  type TemplateArchitectureId,
   type TemplateBlueprint,
   type TemplateCatalogItem,
   type TemplateCategoryId,
 } from './templateBlueprints';
 import { TEMPLATES_PART_1 } from './templateDataPart1';
 import { TEMPLATES_PART_2 } from './templateDataPart2';
+import { TEMPLATES_PART_3 } from './templateDataPart3';
+import { TEMPLATES_PART_4 } from './templateDataPart4';
+import { TEMPLATES_PART_5 } from './templateDataPart5';
 
 export {
+  TEMPLATE_ARCHITECTURE_LABELS,
+  TEMPLATE_ARCHITECTURE_SHORT,
   TEMPLATE_CATEGORY_LABELS,
   blueprintToCatalogItem,
   synthesizeTemplatePage,
+  type SurfacePalette,
+  type TemplateArchitectureId,
   type TemplateBlueprint,
   type TemplateCatalogItem,
   type TemplateCategoryId,
 };
 
 export const ALL_TEMPLATE_BLUEPRINTS: TemplateBlueprint[] = [
+  ...TEMPLATES_PART_3,
+  ...TEMPLATES_PART_4,
+  ...TEMPLATES_PART_5,
   ...TEMPLATES_PART_1,
   ...TEMPLATES_PART_2,
 ];
@@ -29,14 +43,18 @@ export const ALL_TEMPLATE_BLUEPRINTS: TemplateBlueprint[] = [
 const BLANK_CATALOG_ITEM: TemplateCatalogItem = {
   id: 'blank',
   title: 'Trang Trắng (Blank Canvas)',
-  desc: 'Tự do sáng tạo từ con số 0 với kho 30 Pre-built Sections, 30 Block lõi & Free-Form (x,y).',
+  desc: 'Tự do sáng tạo từ con số 0 với kho 37 Pre-built Sections, 37 Block lõi & Free-Form (x,y).',
   badge: 'Tự do 100%',
   category: 'personal',
   heroImage: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1000&q=80',
   primaryColor: '#475569',
+  secondaryColor: '#94a3b8',
+  surfaceBg: '#ffffff',
+  fontFamily: 'Be Vietnam Pro',
   heroGradient: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
   heroLayout: 'editorial-light',
-  highlights: ['Auto-Layout', 'Free-Form (x,y)', '30 Block & 30 Section'],
+  sectionCount: 1,
+  highlights: ['Auto-Layout', 'Free-Form (x,y)', '37 Block & 37 Section'],
 };
 
 export const TEMPLATE_CATALOG: TemplateCatalogItem[] = [
