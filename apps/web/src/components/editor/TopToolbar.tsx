@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useEditorStore, type ViewportMode } from '@landing-studio/core';
 import { evaluatePageAudit } from './PageAuditModal';
+import { ThemeToggleButton } from '../../lib/uiTheme';
 
 interface TopToolbarProps {
   lastAutoSavedAt: string | null;
@@ -175,6 +176,8 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
 
       {/* Right: Audit, Brand Kit, Marketing, A/B, Preview, Export, QR, Save, Publish */}
       <div className="flex items-center gap-1.5">
+        <ThemeToggleButton compact />
+
         <button
           type="button"
           onClick={onOpenAudit}

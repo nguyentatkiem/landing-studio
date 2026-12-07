@@ -111,6 +111,13 @@ Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engin
 - **Shareable Template Clone Link (`/clone/:slug`)**: Gửi link chia sẻ để khách hàng/học viên nhân bản nguyên mẫu vào Workspace chỉ với 1 click.
 - **Bộ Kiểm Thử Tự Động (`pnpm test`)**: Kiểm chứng 54 Templates, 37 Blocks, 37 Sections, DTR, VN Checkout & 3 trình xuất mã nguồn.
 
+### Giai đoạn 17 — Đại Nâng Cấp: Giao Diện Sáng / Tối, Trung Tâm Chiến Dịch & Visual Automation Workflows
+- **Hệ thống Giao diện Sáng / Tối (Light & Dark Mode)** (`apps/web/src/lib/uiTheme.tsx`): Chuyển đổi 1 click giữa Dark Mode và Light Mode chuẩn Stripe/Linear trên toàn bộ Trang chủ, Đăng nhập, Kho Template, Dashboard, Editor & Super Admin (giữ nguyên màu gốc của Canvas Landing Page).
+- **Trung Tâm Quản Lý Chiến Dịch (`CampaignsPanel` + `/api/campaigns`)**: Gom nhiều Landing Page theo chiến dịch quảng cáo, theo dõi ngân sách Ads, KPI Leads, CPL trung bình, tự sinh link UTM theo từng kênh (`Facebook`, `TikTok`, `Google`, `Zalo`, `Email`) + 4 mẫu chiến dịch khởi tạo 1 click.
+- **Visual Automation Workflow Studio (`WorkflowsPanel` + `/api/workflows` + `workflowEngine.ts`)**: Thiết kế luồng tự động hóa trực quan chạy trực tiếp trên Cloudflare Edge mỗi khi có Lead / Đơn VN Checkout / Quiz / Upsell:
+  - Hỗ trợ 8 loại node: `Điều kiện nhánh (If)`, `Workers AI chấm điểm Lead Hot/Warm`, `Chuyển trạng thái CRM`, `Gắn ghi chú CRM`, `Cảnh báo Telegram Sales`, `Gửi Email Resend tự động`, `Gửi Zalo OA ZNS`, `Gọi HTTP Webhook`.
+  - Kèm 4 mẫu Workflow sẵn dùng, nút **Chạy thử ngay (Test Run)** xem log từng bước và **Lịch sử chạy Workflow (Execution Logs)** lưu trên D1.
+
 ## Cấu hình Secret Vận Hành Thực Tế (Tùy chọn khi mở bán)
 
 ```bash

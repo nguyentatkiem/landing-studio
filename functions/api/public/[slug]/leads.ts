@@ -1,5 +1,6 @@
 import { errorJson, json, randomHex, type PagesContext } from '../../../_lib/env';
 import { dispatchLeadWebhooks } from '../../../_lib/webhooks';
+import { executeWorkflowsForTrigger } from '../../../_lib/workflowEngine';
 
 function extractPhone(data: Record<string, string>): string | null {
   for (const [k, v] of Object.entries(data)) {
@@ -123,7 +124,28 @@ export const onRequestPost = async ({ request, env, params }: PagesContext<{ slu
       leadData: enrichedData,
     });
 
-    return json({ ok: true, id: leadId, webhooks: webhookResults }, 201);
+    // Phase 17: Execute matching Automation Workflows on Cloudflare Edge
+    const detectedTrigger = enrichedData._isUpsell
+      ? 'upsell_accepted'
+      : enrichedData.orderCode
+      ? 'vn_checkout_order'
+      : Object.keys(enrichedData).some((k) => k.startsWith('quiz_'))
+      ? 'quiz_completed'
+      : 'lead_submitted';
+
+    const workflowsTriggered = await executeWorkflowsForTrigger(env, {
+      userId: page.userId,
+      pageId: page.id,
+      pageName: page.name,
+      slug: page.slug,
+      leadId,
+      triggerType: detectedTrigger,
+      utmSource,
+      utmCampaign,
+      leadData: enrichedData,
+    });
+
+    return json({ ok: true, id: leadId, webhooks: webhookResults, workflowsTriggered }, 201);
   } catch (err) {
     return errorJson(err instanceof Error ? err.message : 'Lỗi gửi form', 500);
   }

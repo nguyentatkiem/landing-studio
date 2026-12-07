@@ -436,6 +436,83 @@ export interface AffiliateDashboardData {
   }>;
 }
 
+export type CampaignObjective = 'leads' | 'sales' | 'webinar' | 'branding';
+export type CampaignStatus = 'active' | 'scheduled' | 'paused' | 'ended';
+
+export interface CampaignItem {
+  id: string;
+  name: string;
+  objective: CampaignObjective;
+  status: CampaignStatus;
+  budgetVnd: number;
+  goalLeads: number;
+  startDate?: string;
+  endDate?: string;
+  utmCampaign: string;
+  channels: string[];
+  pageIds: string[];
+  notes?: string;
+  // Computed metrics (from API or local)
+  viewsCount?: number;
+  leadsCount?: number;
+  wonCount?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type WorkflowTriggerType =
+  | 'lead_submitted'
+  | 'vn_checkout_order'
+  | 'quiz_completed'
+  | 'upsell_accepted';
+
+export type WorkflowStepType =
+  | 'condition'
+  | 'ai_lead_score'
+  | 'crm_update_status'
+  | 'crm_add_note'
+  | 'telegram_alert'
+  | 'email_resend'
+  | 'zalo_zns'
+  | 'webhook_http';
+
+export interface WorkflowStep {
+  id: string;
+  type: WorkflowStepType;
+  label: string;
+  config: Record<string, string>;
+}
+
+export interface WorkflowDefinition {
+  id: string;
+  name: string;
+  description?: string;
+  enabled: boolean;
+  triggerType: WorkflowTriggerType;
+  triggerPageId?: string; // empty = all pages
+  nodes: WorkflowStep[];
+  runsCount: number;
+  lastRunAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WorkflowRunLog {
+  id: string;
+  workflowId: string;
+  workflowName?: string;
+  triggerEvent: string;
+  status: 'success' | 'partial' | 'skipped' | 'failed';
+  stepsLog: Array<{
+    stepId: string;
+    type: string;
+    label: string;
+    ok: boolean;
+    detail: string;
+  }>;
+  createdAt: string;
+}
+
 export interface MediaAsset {
   id: string;
   name: string;

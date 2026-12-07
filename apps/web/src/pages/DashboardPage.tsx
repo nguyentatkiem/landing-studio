@@ -22,6 +22,7 @@ import {
   Plus,
   QrCode,
   RefreshCw,
+  Rocket,
   Search,
   Settings,
   Shield,
@@ -30,6 +31,7 @@ import {
   Trash2,
   Users,
   Wand2,
+  Workflow,
 } from 'lucide-react';
 import {
   useWorkspaceStore,
@@ -47,13 +49,18 @@ import { TemplateMarketplaceModal } from '../components/TemplateMarketplaceModal
 import { AccountSettingsModal } from '../components/dashboard/AccountSettingsModal';
 import { AffiliatePanel } from '../components/dashboard/AffiliatePanel';
 import { AnalyticsPanel } from '../components/dashboard/AnalyticsPanel';
+import { CampaignsPanel } from '../components/dashboard/CampaignsPanel';
 import { LeadCrmPanel } from '../components/dashboard/LeadCrmPanel';
 import { TeamWorkspacePanel } from '../components/dashboard/TeamWorkspacePanel';
+import { WorkflowsPanel } from '../components/dashboard/WorkflowsPanel';
 import { saasApi, syncWorkspaceFromCloud } from '../lib/api';
+import { ThemeToggleButton } from '../lib/uiTheme';
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'pages' | 'analytics' | 'leads' | 'assets' | 'ab' | 'team' | 'affiliate'>('pages');
+  const [activeTab, setActiveTab] = useState<
+    'pages' | 'campaigns' | 'workflows' | 'analytics' | 'leads' | 'assets' | 'ab' | 'team' | 'affiliate'
+  >('pages');
   const [search, setSearch] = useState('');
   const [projectFilter, setProjectFilter] = useState<'all' | 'live' | 'draft' | 'favorite'>('all');
   const [folderFilter, setFolderFilter] = useState<string>('all');
@@ -227,12 +234,13 @@ export const DashboardPage: React.FC = () => {
                 </span>
               </div>
               <p className="hidden text-[11px] text-slate-400 md:block">
-                Analytics Edge • CRM Kanban • 54 Template • 35 Block & 35 Section • Free-Form • Workers AI
+                Chiến dịch • Workflows Tự Động • Light/Dark • 54 Template • 37 Block • Workers AI
               </p>
             </div>
           </Link>
 
           <div className="flex items-center gap-2">
+            <ThemeToggleButton compact />
             {user ? (
               <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-2.5 py-1.5">
                 {user.role === 'admin' && (
@@ -382,11 +390,29 @@ export const DashboardPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('pages')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
                 activeTab === 'pages' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
               }`}
             >
               <Layers className="h-4 w-4" /> Dự án ({projects.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('campaigns')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
+                activeTab === 'campaigns' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Rocket className="h-4 w-4" /> Chiến dịch
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('workflows')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
+                activeTab === 'workflows' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Workflow className="h-4 w-4" /> Workflows
             </button>
             <button
               type="button"
@@ -519,6 +545,7 @@ export const DashboardPage: React.FC = () => {
                   className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/75 transition hover:border-indigo-500/60"
                 >
                   <div
+                    data-ls-keep-dark="true"
                     style={{
                       background: `linear-gradient(135deg, ${project.theme.primaryColor} 0%, #0f172a 100%)`,
                     }}
@@ -656,6 +683,12 @@ export const DashboardPage: React.FC = () => {
             </div>
           </>
         )}
+
+        {/* Phase 17: Multi-Channel Campaigns Command Center */}
+        {activeTab === 'campaigns' && <CampaignsPanel />}
+
+        {/* Phase 17: Visual Automation Workflows Studio */}
+        {activeTab === 'workflows' && <WorkflowsPanel />}
 
         {/* Phase 8 Edge Analytics Tab */}
         {activeTab === 'analytics' && <AnalyticsPanel />}

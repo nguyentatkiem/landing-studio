@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
+import { UiThemeProvider } from './lib/uiTheme';
 import { HomePage } from './pages/HomePage';
 import { LivePage } from './pages/LivePage';
 
@@ -42,26 +43,28 @@ export const App: React.FC = () => {
     : undefined;
 
   return (
-    <BrowserRouter>
-      <Suspense fallback={<RouteFallback />}>
-        <Routes>
-          <Route
-            path="/"
-            element={customHost ? <LivePage customDomainHost={customHost} /> : <HomePage />}
-          />
-          <Route path="/login" element={<AuthPage initialMode="login" />} />
-          <Route path="/register" element={<AuthPage initialMode="register" />} />
-          <Route path="/templates" element={<TemplatesPage />} />
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/admin" element={<AdminPage />} />
-          <Route path="/editor/:id" element={<EditorPage />} />
-          <Route path="/p/:slug" element={<LivePage />} />
-          <Route path="/clone/:slug" element={<ClonePage />} />
-          <Route path="/preview/:id" element={<LivePage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
+    <UiThemeProvider>
+      <BrowserRouter>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route
+              path="/"
+              element={customHost ? <LivePage customDomainHost={customHost} /> : <HomePage />}
+            />
+            <Route path="/login" element={<AuthPage initialMode="login" />} />
+            <Route path="/register" element={<AuthPage initialMode="register" />} />
+            <Route path="/templates" element={<TemplatesPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/admin" element={<AdminPage />} />
+            <Route path="/editor/:id" element={<EditorPage />} />
+            <Route path="/p/:slug" element={<LivePage />} />
+            <Route path="/clone/:slug" element={<ClonePage />} />
+            <Route path="/preview/:id" element={<LivePage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </UiThemeProvider>
   );
 };
 

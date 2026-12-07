@@ -159,6 +159,7 @@ export const ClonePage: React.FC = () => {
       {/* Interactive Preview */}
       <main className="flex-1 bg-slate-900 p-5">
         <div
+          data-ls-canvas="true"
           style={{
             fontFamily: `'${sourcePage.theme.fontFamily}', system-ui, sans-serif`,
             backgroundColor: sourcePage.theme.backgroundColor,

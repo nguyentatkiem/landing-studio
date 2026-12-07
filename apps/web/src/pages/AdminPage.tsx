@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useWorkspaceStore } from '@landing-studio/core';
 import { saasApi } from '../lib/api';
+import { ThemeToggleButton } from '../lib/uiTheme';
 
 export const AdminPage: React.FC = () => {
   const token = useWorkspaceStore((s) => s.token);
@@ -74,6 +75,7 @@ export const AdminPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggleButton compact />
             <button
               type="button"
               onClick={load}

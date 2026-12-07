@@ -24,6 +24,7 @@ import {
 } from '@landing-studio/core';
 import { BlockNodeRenderer } from '@landing-studio/blocks';
 import { saasApi } from '../lib/api';
+import { ThemeToggleButton } from '../lib/uiTheme';
 
 const HERO_LAYOUT_LABELS: Record<'all' | TemplateCatalogItem['heroLayout'], string> = {
   all: 'Tất cả bố cục Hero',
@@ -103,6 +104,7 @@ export const TemplatesPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggleButton compact />
             <Link
               to="/"
               className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-white"
@@ -220,7 +222,7 @@ export const TemplatesPage: React.FC = () => {
               key={tpl.id}
               className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80 transition hover:-translate-y-1 hover:border-indigo-500/60 hover:shadow-xl hover:shadow-indigo-950/50"
             >
-              <div style={{ background: tpl.heroGradient }} className="relative h-44 overflow-hidden">
+              <div style={{ background: tpl.heroGradient }} data-ls-keep-dark="true" className="relative h-44 overflow-hidden">
                 <img
                   src={tpl.heroImage}
                   alt={tpl.title}

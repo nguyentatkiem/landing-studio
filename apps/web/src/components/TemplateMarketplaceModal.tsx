@@ -180,6 +180,7 @@ export const TemplateMarketplaceModal: React.FC<TemplateMarketplaceModalProps> =
         {previewId && previewDoc ? (
           <div className="flex-1 overflow-y-auto bg-slate-900 p-5">
             <div
+              data-ls-canvas="true"
               style={{
                 fontFamily: `'${previewDoc.theme.fontFamily}', system-ui, sans-serif`,
                 backgroundColor: previewDoc.theme.backgroundColor,
@@ -297,6 +298,7 @@ export const TemplateMarketplaceModal: React.FC<TemplateMarketplaceModalProps> =
                       >
                         {/* Visual Hero Thumbnail Header */}
                         <div
+                          data-ls-keep-dark="true"
                           style={{ background: tpl.heroGradient }}
                           className="relative h-36 w-full overflow-hidden"
                         >

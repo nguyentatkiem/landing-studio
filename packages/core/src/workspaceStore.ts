@@ -5,12 +5,15 @@ import { createPageFromTemplate } from './templates';
 import type {
   AuthUser,
   BlockNode,
+  CampaignItem,
   LeadStatus,
   MediaAsset,
   PageDocument,
   SaaSLead,
   SavedBlock,
   TemplateId,
+  WorkflowDefinition,
+  WorkflowRunLog,
 } from './types';
 
 export interface WorkspaceState {
@@ -23,6 +26,9 @@ export interface WorkspaceState {
   leads: SaaSLead[];
   assets: MediaAsset[];
   savedBlocks: SavedBlock[];
+  campaigns: CampaignItem[];
+  workflows: WorkflowDefinition[];
+  workflowRuns: WorkflowRunLog[];
 
   setAuth: (user: AuthUser | null, token: string | null) => void;
   setSyncStatus: (status: WorkspaceState['syncStatus']) => void;
@@ -56,6 +62,15 @@ export interface WorkspaceState {
 
   saveCustomBlock: (name: string, node: BlockNode, idOverride?: string) => SavedBlock;
   deleteCustomBlock: (id: string) => void;
+
+  setCampaigns: (campaigns: CampaignItem[]) => void;
+  upsertCampaign: (campaign: CampaignItem) => void;
+  deleteCampaign: (id: string) => void;
+
+  setWorkflows: (workflows: WorkflowDefinition[], runs?: WorkflowRunLog[]) => void;
+  upsertWorkflow: (wf: WorkflowDefinition) => void;
+  deleteWorkflow: (id: string) => void;
+  addWorkflowRun: (run: WorkflowRunLog) => void;
 }
 
 function createSeedProjects(): PageDocument[] {
@@ -76,6 +91,9 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       leads: [],
       assets: [],
       savedBlocks: [],
+      campaigns: [],
+      workflows: [],
+      workflowRuns: [],
 
       setAuth: (user, token) =>
         set({
@@ -228,6 +246,49 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       deleteCustomBlock: (id) =>
         set((state) => ({
           savedBlocks: state.savedBlocks.filter((b) => b.id !== id),
+        })),
+
+      setCampaigns: (campaigns) => set({ campaigns }),
+
+      upsertCampaign: (campaign) =>
+        set((state) => {
+          const list = state.campaigns || [];
+          const exists = list.some((c) => c.id === campaign.id);
+          return {
+            campaigns: exists
+              ? list.map((c) => (c.id === campaign.id ? campaign : c))
+              : [campaign, ...list],
+          };
+        }),
+
+      deleteCampaign: (id) =>
+        set((state) => ({
+          campaigns: (state.campaigns || []).filter((c) => c.id !== id),
+        })),
+
+      setWorkflows: (workflows, runs) =>
+        set((state) => ({
+          workflows,
+          workflowRuns: runs ?? state.workflowRuns ?? [],
+        })),
+
+      upsertWorkflow: (wf) =>
+        set((state) => {
+          const list = state.workflows || [];
+          const exists = list.some((w) => w.id === wf.id);
+          return {
+            workflows: exists ? list.map((w) => (w.id === wf.id ? wf : w)) : [wf, ...list],
+          };
+        }),
+
+      deleteWorkflow: (id) =>
+        set((state) => ({
+          workflows: (state.workflows || []).filter((w) => w.id !== id),
+        })),
+
+      addWorkflowRun: (run) =>
+        set((state) => ({
+          workflowRuns: [run, ...(state.workflowRuns || [])].slice(0, 50),
         })),
     }),
     {

@@ -275,6 +275,7 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
 
   return (
     <div
+      data-ls-canvas="true"
       style={{
         fontFamily: `'${page.theme.fontFamily}', system-ui, sans-serif`,
         backgroundColor: page.theme.backgroundColor,

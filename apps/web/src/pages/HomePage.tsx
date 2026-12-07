@@ -36,6 +36,7 @@ import {
 } from '@landing-studio/core';
 import { BlockNodeRenderer } from '@landing-studio/blocks';
 import { saasApi } from '../lib/api';
+import { ThemeToggleButton } from '../lib/uiTheme';
 
 const HERO_FEATURES = [
   {
@@ -252,6 +253,7 @@ export const HomePage: React.FC = () => {
           </nav>
 
           <div className="hidden items-center gap-2.5 md:flex">
+            <ThemeToggleButton compact />
             {user ? (
               <Link
                 to="/dashboard"
@@ -666,7 +668,7 @@ export const HomePage: React.FC = () => {
                 key={tpl.id}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80 transition hover:-translate-y-1 hover:border-indigo-500/60 hover:shadow-xl hover:shadow-indigo-950/40"
               >
-                <div style={{ background: tpl.heroGradient }} className="relative h-40 overflow-hidden">
+                <div style={{ background: tpl.heroGradient }} data-ls-keep-dark="true" className="relative h-40 overflow-hidden">
                   <img
                     src={tpl.heroImage}
                     alt={tpl.title}

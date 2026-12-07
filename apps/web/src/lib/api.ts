@@ -8,6 +8,7 @@ import {
   type AuthUser,
   type BillingOrder,
   type BlockNode,
+  type CampaignItem,
   type LeadStatus,
   type MediaAsset,
   type PageDocument,
@@ -16,6 +17,8 @@ import {
   type SavedBlock,
   type WebhookLogItem,
   type WebhookSettings,
+  type WorkflowDefinition,
+  type WorkflowRunLog,
   type WorkspaceMember,
 } from '@landing-studio/core';
 
@@ -415,6 +418,55 @@ export const saasApi = {
     apiFetch<{ ok: boolean; demoResetCode?: string; message: string }>('/api/auth/forgot-password', {
       method: 'POST',
       body: JSON.stringify(payload),
+    }),
+
+  // Phase 17: Campaigns & Automation Workflows
+  listCampaigns: () => apiFetch<{ campaigns: CampaignItem[] }>('/api/campaigns'),
+
+  createCampaign: (payload: Partial<CampaignItem>) =>
+    apiFetch<{ campaign: CampaignItem }>('/api/campaigns', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateCampaign: (id: string, payload: Partial<CampaignItem>) =>
+    apiFetch<{ ok: boolean }>(`/api/campaigns/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteCampaign: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/campaigns/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  listWorkflows: () =>
+    apiFetch<{ workflows: WorkflowDefinition[]; runs: WorkflowRunLog[] }>('/api/workflows'),
+
+  saveWorkflow: (payload: Partial<WorkflowDefinition>) =>
+    apiFetch<{ workflow: WorkflowDefinition }>('/api/workflows', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateWorkflow: (id: string, payload: Partial<WorkflowDefinition>) =>
+    apiFetch<{ ok: boolean }>(`/api/workflows/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteWorkflow: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/workflows/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  testWorkflow: (id: string) =>
+    apiFetch<{
+      ok: boolean;
+      status: WorkflowRunLog['status'];
+      stepsLog: WorkflowRunLog['stepsLog'];
+    }>(`/api/workflows/${encodeURIComponent(id)}/test`, {
+      method: 'POST',
     }),
 };
 

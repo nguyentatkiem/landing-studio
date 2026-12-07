@@ -80,3 +80,107 @@
 .ls-marquee-track:hover {
   animation-play-state: paused;
 }
+
+/* =====================================================================
+ * PHASE 17: WORLD-CLASS LIGHT MODE STUDIO THEME (.ls-light)
+ * Crisp Stripe / Linear / Framer Light aesthetic for SaaS Chrome
+ * Explicitly excludes [data-ls-canvas="true"] so Landing Page previews
+ * render their own exact design colors untouched!
+ * ===================================================================== */
+html.ls-light {
+  color-scheme: light;
+}
+
+html.ls-light body {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+/* Base Surfaces (excluding live Landing Page Canvas & visual hero thumbnail cards) */
+html.ls-light :where(.bg-slate-950, .bg-slate-950\/95, .bg-slate-950\/90, .bg-slate-950\/85, .bg-slate-950\/80, .bg-slate-950\/70, .bg-slate-950\/60, .bg-slate-950\/50):not([data-ls-canvas="true"] *):not([data-ls-keep-dark="true"]):not([data-ls-keep-dark="true"] *) {
+  background-color: #f8fafc !important;
+}
+
+html.ls-light :where(.bg-slate-900, .bg-slate-900\/90, .bg-slate-900\/80, .bg-slate-900\/75, .bg-slate-900\/70, .bg-slate-900\/60, .bg-slate-900\/50, .bg-slate-900\/40, .bg-slate-900\/30):not([data-ls-canvas="true"] *):not([data-ls-keep-dark="true"]):not([data-ls-keep-dark="true"] *) {
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+html.ls-light :where(.bg-slate-800, .bg-slate-800\/90, .bg-slate-800\/80):not([data-ls-canvas="true"] *):not([data-ls-keep-dark="true"]):not([data-ls-keep-dark="true"] *) {
+  background-color: #f1f5f9 !important;
+}
+
+/* Modal backdrops remain clean translucent dark-slate scrim */
+html.ls-light .fixed.inset-0.bg-slate-950\/85,
+html.ls-light .fixed.inset-0.bg-slate-950\/80,
+html.ls-light .fixed.inset-0.bg-slate-950\/90 {
+  background-color: rgba(15, 23, 42, 0.45) !important;
+}
+
+/* Borders */
+html.ls-light :where(.border-slate-900, .border-slate-800, .border-slate-800\/90, .border-slate-800\/80, .border-slate-700, .border-slate-700\/80):not([data-ls-canvas="true"] *):not([data-ls-keep-dark="true"]):not([data-ls-keep-dark="true"] *) {
+  border-color: #e2e8f0 !important;
+}
+
+html.ls-light :where(.divide-slate-800, .divide-slate-800\/80, .divide-slate-800\/70):not([data-ls-canvas="true"] *) > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2e8f0 !important;
+}
+
+html.ls-light :where(.ring-slate-800, .ring-slate-700):not([data-ls-canvas="true"] *) {
+  --tw-ring-color: #cbd5e1 !important;
+}
+
+/* Typography Contrast */
+html.ls-light :where(.text-white, .text-slate-100):not([data-ls-canvas="true"] *):not([data-ls-keep-dark="true"]):not([data-ls-keep-dark="true"] *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-indigo-500):not(.bg-emerald-600):not(.bg-rose-600):not(.bg-amber-500):not(.bg-cyan-600):not([class*="from-indigo-"]):not([class*="from-indigo-"] *):not([class*="from-violet-"]):not([class*="from-violet-"] *):not([class*="from-rose-"]):not([class*="from-rose-"] *):not([class*="from-amber-"]):not([class*="from-amber-"] *) {
+  color: #0f172a !important;
+}
+
+html.ls-light :where(.text-slate-200, .text-slate-300):not([data-ls-canvas="true"] *):not([data-ls-keep-dark="true"]):not([data-ls-keep-dark="true"] *):not(.bg-indigo-600):not(.bg-indigo-600 *):not([class*="from-indigo-"] *) {
+  color: #334155 !important;
+}
+
+html.ls-light :where(.text-slate-400, .text-slate-500):not([data-ls-canvas="true"] *):not([data-ls-keep-dark="true"]):not([data-ls-keep-dark="true"] *) {
+  color: #64748b !important;
+}
+
+/* Accent tinted texts remain rich and readable on white */
+html.ls-light :where(.text-indigo-300, .text-indigo-200):not([data-ls-canvas="true"] *):not([data-ls-keep-dark="true"] *):not([class*="from-indigo-"] *) {
+  color: #4f46e5 !important;
+}
+html.ls-light :where(.text-emerald-300, .text-emerald-400):not([data-ls-canvas="true"] *):not([data-ls-keep-dark="true"] *) {
+  color: #059669 !important;
+}
+html.ls-light :where(.text-amber-300):not([data-ls-canvas="true"] *):not([data-ls-keep-dark="true"] *) {
+  color: #b45309 !important;
+}
+html.ls-light :where(.text-cyan-300, .text-cyan-400):not([data-ls-canvas="true"] *):not([data-ls-keep-dark="true"] *) {
+  color: #0284c7 !important;
+}
+html.ls-light :where(.text-rose-300):not([data-ls-canvas="true"] *):not([data-ls-keep-dark="true"] *) {
+  color: #e11d48 !important;
+}
+
+/* Soft tinted banners on light mode */
+html.ls-light :where(.from-indigo-950\/80, .from-indigo-950, .from-indigo-950\/40):not([data-ls-keep-dark="true"]) {
+  --tw-gradient-from: #eef2ff !important;
+  --tw-gradient-via: #f5f3ff !important;
+  --tw-gradient-to: #ffffff !important;
+}
+
+html.ls-light :where(.bg-indigo-600, .bg-emerald-600, .bg-rose-600, .bg-cyan-600, .from-indigo-600, .from-violet-600) {
+  color: #ffffff !important;
+}
+
+/* Inputs & Selects crisp white on light mode */
+html.ls-light input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([data-ls-canvas="true"] *),
+html.ls-light textarea:not([data-ls-canvas="true"] *),
+html.ls-light select:not([data-ls-canvas="true"] *) {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html.ls-light input::placeholder,
+html.ls-light textarea::placeholder {
+  color: #94a3b8 !important;
+}

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useWorkspaceStore } from '@landing-studio/core';
 import { saasApi, syncWorkspaceFromCloud } from '../lib/api';
+import { ThemeToggleButton } from '../lib/uiTheme';
 
 interface AuthPageProps {
   initialMode: 'login' | 'register';
@@ -132,7 +133,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode }) => {
   return (
     <div className="grid min-h-screen grid-cols-1 bg-slate-950 text-slate-100 lg:grid-cols-12">
       {/* Left Brand Showcase Panel */}
-      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-slate-800/80 bg-gradient-to-br from-slate-950 via-indigo-950/90 to-slate-900 p-10 lg:col-span-6 lg:flex xl:col-span-7">
+      <div data-ls-keep-dark="true" className="relative hidden flex-col justify-between overflow-hidden border-r border-slate-800/80 bg-gradient-to-br from-slate-950 via-indigo-950/90 to-slate-900 p-10 lg:col-span-6 lg:flex xl:col-span-7">
         <div className="pointer-events-none absolute -top-28 -left-28 h-96 w-96 rounded-full bg-indigo-600/25 blur-3xl" />
         <div className="pointer-events-none absolute -right-28 -bottom-28 h-96 w-96 rounded-full bg-fuchsia-600/20 blur-3xl" />
 
@@ -225,7 +226,10 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode }) => {
       </div>
 
       {/* Right Auth Form Column */}
-      <div className="flex flex-col justify-center px-5 py-10 sm:px-10 lg:col-span-6 xl:col-span-5">
+      <div className="relative flex flex-col justify-center px-5 py-10 sm:px-10 lg:col-span-6 xl:col-span-5">
+        <div className="absolute top-4 right-5">
+          <ThemeToggleButton compact />
+        </div>
         <div className="mx-auto w-full max-w-md">
           {/* Mobile Header */}
           <div className="mb-8 flex items-center justify-between lg:hidden">

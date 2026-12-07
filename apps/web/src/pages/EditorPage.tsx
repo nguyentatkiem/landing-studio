@@ -441,6 +441,7 @@ export const EditorPage: React.FC = () => {
             }}
           >
             <div
+              data-ls-canvas="true"
               style={{
                 fontFamily: `'${doc.theme.fontFamily}', system-ui, sans-serif`,
                 backgroundColor: doc.theme.backgroundColor,
