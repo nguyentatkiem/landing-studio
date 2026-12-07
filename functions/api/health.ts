@@ -13,7 +13,7 @@ export const onRequestGet = async ({ env }: PagesContext) => {
   return json({
     status: 'ok',
     service: 'landing-studio-api',
-    phase: 20,
+    phase: 23,
     pricing: '100-percent-free-unlimited',
     domain: 'landing.takiuni.com',
     db: dbStatus,
@@ -70,6 +70,10 @@ export const onRequestGet = async ({ env }: PagesContext) => {
       'multi-page-funnel-builder',
       '38-blocks-booking-calendar',
       '38-sections',
+      'unified-omnichannel-inbox',
+      'contacts-360-smart-lists',
+      'multi-pipeline-deals-forecast',
+      'visual-email-builder-drip-tracking',
     ],
     timestamp: new Date().toISOString(),
   });

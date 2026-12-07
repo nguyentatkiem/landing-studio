@@ -1,4 +1,5 @@
 import { errorJson, json, type PagesContext } from '../../../_lib/env';
+import { syncInboundToCrm } from '../../../_lib/crmSync';
 
 function extractTextFromTree(nodes: any[]): string {
   const chunks: string[] = [];
@@ -31,21 +32,46 @@ export const onRequestPost = async ({ request, env, params }: PagesContext<{ slu
 
     let contextText = body.pageContext || '';
     let botName = body.botName || 'Trợ lý tư vấn AI';
+    let pageOwnerId = '';
+    let pageTitle = params.slug;
 
     if (env.DB) {
       const page = await env.DB.prepare(
-        `SELECT name, document_json as documentJson FROM pages WHERE slug = ?1 AND status = 'published'`
+        `SELECT user_id as userId, name, document_json as documentJson FROM pages WHERE slug = ?1 AND status = 'published'`
       )
         .bind(params.slug)
-        .first<{ name: string; documentJson: string }>();
+        .first<{ userId: string; name: string; documentJson: string }>();
 
       if (page) {
+        pageOwnerId = page.userId;
+        pageTitle = page.name;
         const parsed = JSON.parse(page.documentJson || '{}');
         const kb = parsed?.settings?.aiChatbot?.knowledgeBase || '';
         botName = parsed?.settings?.aiChatbot?.botName || botName;
         contextText = `Trang: ${page.name}. Kiến thức thêm: ${kb}. Nội dung trang: ${extractTextFromTree(
           parsed?.root || []
         )}`;
+      }
+    }
+
+    // Phase 21: Log inbound AI Web Chat into Unified Inbox if visitor shared phone or sent inquiry
+    if (pageOwnerId && env.DB) {
+      const phoneMatch = message.match(/(?:\+84|0)(?:3|5|7|8|9)\d{8}/);
+      if (phoneMatch) {
+        await syncInboundToCrm(env, {
+          userId: pageOwnerId,
+          pageName: pageTitle,
+          channel: 'webchat',
+          fullName: `Khách Chat (${phoneMatch[0]})`,
+          phone: phoneMatch[0],
+          source: 'ai-chatbot',
+          tags: ['#AIChat', '#HotLead'],
+          messageBody: message,
+          activityType: 'chat',
+          activityTitle: `Nhắn AI Chatbot trên "${pageTitle}"`,
+          createOpportunity: true,
+          meta: { slug: params.slug },
+        });
       }
     }
 

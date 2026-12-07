@@ -572,4 +572,165 @@ export interface FunnelDefinition {
   updatedAt: string;
 }
 
+// Phase 21: Unified Omnichannel Inbox & Smart Contacts 360°
+export type ConversationChannel = 'webchat' | 'form' | 'booking' | 'email' | 'zalo' | 'telegram';
+
+export interface ContactRecord {
+  id: string;
+  fullName: string;
+  phone?: string;
+  email?: string;
+  tags: string[];
+  ltvVnd: number;
+  source?: string;
+  lifecycle: 'lead' | 'mql' | 'customer' | 'vip' | 'unsubscribed';
+  notes?: string;
+  lastActivityAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ContactActivityItem {
+  id: string;
+  contactId: string;
+  activityType:
+    | 'form_submit'
+    | 'booking'
+    | 'chat'
+    | 'email_sent'
+    | 'email_open'
+    | 'email_click'
+    | 'deal_created'
+    | 'deal_stage'
+    | 'deal_won'
+    | 'deal_lost'
+    | 'note'
+    | 'tag';
+  title: string;
+  detail?: Record<string, any>;
+  createdAt: string;
+}
+
+export interface ConversationMessage {
+  id: string;
+  conversationId: string;
+  contactId: string;
+  channel: ConversationChannel;
+  direction: 'inbound' | 'outbound' | 'note';
+  senderName: string;
+  body: string;
+  meta?: Record<string, any>;
+  createdAt: string;
+}
+
+export interface ConversationThread {
+  id: string;
+  contactId: string;
+  contactName: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  contactTags: string[];
+  channel: ConversationChannel;
+  subject?: string;
+  status: 'open' | 'closed';
+  unreadCount: number;
+  lastMessagePreview: string;
+  lastMessageAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Phase 22: Multi-Pipeline Opportunities & Revenue Forecasting
+export interface PipelineStage {
+  id: string;
+  name: string;
+  color: string;
+  winProbability: number; // 0..100
+}
+
+export interface PipelineDefinition {
+  id: string;
+  name: string;
+  description?: string;
+  stages: PipelineStage[];
+  isDefault?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type OpportunityStatus = 'open' | 'won' | 'lost';
+
+export interface OpportunityRecord {
+  id: string;
+  pipelineId: string;
+  stageId: string;
+  contactId?: string | null;
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  title: string;
+  valueVnd: number;
+  status: OpportunityStatus;
+  ownerName: string;
+  source?: string;
+  lostReason?: string;
+  expectedCloseDate?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Phase 23: Visual Email Marketing Builder, Broadcast & Drip Sequences
+export type EmailBlockType =
+  | 'header'
+  | 'hero'
+  | 'text'
+  | 'button'
+  | 'coupon'
+  | 'product'
+  | 'divider'
+  | 'footer';
+
+export interface EmailBlockNode {
+  id: string;
+  type: EmailBlockType;
+  props: Record<string, any>;
+}
+
+export interface EmailTemplatePreset {
+  id: string;
+  name: string;
+  category: string;
+  subject: string;
+  preheader: string;
+  accentColor: string;
+  blocks: EmailBlockNode[];
+}
+
+export interface EmailDripStep {
+  id: string;
+  delayDays: number;
+  subject: string;
+  blocks: EmailBlockNode[];
+}
+
+export interface EmailCampaignRecord {
+  id: string;
+  name: string;
+  type: 'broadcast' | 'drip';
+  status: 'draft' | 'active' | 'sent' | 'paused';
+  subject: string;
+  preheader?: string;
+  targetTag?: string;
+  blocks: EmailBlockNode[];
+  steps?: EmailDripStep[];
+  sentCount: number;
+  openCount: number;
+  clickCount: number;
+  unsubCount: number;
+  lastSentAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type TemplateId = string;

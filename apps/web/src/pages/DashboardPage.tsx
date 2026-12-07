@@ -15,10 +15,14 @@ import {
   GitBranch,
   Globe,
   Images,
+  Inbox,
+  Kanban,
   Layers,
   LayoutTemplate,
   LogIn,
   LogOut,
+  Mail,
+  Menu,
   Pencil,
   Plus,
   QrCode,
@@ -33,6 +37,7 @@ import {
   Users,
   Wand2,
   Workflow,
+  X,
 } from 'lucide-react';
 import {
   useWorkspaceStore,
@@ -51,8 +56,11 @@ import { AccountSettingsModal } from '../components/dashboard/AccountSettingsMod
 import { AffiliatePanel } from '../components/dashboard/AffiliatePanel';
 import { AnalyticsPanel } from '../components/dashboard/AnalyticsPanel';
 import { CampaignsPanel } from '../components/dashboard/CampaignsPanel';
+import { EmailMarketingPanel } from '../components/dashboard/EmailMarketingPanel';
 import { FunnelsPanel } from '../components/dashboard/FunnelsPanel';
+import { InboxContactsPanel } from '../components/dashboard/InboxContactsPanel';
 import { LeadCrmPanel } from '../components/dashboard/LeadCrmPanel';
+import { PipelinesPanel } from '../components/dashboard/PipelinesPanel';
 import { TeamWorkspacePanel } from '../components/dashboard/TeamWorkspacePanel';
 import { WorkflowsPanel } from '../components/dashboard/WorkflowsPanel';
 import { saasApi, syncWorkspaceFromCloud } from '../lib/api';
@@ -60,9 +68,22 @@ import { ThemeToggleButton } from '../lib/uiTheme';
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<
-    'pages' | 'funnels' | 'campaigns' | 'workflows' | 'analytics' | 'leads' | 'assets' | 'ab' | 'team' | 'affiliate'
-  >('pages');
+  type DashboardTab =
+    | 'pages'
+    | 'funnels'
+    | 'inbox'
+    | 'pipelines'
+    | 'email'
+    | 'campaigns'
+    | 'workflows'
+    | 'analytics'
+    | 'leads'
+    | 'assets'
+    | 'ab'
+    | 'team'
+    | 'affiliate';
+  const [activeTab, setActiveTab] = useState<DashboardTab>('pages');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [projectFilter, setProjectFilter] = useState<'all' | 'live' | 'draft' | 'favorite'>('all');
   const [folderFilter, setFolderFilter] = useState<string>('all');
@@ -220,9 +241,18 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       {/* Top SaaS Navigation */}
-      <header className="sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link to="/" className="group flex items-center gap-3">
+      <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((v) => !v)}
+              aria-label="Mở menu điều hướng"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-900 text-slate-300 lg:hidden"
+            >
+              {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+            <Link to="/" className="group flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/25 transition group-hover:scale-105">
               <Sparkles className="h-5 w-5" />
             </div>
@@ -231,15 +261,16 @@ export const DashboardPage: React.FC = () => {
                 <span className="text-base font-extrabold tracking-tight text-white">
                   LandingStudio
                 </span>
-                <span className="hidden rounded-full bg-gradient-to-r from-indigo-500/25 to-rose-500/25 px-2 py-0.5 text-[10px] font-bold text-indigo-100 ring-1 ring-indigo-400/30 sm:inline-flex">
-                  ALL-IN-ONE SAAS • 104 TEMPLATE 14 NGÀNH
+                <span className="hidden rounded-full bg-gradient-to-r from-indigo-500/25 to-emerald-500/25 px-2 py-0.5 text-[10px] font-bold text-emerald-200 ring-1 ring-emerald-400/30 sm:inline-flex">
+                  ALL-IN-ONE CRM & FUNNELS • FREE 100%
                 </span>
               </div>
               <p className="hidden text-[11px] text-slate-400 md:block">
-                100% Miễn phí • AI Copilot • Phễu Đa Trang • 104 Template (10 Kiến trúc) • 38 Block • Workers AI
+                Unified Inbox • Multi-Pipelines • Email & Drip • Phễu Đa Trang • 104 Template • 38 Block • AI Copilot
               </p>
             </div>
           </Link>
+          </div>
 
           <div className="flex items-center gap-2">
             <ThemeToggleButton compact />
@@ -322,7 +353,102 @@ export const DashboardPage: React.FC = () => {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6">
+      <div className="mx-auto flex max-w-[1600px]">
+        {/* GoHighLevel-Inspired 4-Group Left Sidebar */}
+        <aside
+          className={`${
+            mobileNavOpen ? 'fixed inset-y-16 left-0 z-20 block shadow-2xl' : 'hidden'
+          } w-64 shrink-0 overflow-y-auto border-r border-slate-800/90 bg-slate-950/95 p-4 lg:sticky lg:top-16 lg:block lg:h-[calc(100vh-4rem)]`}
+        >
+          <nav className="space-y-5">
+            {[
+              {
+                group: 'Xây Dựng & Phễu',
+                items: [
+                  { id: 'pages', label: 'Dự án (Pages)', icon: Layers, count: projects.length },
+                  { id: 'funnels', label: 'Phễu Đa Trang', icon: GitBranch },
+                  { id: 'assets', label: 'Kho Media', icon: Images, count: assets.length },
+                ],
+              },
+              {
+                group: 'CRM & Hội Thoại',
+                items: [
+                  { id: 'inbox', label: 'Hộp Thư & Contacts 360°', icon: Inbox, badge: 'MỚI' },
+                  { id: 'pipelines', label: 'Pipelines & Doanh Thu', icon: Kanban, badge: 'MỚI' },
+                  { id: 'leads', label: 'Leads CRM & Webhook', icon: Users, count: leads.length },
+                ],
+              },
+              {
+                group: 'Marketing & Tự Động',
+                items: [
+                  { id: 'email', label: 'Email & Drip Builder', icon: Mail, badge: 'MỚI' },
+                  { id: 'campaigns', label: 'Chiến dịch UTM', icon: Rocket },
+                  { id: 'workflows', label: 'Workflows Tự Động', icon: Workflow },
+                ],
+              },
+              {
+                group: 'Phân Tích & Đội Nhóm',
+                items: [
+                  { id: 'analytics', label: 'Analytics & Heatmap', icon: BarChart3 },
+                  { id: 'ab', label: 'A/B Testing', icon: FlaskConical, count: abTests.length },
+                  { id: 'team', label: 'Team & Nhật ký', icon: Shield },
+                  { id: 'affiliate', label: 'Affiliate 30%', icon: Gift },
+                ],
+              },
+            ].map((section) => (
+              <div key={section.group}>
+                <div className="mb-1.5 px-2.5 text-[10px] font-black tracking-wider text-slate-500 uppercase">
+                  {section.group}
+                </div>
+                <div className="space-y-1">
+                  {section.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = activeTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveTab(item.id as DashboardTab);
+                          setMobileNavOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                          active
+                            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                            : 'text-slate-400 hover:bg-slate-900 hover:text-white'
+                        }`}
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <Icon className="h-4 w-4 shrink-0" />
+                          <span className="truncate">{item.label}</span>
+                        </span>
+                        {'badge' in item && item.badge ? (
+                          <span
+                            className={`rounded-full px-1.5 py-0.5 text-[9px] font-black ${
+                              active ? 'bg-white/20 text-white' : 'bg-emerald-500/20 text-emerald-300'
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        ) : 'count' in item && typeof item.count === 'number' ? (
+                          <span
+                            className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                              active ? 'bg-white/20 text-white' : 'bg-slate-900 text-slate-400'
+                            }`}
+                          >
+                            {item.count}
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </nav>
+        </aside>
+
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
         {/* Cloud Notice Banner when Guest */}
         {!user && (
           <div className="mb-6 flex flex-col items-start justify-between gap-3 rounded-2xl border border-indigo-500/30 bg-gradient-to-r from-indigo-950/80 to-slate-900 p-4 sm:flex-row sm:items-center">
@@ -386,103 +512,11 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Workspace Tabs + Search */}
-        <div className="mt-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div className="inline-flex flex-wrap rounded-xl border border-slate-800 bg-slate-900 p-1">
-            <button
-              type="button"
-              onClick={() => setActiveTab('pages')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
-                activeTab === 'pages' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Layers className="h-4 w-4" /> Dự án ({projects.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('funnels')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
-                activeTab === 'funnels' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <GitBranch className="h-4 w-4" /> Phễu Đa Trang
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('campaigns')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
-                activeTab === 'campaigns' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Rocket className="h-4 w-4" /> Chiến dịch
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('workflows')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
-                activeTab === 'workflows' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Workflow className="h-4 w-4" /> Workflows
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('analytics')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-                activeTab === 'analytics' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <BarChart3 className="h-4 w-4" /> Analytics Pro
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('leads')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-                activeTab === 'leads' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Users className="h-4 w-4" /> Leads CRM ({leads.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('assets')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-                activeTab === 'assets' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Images className="h-4 w-4" /> Kho Media ({assets.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('ab')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-                activeTab === 'ab' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <FlaskConical className="h-4 w-4" /> A/B Testing ({abTests.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('team')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-                activeTab === 'team' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Shield className="h-4 w-4" /> Team & Nhật ký
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('affiliate')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-                activeTab === 'affiliate' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Gift className="h-4 w-4" /> Affiliate 30%
-            </button>
-          </div>
-
-          {activeTab === 'pages' && (
-            <div className="relative w-full lg:w-72">
+        {/* Search Bar for Pages Tab */}
+        {activeTab === 'pages' && (
+          <div className="mt-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <h2 className="text-lg font-black text-white">Danh sách Landing Page ({projects.length})</h2>
+            <div className="relative w-full sm:w-80">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500" />
               <input
                 type="text"
@@ -492,8 +526,8 @@ export const DashboardPage: React.FC = () => {
                 className="w-full rounded-xl border border-slate-800 bg-slate-900 py-2 pr-3 pl-9 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-indigo-500"
               />
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Projects Grid + Folders & Favorites Bar */}
         {activeTab === 'pages' && (
@@ -695,6 +729,27 @@ export const DashboardPage: React.FC = () => {
           </>
         )}
 
+        {/* Phase 21: Unified Omnichannel Inbox & Smart Contacts 360° */}
+        {activeTab === 'inbox' && (
+          <div className="mt-6">
+            <InboxContactsPanel />
+          </div>
+        )}
+
+        {/* Phase 22: Multi-Pipeline Opportunities & Revenue Forecast */}
+        {activeTab === 'pipelines' && (
+          <div className="mt-6">
+            <PipelinesPanel />
+          </div>
+        )}
+
+        {/* Phase 23: Visual Email Builder, Broadcast & Drip Sequences */}
+        {activeTab === 'email' && (
+          <div className="mt-6">
+            <EmailMarketingPanel />
+          </div>
+        )}
+
         {/* Phase 20: Visual Multi-Page Funnel Builder */}
         {activeTab === 'funnels' && <FunnelsPanel />}
 
@@ -795,7 +850,8 @@ export const DashboardPage: React.FC = () => {
 
         {/* Affiliate 30% Partner Dashboard (Phase 11) */}
         {activeTab === 'affiliate' && <AffiliatePanel />}
-      </main>
+        </main>
+      </div>
 
       <TemplateMarketplaceModal
         open={showCreateModal}

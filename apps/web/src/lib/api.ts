@@ -9,12 +9,20 @@ import {
   type BillingOrder,
   type BlockNode,
   type CampaignItem,
+  type ContactActivityItem,
+  type ContactRecord,
+  type ConversationChannel,
+  type ConversationMessage,
+  type ConversationThread,
+  type EmailCampaignRecord,
   type FunnelDefinition,
   type FunnelStep,
   type LeadStatus,
   type MediaAsset,
+  type OpportunityRecord,
   type PageDocument,
   type PageVersionItem,
+  type PipelineDefinition,
   type SaaSLead,
   type SavedBlock,
   type WebhookLogItem,
@@ -536,6 +544,138 @@ export const saasApi = {
     payload: { funnelId: string; stepId: string; eventType: 'view' | 'conversion' }
   ) =>
     apiFetch<{ ok: boolean }>(`/api/public/${encodeURIComponent(slug)}/funnel`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  // Phase 21: Unified Omnichannel Inbox & Smart Contacts 360°
+  listContacts: (syncFromLeads = false) =>
+    apiFetch<{ contacts: ContactRecord[] }>(
+      `/api/contacts${syncFromLeads ? '?syncFromLeads=1' : ''}`
+    ),
+
+  createContact: (payload: Partial<ContactRecord>) =>
+    apiFetch<{ contact: ContactRecord }>('/api/contacts', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  getContact360: (id: string) =>
+    apiFetch<{
+      contact: ContactRecord;
+      activities: ContactActivityItem[];
+      opportunities: OpportunityRecord[];
+    }>(`/api/contacts/${encodeURIComponent(id)}`),
+
+  updateContact: (id: string, payload: Partial<ContactRecord>) =>
+    apiFetch<{ ok: boolean; updatedAt: string }>(`/api/contacts/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteContact: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/contacts/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  listInbox: (conversationId?: string) =>
+    apiFetch<{ threads: ConversationThread[]; messages: ConversationMessage[] }>(
+      `/api/inbox${conversationId ? `?conversationId=${encodeURIComponent(conversationId)}` : ''}`
+    ),
+
+  sendInboxMessage: (payload: {
+    conversationId?: string;
+    contactId?: string;
+    channel?: ConversationChannel;
+    direction?: 'outbound' | 'note';
+    body?: string;
+    subject?: string;
+    status?: 'open' | 'closed';
+  }) =>
+    apiFetch<{ ok?: boolean; message?: ConversationMessage; deliveryNote?: string }>('/api/inbox', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  aiSuggestInboxReply: (payload: {
+    contactName: string;
+    channel: string;
+    recentMessages: Array<{ direction: string; body: string }>;
+    tone?: 'warm' | 'urgent' | 'booking';
+  }) =>
+    apiFetch<{ suggestion: string; engine: string }>('/api/inbox/ai-suggest', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  // Phase 22: Multi-Pipeline Opportunities & Revenue Forecasting
+  listPipelines: () => apiFetch<{ pipelines: PipelineDefinition[] }>('/api/pipelines'),
+
+  savePipeline: (payload: Partial<PipelineDefinition>) =>
+    apiFetch<{ pipeline: PipelineDefinition }>('/api/pipelines', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  deletePipeline: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/pipelines/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  listOpportunities: (pipelineId?: string) =>
+    apiFetch<{ opportunities: OpportunityRecord[] }>(
+      `/api/opportunities${pipelineId ? `?pipelineId=${encodeURIComponent(pipelineId)}` : ''}`
+    ),
+
+  createOpportunity: (payload: Partial<OpportunityRecord>) =>
+    apiFetch<{ opportunity: OpportunityRecord }>('/api/opportunities', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateOpportunity: (id: string, payload: Partial<OpportunityRecord>) =>
+    apiFetch<{ ok: boolean; updatedAt: string }>(`/api/opportunities/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteOpportunity: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/opportunities/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  // Phase 23: Visual Email Marketing, Broadcast & Drip Sequences
+  listEmailCampaigns: () => apiFetch<{ campaigns: EmailCampaignRecord[] }>('/api/email/campaigns'),
+
+  saveEmailCampaign: (payload: Partial<EmailCampaignRecord>) =>
+    apiFetch<{ campaign: EmailCampaignRecord }>('/api/email/campaigns', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateEmailCampaign: (id: string, payload: Partial<EmailCampaignRecord>) =>
+    apiFetch<{ ok: boolean; updatedAt: string }>(`/api/email/campaigns/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteEmailCampaign: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/email/campaigns/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  sendEmailCampaign: (id: string, payload: { renderedHtml?: string; testEmail?: string } = {}) =>
+    apiFetch<{
+      ok: boolean;
+      mode: string;
+      sentCount: number;
+      totalEligible: number;
+      trackingSample: {
+        openPixelUrl: string;
+        clickUrl: string;
+        unsubscribeUrl: string;
+      };
+    }>(`/api/email/campaigns/${encodeURIComponent(id)}/send`, {
       method: 'POST',
       body: JSON.stringify(payload),
     }),

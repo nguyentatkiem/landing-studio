@@ -168,6 +168,40 @@ const croAudit = core.auditPageForCopilot(copilotTestDoc);
 assert.ok(typeof croAudit.score === 'number' && croAudit.score >= 0 && croAudit.score <= 100);
 console.log(`  ✓ Phase 19 AI Copilot Engine verified (${core.COPILOT_STYLE_PRESETS.length} presets, CRO score ${croAudit.score}/100)`);
 
+// 3c. Verify Wave 1 (Phase 21-23): Email Builder/Compiler & Multi-Pipeline Weighted Forecast
+assert.equal(core.EMAIL_TEMPLATE_PRESETS.length, 8, 'Expected 8 Vietnamese email templates');
+for (const tpl of core.EMAIL_TEMPLATE_PRESETS) {
+  const rendered = core.renderEmailBlocksToHtml(tpl.blocks, {
+    vars: { fullName: 'Nguyễn Văn A', brand: 'TakiUni' },
+    baseUrl: 'https://landing.takiuni.com',
+    campaignId: 'emc_test',
+    eventToken: 'ev_123',
+    recipientEmail: 'khach@example.com',
+  });
+  assert.ok(rendered.includes('<!DOCTYPE html>'), `Email template ${tpl.id} invalid HTML`);
+  assert.ok(rendered.includes('/api/email/track/open?cid=emc_test'), `Email template ${tpl.id} missing open pixel`);
+  assert.ok(rendered.includes('/api/email/unsubscribe?cid=emc_test'), `Email template ${tpl.id} missing unsubscribe link`);
+}
+const welcomeHtml = core.renderEmailBlocksToHtml(core.EMAIL_TEMPLATE_PRESETS[0].blocks, {
+  vars: { fullName: 'Minh Anh', brand: 'TakiUni' },
+  baseUrl: 'https://landing.takiuni.com',
+  campaignId: 'emc_test',
+});
+assert.ok(welcomeHtml.includes('Minh Anh'), 'Email merge tag {{fullName}} failed');
+assert.ok(welcomeHtml.includes('/api/email/track/click?'), 'Email CTA click tracker missing');
+
+assert.ok(core.DEFAULT_PIPELINE_BLUEPRINTS.length >= 2, 'Expected >= 2 default sales pipelines');
+const forecast = core.calculatePipelineForecast(core.DEFAULT_PIPELINE_BLUEPRINTS[0], [
+  { id: 'o1', pipelineId: 'pipe_sales_main', stageId: 'stg_proposal', title: 'Deal A', valueVnd: 10000000, status: 'open', ownerName: 'Lan', createdAt: '', updatedAt: '' },
+  { id: 'o2', pipelineId: 'pipe_sales_main', stageId: 'stg_won', title: 'Deal B', valueVnd: 5000000, status: 'won', ownerName: 'Lan', createdAt: '', updatedAt: '' },
+  { id: 'o3', pipelineId: 'pipe_sales_main', stageId: 'stg_new', title: 'Deal C', valueVnd: 2000000, status: 'lost', ownerName: 'Huy', createdAt: '', updatedAt: '' },
+]);
+assert.equal(forecast.openValueVnd, 10000000);
+assert.equal(forecast.weightedForecastVnd, 6500000); // 65% of 10M
+assert.equal(forecast.wonValueVnd, 5000000);
+assert.equal(forecast.winRatePct, 50);
+console.log('  ✓ Wave 1 (Phase 21-23) Email Engine (8 templates + Edge Tracking) & Multi-Pipeline Forecast verified');
+
 // 4. Verify VN Locations, Phone Validator, DTR Ads Replacement & Plan Quotas
 assert.ok(core.VN_LOCATIONS.length >= 15, 'Expected >= 15 VN provinces');
 assert.equal(core.isValidVnPhone('0987654321'), true);

@@ -151,6 +151,17 @@ Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engin
   - Thiết kế chuỗi phễu bán hàng đa trang trực quan (`Opt-in / Sales → Đặt Đơn / Booking → 1-Click Upsell → Downsell → Cảm Ơn`) với **3 Kịch Bản Phễu 1-Click**.
   - Tự động chuyển trang sang bước kế tiếp sau khi khách gửi form/booking trên `LivePage.tsx` và đo **Lượt vào → Chốt bước → Tỷ lệ CR% / Rơi rụng%** theo thời gian thực trên Cloudflare D1.
 
+### Siêu Nâng Cấp Đợt 1 — GoHighLevel & ClickFunnels 2.0 Core (Phase 21 → 23)
+- **Phase 21 — Unified Omnichannel Inbox & Smart Contacts 360°** (`InboxContactsPanel.tsx`, `/api/contacts`, `/api/inbox`, `/api/inbox/ai-suggest`, `crmSync.ts`):
+  - Tự động gộp khách theo SĐT/Email vào Hồ sơ 360° kèm dòng thời gian hoạt động, LTV, Tags phân nhóm & Smart Lists.
+  - Hộp thư hợp nhất 3 cột (Form Lead, Booking, AI WebChat, Email) + ghi chú nội bộ + **Cloudflare Workers AI gợi ý trả lời chốt đơn 1 chạm**.
+- **Phase 22 — Multi-Pipeline Opportunities & Dự Báo Doanh Thu** (`PipelinesPanel.tsx`, `/api/pipelines`, `/api/opportunities`):
+  - Tạo nhiều Pipeline bán hàng tùy biến giai đoạn & `% xác suất thắng`, Kanban Deal theo giá trị VNĐ, tự tính **Doanh thu dự báo có trọng số (Weighted Forecast)**, nút Chốt Thắng (tự cộng LTV khách hàng) / Mất Đơn kèm lý do & BXH doanh số theo Sale.
+- **Phase 23 — Visual Email Marketing Builder, Broadcast & Drip Sequences** (`EmailMarketingPanel.tsx`, `emailEngine.ts`, `/api/email/*`):
+  - Trình thiết kế Email kéo thả 8 loại Block + **8 mẫu Email Marketing tiếng Việt** + Xem trước Desktop/Mobile + Chiến dịch Broadcast & Chuỗi Drip nhiều ngày.
+  - **Cloudflare Edge Email Tracking**: Pixel `1×1` đo Open Rate (`/api/email/track/open`), Redirect 302 đo Click Rate (`/api/email/track/click`) & Hủy đăng ký tự động (`/api/email/unsubscribe`).
+- **Dashboard Left Sidebar 4 Nhóm chuẩn GoHighLevel**: Tổ chức gọn 13 phân hệ thành 4 nhóm rõ ràng (*Xây Dựng & Phễu*, *CRM & Hội Thoại*, *Marketing & Tự Động*, *Phân Tích & Đội Nhóm*).
+
 ## Cấu hình Secret Vận Hành Thực Tế (Tùy chọn)
 
 ```bash
