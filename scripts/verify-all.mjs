@@ -286,6 +286,50 @@ assert.equal(manifestJson.display, 'standalone');
 assert.ok(fs.existsSync(path.join(rootDir, 'apps/web/public/sw.js')), 'PWA sw.js missing');
 console.log('  ✓ Wave 4 (Phase 29-33) Proposals Totals, Community Leaderboard & PWA Manifest verified');
 
+// 3g. Verify Wave 5 (Phase 34-38): SePay Multi-Prefix Matcher, Immer EditorStore Mutations & Zero structuredClone Guard
+const pOrd = core.parseVietQrTransferCode('MBVCB.12345 CHUYEN KHOAN ORD9A8B7C');
+assert.deepEqual(pOrd, { kind: 'commerce-order', code: 'ORD9A8B7C' });
+const pHd = core.parseVietQrTransferCode('DAT COC HOP DONG HD7F1E2A');
+assert.deepEqual(pHd, { kind: 'proposal-deposit', code: 'HD7F1E2A' });
+const pBill = core.parseVietQrTransferCode('THANH TOAN LSPRO123456');
+assert.deepEqual(pBill, { kind: 'billing', code: 'LSPRO123456' });
+assert.equal(core.parseVietQrTransferCode('NO CODE HERE'), null);
+
+// Exercise Immer-backed useEditorStore mutations (guards against Proxy DataCloneError)
+const store = core.useEditorStore.getState();
+store.loadDocument(core.createPageFromTemplate('saas-launch'));
+const initRootCount = core.useEditorStore.getState().doc.root.length;
+const addedSecId = core.useEditorStore.getState().addBlockNode(core.STARTER_SECTIONS[0].build(), null, 1);
+assert.equal(core.useEditorStore.getState().doc.root.length, initRootCount + 1, 'addBlockNode must insert section');
+const addedBlkId = core.useEditorStore.getState().addBlock('heading', addedSecId);
+assert.ok(addedBlkId, 'addBlock must return new node id');
+core.useEditorStore.getState().copyBlockStyle(addedSecId);
+core.useEditorStore.getState().pasteBlockStyle(addedSecId);
+core.useEditorStore.getState().duplicateBlock(addedSecId);
+assert.equal(core.useEditorStore.getState().doc.root.length, initRootCount + 2, 'duplicateBlock must clone section');
+core.useEditorStore.getState().moveBlockStep(addedSecId, 'down');
+core.useEditorStore.getState().undo();
+core.useEditorStore.getState().redo();
+core.useEditorStore.getState().deleteBlock(addedSecId);
+assert.equal(core.useEditorStore.getState().doc.root.length, initRootCount + 1, 'deleteBlock must remove section');
+
+// Ensure no structuredClone() calls remain in packages/core/src or apps/web/src
+const scanDirs = [path.join(rootDir, 'packages/core/src'), path.join(rootDir, 'apps/web/src')];
+const scanForStructuredClone = (dir) => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) scanForStructuredClone(full);
+    else if (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx')) {
+      const src = fs.readFileSync(full, 'utf8');
+      assert.ok(!src.includes('structuredClone('), `Found unsafe structuredClone() in ${full}`);
+    }
+  }
+};
+scanDirs.forEach(scanForStructuredClone);
+assert.ok(fs.existsSync(path.join(rootDir, 'workers/cron-scheduler/src/index.ts')), 'Cron worker missing');
+assert.ok(fs.existsSync(path.join(rootDir, 'migrations/0014_wave5_channel_integrations.sql')), 'Migration 0014 missing');
+console.log('  ✓ Wave 5 (Phase 34-38) SePay Parser, Immer EditorStore Mutations & Zero-structuredClone Guard verified');
+
 // 4. Verify VN Locations, Phone Validator, DTR Ads Replacement & Plan Quotas
 assert.ok(core.VN_LOCATIONS.length >= 15, 'Expected >= 15 VN provinces');
 assert.equal(core.isValidVnPhone('0987654321'), true);

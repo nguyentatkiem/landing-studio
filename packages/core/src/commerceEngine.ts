@@ -145,3 +145,24 @@ export function calculateCourseProgress(
     progressPct: Math.min(100, Math.round((completedCount / totalLessons) * 100)),
   };
 }
+
+export interface ParsedTransferCode {
+  kind: 'billing' | 'commerce-order' | 'proposal-deposit';
+  code: string;
+}
+
+export function parseVietQrTransferCode(description: string): ParsedTransferCode | null {
+  const upper = String(description || '').toUpperCase();
+  const commerce = upper.match(/\b(ORD|HD)[A-Z0-9]{4,10}\b/);
+  if (commerce) {
+    return {
+      kind: commerce[0].startsWith('HD') ? 'proposal-deposit' : 'commerce-order',
+      code: commerce[0],
+    };
+  }
+  const billing = upper.match(/(LSPRO|LSAGY)[A-Z0-9]{6}/);
+  if (billing) {
+    return { kind: 'billing', code: billing[0] };
+  }
+  return null;
+}

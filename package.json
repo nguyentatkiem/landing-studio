@@ -7,6 +7,7 @@
     "dev": "pnpm --filter @landing-studio/web dev",
     "build": "pnpm --filter @landing-studio/core build && pnpm --filter @landing-studio/exporter build && pnpm --filter @landing-studio/blocks build && pnpm --filter @landing-studio/web build",
     "test": "node scripts/verify-all.mjs",
+    "test:e2e": "python3 scripts/e2e-editor.py",
     "typecheck": "pnpm -r typecheck",
     "deploy": "pnpm build && wrangler pages deploy apps/web/dist --project-name landing-studio"
   },

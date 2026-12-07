@@ -1,4 +1,11 @@
 import { errorJson, getAuthUser, json, randomHex, type PagesContext } from '../../_lib/env';
+import {
+  dispatchEmail,
+  dispatchMetaMessenger,
+  dispatchTelegramMessage,
+  dispatchZaloMessage,
+  getUserIntegrations,
+} from '../../_lib/integrations';
 
 export const onRequestGet = async ({ request, env }: PagesContext) => {
   const user = await getAuthUser(request, env);
@@ -81,7 +88,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
   const body = (await request.json().catch(() => ({}))) as {
     conversationId?: string;
     contactId?: string;
-    channel?: 'webchat' | 'form' | 'booking' | 'email' | 'zalo' | 'telegram';
+    channel?: 'webchat' | 'form' | 'booking' | 'email' | 'zalo' | 'telegram' | 'messenger';
     direction?: 'outbound' | 'note';
     body?: string;
     subject?: string;
@@ -130,32 +137,44 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
 
   let deliveryNote = direction === 'note' ? 'Ghi chú nội bộ' : 'Đã lưu vào Hộp thư hợp nhất';
 
-  // If sending outbound email and Resend is configured, dispatch real email
-  if (direction === 'outbound' && channel === 'email' && env.RESEND_API_KEY) {
-    const contact = await env.DB.prepare(
-      `SELECT email, full_name as fullName FROM contacts WHERE id = ?1 AND user_id = ?2`
-    )
-      .bind(contactId, user.id)
-      .first<{ email?: string; fullName?: string }>();
+  // Real 2-way outbound dispatch (Email Resend / Telegram Bot / Zalo OA / Meta Messenger)
+  if (direction === 'outbound') {
+    if (channel === 'email') {
+      const contact = await env.DB.prepare(
+        `SELECT email, full_name as fullName FROM contacts WHERE id = ?1 AND user_id = ?2`
+      )
+        .bind(contactId, user.id)
+        .first<{ email?: string; fullName?: string }>();
 
-    if (contact?.email && contact.email.includes('@')) {
-      try {
-        const resp = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            authorization: `Bearer ${env.RESEND_API_KEY}`,
-            'content-type': 'application/json',
-          },
-          body: JSON.stringify({
-            from: env.EMAIL_FROM || 'LandingStudio <no-reply@takiuni.com>',
-            to: [contact.email],
-            subject: body.subject || `Phản hồi từ ${user.name}`,
-            html: `<div style="font-family:sans-serif;line-height:1.6">${text.replace(/\n/g, '<br/>')}</div>`,
-          }),
+      if (contact?.email && contact.email.includes('@')) {
+        const res = await dispatchEmail(env, user.id, {
+          to: contact.email,
+          subject: body.subject || `Phản hồi từ ${user.name}`,
+          html: `<div style="font-family:sans-serif;line-height:1.6">${text.replace(/\n/g, '<br/>')}</div>`,
         });
-        deliveryNote = resp.ok ? `Đã gửi Email tới ${contact.email}` : `Resend HTTP ${resp.status}`;
-      } catch {
-        deliveryNote = 'Lỗi kết nối Resend (đã lưu bản sao)';
+        deliveryNote = res.note;
+      }
+    } else if (channel === 'telegram' || channel === 'zalo' || channel === 'messenger') {
+      const cfg = await getUserIntegrations(env, user.id);
+      const lastInbound = await env.DB.prepare(
+        `SELECT meta_json as metaJson FROM messages
+         WHERE conversation_id = ?1 AND user_id = ?2 AND direction = 'inbound'
+         ORDER BY created_at DESC LIMIT 1`
+      )
+        .bind(conversationId, user.id)
+        .first<{ metaJson?: string }>();
+      const meta = lastInbound?.metaJson ? JSON.parse(lastInbound.metaJson) : {};
+      const externalId = String(meta.externalId || meta.chatId || meta.zaloUserId || meta.psid || '');
+
+      if (channel === 'telegram' && cfg.telegramBotToken && externalId) {
+        const res = await dispatchTelegramMessage(cfg.telegramBotToken, externalId, text);
+        deliveryNote = res.note;
+      } else if (channel === 'zalo' && cfg.zaloOaAccessToken && externalId) {
+        const res = await dispatchZaloMessage(cfg.zaloOaAccessToken, externalId, text);
+        deliveryNote = res.note;
+      } else if (channel === 'messenger' && cfg.metaPageAccessToken && externalId) {
+        const res = await dispatchMetaMessenger(cfg.metaPageAccessToken, externalId, text);
+        deliveryNote = res.note;
       }
     }
   }

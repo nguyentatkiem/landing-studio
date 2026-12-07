@@ -1,0 +1,9 @@
+name = "landing-studio-cron"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+TARGET_URL = "https://landing.takiuni.com/api/automation/run-scheduled"

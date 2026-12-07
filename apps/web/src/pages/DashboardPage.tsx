@@ -28,6 +28,7 @@ import {
   Mail,
   Menu,
   Pencil,
+  Plug,
   Plus,
   QrCode,
   RefreshCw,
@@ -77,6 +78,7 @@ import { OnboardingWizardModal } from '../components/dashboard/OnboardingWizardM
 import { PipelinesPanel } from '../components/dashboard/PipelinesPanel';
 import { ProposalsPanel } from '../components/dashboard/ProposalsPanel';
 import { ReputationSocialPanel } from '../components/dashboard/ReputationSocialPanel';
+import { IntegrationsPanel } from '../components/dashboard/IntegrationsPanel';
 import { TeamWorkspacePanel } from '../components/dashboard/TeamWorkspacePanel';
 import { WorkflowsPanel } from '../components/dashboard/WorkflowsPanel';
 import { saasApi, syncWorkspaceFromCloud } from '../lib/api';
@@ -97,6 +99,7 @@ export const DashboardPage: React.FC = () => {
     | 'community'
     | 'reputation'
     | 'agency'
+    | 'integrations'
     | 'campaigns'
     | 'workflows'
     | 'analytics'
@@ -312,7 +315,7 @@ export const DashboardPage: React.FC = () => {
                 )}
               </div>
               <p className="hidden text-[11px] text-slate-400 md:block">
-                Full GoHighLevel + ClickFunnels + Skool Suite (Phase 1–33) • Miễn phí 100% Trọn đời
+                Full GoHighLevel + ClickFunnels + Skool Suite (Phase 1–38) • Miễn phí 100% Trọn đời
               </p>
             </div>
           </Link>
@@ -455,7 +458,8 @@ export const DashboardPage: React.FC = () => {
               {
                 group: 'Agency & Phân Tích',
                 items: [
-                  { id: 'agency', label: 'Agency, Snapshots & WL', icon: Building2, badge: 'MỚI' },
+                  { id: 'integrations', label: 'Kết nối & Webhooks', icon: Plug, badge: 'MỚI' },
+                  { id: 'agency', label: 'Agency, Snapshots & WL', icon: Building2 },
                   { id: 'analytics', label: 'Analytics & Heatmap', icon: BarChart3 },
                   { id: 'ab', label: 'A/B Testing', icon: FlaskConical, count: abTests.length },
                   { id: 'team', label: 'Team & Nhật ký', icon: Shield },
@@ -967,6 +971,9 @@ export const DashboardPage: React.FC = () => {
         )}
         {/* Team Collaboration & Activity Logs Tab (Phase 10) */}
         {activeTab === 'team' && <TeamWorkspacePanel />}
+
+        {/* Production Integrations Hub (Phase 34-36) */}
+        {activeTab === 'integrations' && <IntegrationsPanel />}
 
         {/* Affiliate 30% Partner Dashboard (Phase 11) */}
         {activeTab === 'affiliate' && <AffiliatePanel />}

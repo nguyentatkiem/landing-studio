@@ -11,6 +11,7 @@ import {
 import {
   cloneNodeWithNewIds,
   createNodeId,
+  deepClone,
   slugify,
   useWorkspaceStore,
   type PageDocument,
@@ -53,7 +54,7 @@ export const ClonePage: React.FC = () => {
     const now = new Date().toISOString();
     const clonedName = `${sourcePage.name} (Clone)`;
     const clonedDoc: PageDocument = {
-      ...structuredClone(sourcePage),
+      ...deepClone(sourcePage),
       id: createNodeId('page'),
       name: clonedName,
       slug: `${slugify(clonedName)}-${createNodeId('').slice(-4).toLowerCase()}`,

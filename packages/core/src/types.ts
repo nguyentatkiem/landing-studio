@@ -578,7 +578,14 @@ export interface FunnelDefinition {
 }
 
 // Phase 21: Unified Omnichannel Inbox & Smart Contacts 360°
-export type ConversationChannel = 'webchat' | 'form' | 'booking' | 'email' | 'zalo' | 'telegram';
+export type ConversationChannel =
+  | 'webchat'
+  | 'form'
+  | 'booking'
+  | 'email'
+  | 'zalo'
+  | 'telegram'
+  | 'messenger';
 
 export interface ContactRecord {
   id: string;

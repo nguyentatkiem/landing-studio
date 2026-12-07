@@ -44,6 +44,7 @@ const CHANNEL_BADGE: Record<ConversationChannel, { label: string; cls: string }>
   email: { label: 'Email', cls: 'bg-amber-500/20 text-amber-300' },
   zalo: { label: 'Zalo OA', cls: 'bg-blue-500/20 text-blue-300' },
   telegram: { label: 'Telegram', cls: 'bg-cyan-500/20 text-cyan-300' },
+  messenger: { label: 'Messenger', cls: 'bg-indigo-500/20 text-indigo-300' },
 };
 
 const QUICK_TAGS = ['#VIP', '#HotLead', '#Booking', '#DaTuVan', '#BoGioHang', '#KhachCu'];

@@ -51,12 +51,27 @@ function findTopLevelIndex(root: BlockNode[], targetId: string): number {
 
 const smartCollisionDetection: CollisionDetection = (args) => {
   const activeData = args.active.data.current as any;
+  const isDraggingLayer = activeData?.kind === 'layer-node';
   const isDraggingSection =
     activeData?.kind === 'palette-section' ||
     ((activeData?.kind === 'palette-block' || activeData?.kind === 'canvas-node') &&
       (activeData?.blockType === 'section' || activeData?.blockType === 'navbar'));
 
   const rankHits = (hits: ReturnType<typeof pointerWithin>) => {
+    if (isDraggingLayer) {
+      const layerHits = hits.filter(
+        (c) => (c.data?.droppableContainer?.data?.current as any)?.kind === 'layer-node'
+      );
+      if (layerHits.length > 0) {
+        return [...layerHits].sort((a, b) => {
+          const ra = a.data?.droppableContainer?.rect?.current;
+          const rb = b.data?.droppableContainer?.rect?.current;
+          return (ra ? ra.height : 9999) - (rb ? rb.height : 9999);
+        });
+      }
+      return [];
+    }
+
     const specific = hits.filter(
       (c) => c.id !== 'dropzone:root' && c.id !== 'dropzone:viewport'
     );
@@ -462,6 +477,43 @@ export const EditorPage: React.FC = () => {
       }
       scrollToNode(newId);
       showToast(`Đã thêm khối "${activeData.label || blockType}"!`);
+      return;
+    }
+
+    // 5. Layer Tree Node Reordered (Phase 37)
+    if (activeData?.kind === 'layer-node' && overData?.kind === 'layer-node') {
+      const activeNodeId = String(activeData.nodeId || '');
+      const overNodeId = String(overData.nodeId || '');
+      if (!activeNodeId || !overNodeId || activeNodeId === overNodeId) return;
+
+      if (activeData.blockType === 'section' || activeData.blockType === 'navbar') {
+        const activeTopIdx = findTopLevelIndex(currentRoot, activeNodeId);
+        const overTopIdx = findTopLevelIndex(currentRoot, overNodeId);
+        if (activeTopIdx >= 0 && overTopIdx >= 0 && activeTopIdx !== overTopIdx) {
+          const targetIdx = activeTopIdx < overTopIdx ? overTopIdx + 1 : overTopIdx;
+          moveBlock(activeNodeId, null, targetIdx);
+          scrollToNode(activeNodeId);
+          showToast('Đã sắp xếp lại thứ tự Layer!');
+        }
+        return;
+      }
+
+      const activeLookup = findParentAndIndex(currentRoot, activeNodeId);
+      const overLookup = findParentAndIndex(currentRoot, overNodeId);
+      if (!activeLookup || !overLookup) return;
+
+      const sameParent = (activeLookup.parent?.id ?? null) === (overLookup.parent?.id ?? null);
+      if (sameParent) {
+        const targetIdx =
+          activeLookup.index < overLookup.index ? overLookup.index + 1 : overLookup.index;
+        moveBlock(activeNodeId, overLookup.parent?.id ?? null, targetIdx);
+      } else if (canAcceptChildren(overData.blockType)) {
+        moveBlock(activeNodeId, overNodeId);
+      } else {
+        moveBlock(activeNodeId, overLookup.parent?.id ?? null, overLookup.index);
+      }
+      scrollToNode(activeNodeId);
+      showToast('Đã sắp xếp lại thứ tự Layer!');
       return;
     }
 

@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  deepClone,
   useEditorStore,
   useWorkspaceStore,
   type AbTestRecord,
@@ -75,7 +76,7 @@ export const AbTestModal: React.FC<AbTestModalProps> = ({ open, onClose, onNotif
         name: testName,
         status: 'running',
         splitRatio,
-        variantB: structuredClone(mainPublished),
+        variantB: deepClone(mainPublished),
       });
       setTest(res.test);
       onNotify('Đã khởi tạo A/B Testing (chia traffic 50/50)! Hãy chỉnh sửa trang rồi bấm "Cập nhật thành Bản B".');
@@ -94,7 +95,7 @@ export const AbTestModal: React.FC<AbTestModalProps> = ({ open, onClose, onNotif
         name: testName,
         status: test.status,
         splitRatio,
-        variantB: structuredClone(doc),
+        variantB: deepClone(doc),
       });
       setTest(res.test);
       onNotify('Đã cập nhật nội dung Editor hiện tại làm Bản B!');

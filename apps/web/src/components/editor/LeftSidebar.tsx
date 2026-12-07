@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
+import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import {
   AlignLeft,
+  ArrowDown,
+  ArrowUp,
   Award,
   BadgePercent,
   BarChart3,
@@ -17,6 +21,7 @@ import {
   Gauge,
   Gift,
   GitCommitHorizontal,
+  GripVertical,
   Heading,
   Image,
   Images,
@@ -209,24 +214,54 @@ function LayerTreeItem({ node, depth = 0 }: { node: BlockNode; depth?: number })
   const selectedId = useEditorStore((s) => s.selectedId);
   const viewport = useEditorStore((s) => s.viewport);
   const setSelectedId = useEditorStore((s) => s.setSelectedId);
+  const moveBlockStep = useEditorStore((s) => s.moveBlockStep);
   const toggleBlockHidden = useEditorStore((s) => s.toggleBlockHidden);
   const toggleBlockLocked = useEditorStore((s) => s.toggleBlockLocked);
   const deleteBlock = useEditorStore((s) => s.deleteBlock);
 
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } = useSortable({
+    id: `layer:${node.id}`,
+    disabled: Boolean(node.locked),
+    data: { kind: 'layer-node', nodeId: node.id, blockType: node.type, label: node.name },
+  });
+
   const hasChildren = Boolean(node.children && node.children.length > 0);
+  const childLayerIds = (node.children ?? []).map((c) => `layer:${c.id}`);
   const isSelected = selectedId === node.id;
   const isHidden = Boolean(node.hidden?.[viewport]);
 
   return (
-    <div>
+    <div
+      ref={setNodeRef}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.45 : 1,
+      }}
+      data-layer-node-id={node.id}
+    >
       <div
         onClick={() => setSelectedId(node.id)}
-        style={{ paddingLeft: `${depth * 14 + 8}px` }}
-        className={`group flex cursor-pointer items-center justify-between rounded-lg py-1.5 pr-2 text-xs transition ${
+        style={{ paddingLeft: `${depth * 14 + 6}px` }}
+        className={`group flex cursor-pointer items-center justify-between rounded-lg py-1.5 pr-1.5 text-xs transition ${
+          isOver ? 'ring-1 ring-emerald-400 bg-emerald-500/15' : ''
+        } ${
           isSelected ? 'bg-indigo-600/25 text-indigo-200' : 'text-slate-300 hover:bg-slate-800/80'
         }`}
       >
-        <div className="flex min-w-0 items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-1">
+          {!node.locked && (
+            <button
+              type="button"
+              {...attributes}
+              {...listeners}
+              onClick={(e) => e.stopPropagation()}
+              title="Kéo thả để đổi thứ tự Layer"
+              className="cursor-grab touch-none select-none rounded p-0.5 text-slate-500 hover:bg-slate-700 hover:text-white active:cursor-grabbing"
+            >
+              <GripVertical className="h-3 w-3" />
+            </button>
+          )}
           {hasChildren ? (
             <button
               type="button"
@@ -239,7 +274,7 @@ function LayerTreeItem({ node, depth = 0 }: { node: BlockNode; depth?: number })
               {expanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
             </button>
           ) : (
-            <span className="inline-block w-4" />
+            <span className="inline-block w-3.5" />
           )}
           <span className={`truncate font-medium ${isHidden ? 'line-through opacity-50' : ''}`}>
             {node.name}
@@ -247,6 +282,32 @@ function LayerTreeItem({ node, depth = 0 }: { node: BlockNode; depth?: number })
         </div>
 
         <div className="flex items-center gap-0.5 opacity-0 transition group-hover:opacity-100">
+          {!node.locked && (
+            <>
+              <button
+                type="button"
+                title="Đưa lên"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  moveBlockStep(node.id, 'up');
+                }}
+                className="rounded p-1 text-slate-400 hover:bg-slate-700 hover:text-white"
+              >
+                <ArrowUp className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                title="Đưa xuống"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  moveBlockStep(node.id, 'down');
+                }}
+                className="rounded p-1 text-slate-400 hover:bg-slate-700 hover:text-white"
+              >
+                <ArrowDown className="h-3 w-3" />
+              </button>
+            </>
+          )}
           <button
             type="button"
             title={isHidden ? 'Hiện trên thiết bị này' : 'Ẩn trên thiết bị này'}
@@ -286,11 +347,13 @@ function LayerTreeItem({ node, depth = 0 }: { node: BlockNode; depth?: number })
       </div>
 
       {hasChildren && expanded && (
-        <div>
-          {node.children!.map((child) => (
-            <LayerTreeItem key={child.id} node={child} depth={depth + 1} />
-          ))}
-        </div>
+        <SortableContext items={childLayerIds} strategy={verticalListSortingStrategy}>
+          <div>
+            {node.children!.map((child) => (
+              <LayerTreeItem key={child.id} node={child} depth={depth + 1} />
+            ))}
+          </div>
+        </SortableContext>
       )}
     </div>
   );
@@ -510,15 +573,23 @@ export const LeftSidebar: React.FC = () => {
 
         {tab === 'layers' && (
           <div className="space-y-1">
-            <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Cây phần tử ({doc.root.length} khối gốc)
+            <div className="mb-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <span>Cây phần tử ({doc.root.length} khối gốc)</span>
+              <span className="text-[10px] font-normal normal-case text-slate-500">Kéo thả để xếp lại</span>
             </div>
             {doc.root.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-800 p-4 text-center text-xs text-slate-500">
                 Trang đang trống. Kéo thả khối từ tab Khối để bắt đầu.
               </div>
             ) : (
-              doc.root.map((node) => <LayerTreeItem key={node.id} node={node} />)
+              <SortableContext
+                items={doc.root.map((n) => `layer:${n.id}`)}
+                strategy={verticalListSortingStrategy}
+              >
+                {doc.root.map((node) => (
+                  <LayerTreeItem key={node.id} node={node} />
+                ))}
+              </SortableContext>
             )}
           </div>
         )}

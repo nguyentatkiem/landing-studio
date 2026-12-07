@@ -925,15 +925,83 @@ export const saasApi = {
       body: JSON.stringify(payload),
     }),
 
-  // Phase 29: Scheduled Drip & Appointment Reminder Runner
+  // Phase 29 & 35: Scheduled 4-Job Automation Runner
   runScheduledAutomation: () =>
     apiFetch<{
       ok: boolean;
+      trigger?: string;
       remindersSent: number;
       dripCampaignsProcessed: number;
       dripEmailsQueued: number;
+      abandonedRecovered?: number;
+      socialPostsPublished?: number;
       ranAt: string;
     }>('/api/automation/run-scheduled', { method: 'POST' }),
+
+  // Phase 34 & 36: Production Channel Integrations (Resend, Telegram, Zalo OA, Meta Messenger, SePay)
+  getIntegrations: () =>
+    apiFetch<{
+      integrations: {
+        resendConfigured: boolean;
+        resendMasked: string;
+        emailFrom: string;
+        telegramConfigured: boolean;
+        telegramMasked: string;
+        telegramBotUsername: string;
+        zaloConfigured: boolean;
+        zaloMasked: string;
+        metaConfigured: boolean;
+        metaMasked: string;
+        metaVerifyToken: string;
+        sepayConfigured: boolean;
+        sepayMasked: string;
+        vietqrBankId: string;
+        vietqrAccountNo: string;
+        vietqrAccountName: string;
+        updatedAt: string;
+      };
+      webhooks: {
+        sepay: string;
+        telegram: string;
+        zalo: string;
+        meta: string;
+        cron: string;
+      };
+      platformStatus: {
+        db: boolean;
+        ai: boolean;
+        r2: boolean;
+        globalResend: boolean;
+        cronSecret: boolean;
+      };
+    }>('/api/integrations'),
+
+  saveIntegrations: (payload: Record<string, string>) =>
+    apiFetch<{ ok: boolean; updatedAt: string }>('/api/integrations', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  testIntegrationEmail: (to?: string) =>
+    apiFetch<{ ok: boolean; mode: string; note: string }>('/api/integrations', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'testEmail', to }),
+    }),
+
+  registerTelegramWebhook: (telegramBotToken?: string) =>
+    apiFetch<{ ok: boolean; botUsername: string; webhookUrl: string; note: string }>('/api/integrations', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'registerTelegramWebhook', telegramBotToken }),
+    }),
+
+  simulateSepayWebhook: (payload: { content: string; transferAmount: number }) =>
+    apiFetch<{ ok: boolean; type?: string; ignored?: boolean; reason?: string; result?: any }>(
+      '/api/billing/webhook',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    ),
 
   // Phase 31: Proposals, E-Signature & VietQR Deposit
   listProposals: () => apiFetch<{ proposals: ProposalRecord[] }>('/api/proposals'),

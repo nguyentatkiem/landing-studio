@@ -43,6 +43,7 @@ export interface Env {
   VIETQR_ACCOUNT_NO?: string;
   VIETQR_ACCOUNT_NAME?: string;
   PRODUCTION_BILLING_STRICT?: string;
+  CRON_SECRET?: string;
 }
 
 export interface PagesContext<P extends Record<string, string> = Record<string, string>> {
