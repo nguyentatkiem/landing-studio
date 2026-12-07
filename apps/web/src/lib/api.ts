@@ -9,6 +9,8 @@ import {
   type BillingOrder,
   type BlockNode,
   type CampaignItem,
+  type FunnelDefinition,
+  type FunnelStep,
   type LeadStatus,
   type MediaAsset,
   type PageDocument,
@@ -467,6 +469,75 @@ export const saasApi = {
       stepsLog: WorkflowRunLog['stepsLog'];
     }>(`/api/workflows/${encodeURIComponent(id)}/test`, {
       method: 'POST',
+    }),
+
+  // Phase 19: In-Editor AI Copilot
+  runAiCopilot: (payload: {
+    action: 'command' | 'translate' | 'rewrite-tone' | 'generate-section';
+    command?: string;
+    brand?: string;
+    pageName?: string;
+    targetLang?: 'en' | 'vi' | 'ja' | 'ko';
+    tone?: 'fomo' | 'luxury' | 'b2b';
+    sectionKind?: string;
+    slots?: Array<{ nodeId: string; propKey: string; text: string }>;
+  }) =>
+    apiFetch<{
+      ok: boolean;
+      source?: string;
+      intent?: 'restyle' | 'add-section' | 'translate' | 'rewrite-tone';
+      presetId?: string;
+      sectionKind?: string;
+      targetLang?: 'en' | 'vi' | 'ja' | 'ko';
+      heading?: string;
+      customProps?: Record<string, any>;
+      updates?: Array<{ nodeId: string; propKey: string; text: string }>;
+      message?: string;
+    }>('/api/ai/copilot', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  // Phase 20: Visual Multi-Page Funnel Builder
+  listFunnels: () => apiFetch<{ funnels: FunnelDefinition[] }>('/api/funnels'),
+
+  saveFunnel: (payload: Partial<FunnelDefinition>) =>
+    apiFetch<{ funnel: FunnelDefinition }>('/api/funnels', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateFunnel: (id: string, payload: Partial<FunnelDefinition>) =>
+    apiFetch<{ ok: boolean }>(`/api/funnels/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteFunnel: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/funnels/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  getPublicFunnelNext: (slug: string, funnelId?: string | null) => {
+    const qs = funnelId ? `?funnelId=${encodeURIComponent(funnelId)}` : '';
+    return apiFetch<{
+      active: boolean;
+      funnelId?: string;
+      funnelName?: string;
+      stepIndex?: number;
+      totalSteps?: number;
+      currentStep?: FunnelStep;
+      nextStep?: FunnelStep | null;
+    }>(`/api/public/${encodeURIComponent(slug)}/funnel${qs}`);
+  },
+
+  trackFunnelEvent: (
+    slug: string,
+    payload: { funnelId: string; stepId: string; eventType: 'view' | 'conversion' }
+  ) =>
+    apiFetch<{ ok: boolean }>(`/api/public/${encodeURIComponent(slug)}/funnel`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
     }),
 };
 

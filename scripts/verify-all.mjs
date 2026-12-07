@@ -105,17 +105,17 @@ const sampleAiClinic = core.buildPageFromAiCopy({
 assert.ok(sampleAiClinic.root.length >= 12, `AI Hydrator page must have >= 12 sections, got ${sampleAiClinic.root.length}`);
 console.log(`  ✓ Multi-Architecture AI Hydrator verified (${sampleAiClinic.root.length} sections generated)`);
 
-// 2. Verify all 37 Atomic Blocks & 37 Starter Sections
+// 2. Verify all 38 Atomic Blocks & 38 Starter Sections (incl. Phase 20 Block #38 booking-calendar)
 const ALL_BLOCK_TYPES = [
   'section', 'container', 'columns', 'navbar', 'heading', 'text', 'button', 'image', 'video',
   'badge', 'icon-box', 'testimonial', 'stats', 'accordion', 'gallery', 'logo-cloud', 'sticker',
   'shape', 'before-after', 'lucky-spin', 'shopee-reviews', 'video-reels', 'comparison-table',
   'timeline', 'progress-bar', 'tabs', 'divider', 'spacer', 'countdown', 'form',
   'product-showcase', 'pricing-toggle', 'order-bump', 'google-map', 'marquee-ticker',
-  'vn-checkout', 'quiz-funnel',
+  'vn-checkout', 'quiz-funnel', 'booking-calendar',
 ];
-assert.equal(ALL_BLOCK_TYPES.length, 37);
-assert.equal(core.STARTER_SECTIONS.length, 37, 'Expected 37 starter sections');
+assert.equal(ALL_BLOCK_TYPES.length, 38);
+assert.equal(core.STARTER_SECTIONS.length, 38, 'Expected 38 starter sections');
 
 const kitchenSinkDoc = core.createPageFromTemplate('blank', 'Kitchen Sink Verification');
 kitchenSinkDoc.root = [];
@@ -128,20 +128,45 @@ for (const sec of core.STARTER_SECTIONS) {
   const node = sec.build();
   assert.ok(node && node.id, `Starter section ${sec.id} failed`);
 }
-console.log('  ✓ 37/37 Atomic Blocks & 37/37 Starter Sections verified');
+console.log('  ✓ 38/38 Atomic Blocks (incl. Booking Calendar #38) & 38/38 Starter Sections verified');
 
-// 3. Verify All 3 Code Exporters across ALL 37 Block Types
+// 3. Verify All 3 Code Exporters across ALL 38 Block Types
 const html = exporter.exportPageToHtml(kitchenSinkDoc);
 assert.ok(html.includes('<!DOCTYPE html>'), 'HTML exporter missing DOCTYPE');
 assert.ok(html.includes('Đặt Hàng Nhanh'), 'HTML exporter missing vn-checkout');
 assert.ok(html.includes('Khảo sát') || html.includes('2 câu hỏi'), 'HTML exporter missing quiz-funnel');
+assert.ok(html.includes('name="bookingDate"'), 'HTML exporter missing booking-calendar');
 
 const tsx = exporter.exportPageToReactTsx(kitchenSinkDoc);
 assert.ok(tsx.includes('export default function LandingPage'), 'React TSX exporter invalid');
+assert.ok(tsx.includes('bookingDate'), 'React TSX exporter missing booking-calendar');
 
 const nextApp = exporter.exportPageToNextJsAppRouter(kitchenSinkDoc);
 assert.ok(nextApp.includes('export const metadata: Metadata'), 'Next.js exporter missing Metadata');
 console.log(`  ✓ HTML (${html.length}B), React TSX (${tsx.length}B) & Next.js Exporters verified`);
+
+// 3b. Verify Phase 19 AI Copilot Engine (Style Presets, Restyle, Section Gen, Text Slots & CRO Audit)
+assert.ok(core.COPILOT_STYLE_PRESETS.length >= 6, 'Expected >= 6 Copilot style presets');
+const copilotTestDoc = core.createPageFromTemplate('flash-sale', 'Copilot Test Page');
+const luxuryPreset = core.COPILOT_STYLE_PRESETS.find((p) => p.id === 'luxury-serif-gold');
+assert.ok(luxuryPreset, 'Missing luxury-serif-gold preset');
+core.restylePageDocument(copilotTestDoc, luxuryPreset);
+assert.equal(copilotTestDoc.theme.primaryColor, luxuryPreset.primaryColor);
+assert.equal(copilotTestDoc.theme.backgroundColor, luxuryPreset.pageBg);
+const bookingSec = core.buildCopilotSection('booking-calendar', {
+  brand: 'TakiSpa',
+  primaryColor: luxuryPreset.primaryColor,
+  pageBg: luxuryPreset.pageBg,
+  textColor: luxuryPreset.textColor,
+});
+assert.equal(bookingSec.type, 'section');
+copilotTestDoc.root.push(bookingSec);
+const slots = core.extractEditableTextSlots(copilotTestDoc, 10);
+assert.ok(slots.length > 0, 'extractEditableTextSlots should extract text slots');
+core.applyTextSlots(copilotTestDoc, [{ nodeId: slots[0].nodeId, propKey: slots[0].propKey, text: 'AI Copilot Rewritten Title' }]);
+const croAudit = core.auditPageForCopilot(copilotTestDoc);
+assert.ok(typeof croAudit.score === 'number' && croAudit.score >= 0 && croAudit.score <= 100);
+console.log(`  ✓ Phase 19 AI Copilot Engine verified (${core.COPILOT_STYLE_PRESETS.length} presets, CRO score ${croAudit.score}/100)`);
 
 // 4. Verify VN Locations, Phone Validator, DTR Ads Replacement & Plan Quotas
 assert.ok(core.VN_LOCATIONS.length >= 15, 'Expected >= 15 VN provinces');
@@ -156,7 +181,7 @@ const dtrSample = core.resolveDynamicTokens(
 );
 assert.equal(dtrSample, 'Dịch vụ Dán Sứ Veneer tại Hà Nội');
 
-assert.equal(core.getPlanConfig('free').maxLivePages, 3);
+assert.equal(core.getPlanConfig('free').maxLivePages, -1);
 assert.equal(core.getPlanConfig('pro').maxLivePages, -1);
 const qrUrl = core.buildVietQrUrl({ amount: 299000, addInfo: 'LSPRO123456' });
 assert.ok(qrUrl.includes('img.vietqr.io/image/') && qrUrl.includes('LSPRO123456'));

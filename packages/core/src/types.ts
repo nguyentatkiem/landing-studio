@@ -37,7 +37,8 @@ export type BlockType =
   | 'google-map'
   | 'marquee-ticker'
   | 'vn-checkout'
-  | 'quiz-funnel';
+  | 'quiz-funnel'
+  | 'booking-calendar';
 
 export interface FreeformBox {
   x: number;
@@ -546,6 +547,29 @@ export interface ActivityLogItem {
   action: string;
   targetName: string;
   createdAt: string;
+}
+
+export type FunnelStepRole = 'optin' | 'sales' | 'checkout' | 'upsell' | 'downsell' | 'thankyou';
+
+export interface FunnelStep {
+  id: string;
+  pageId: string;
+  pageSlug: string;
+  pageName: string;
+  role: FunnelStepRole;
+  label: string;
+  views?: number;
+  conversions?: number;
+}
+
+export interface FunnelDefinition {
+  id: string;
+  name: string;
+  description?: string;
+  status: 'active' | 'draft';
+  steps: FunnelStep[];
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type TemplateId = string;

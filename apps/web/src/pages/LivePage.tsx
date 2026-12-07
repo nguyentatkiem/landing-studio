@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Flame, Loader2, Pencil, X } from 'lucide-react';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, CheckCircle2, Flame, Loader2, Pencil, X } from 'lucide-react';
 import {
   applyDynamicTextToPage,
   useWorkspaceStore,
+  type FunnelDefinition,
+  type FunnelStep,
   type PageDocument,
   type ViewportMode,
 } from '@landing-studio/core';
@@ -34,8 +36,10 @@ interface LivePageProps {
 export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
   const { slug, id } = useParams<{ slug?: string; id?: string }>();
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const variantQuery = searchParams.get('variant');
+  const funnelQuery = searchParams.get('funnel');
   const viewport = useResponsiveViewport();
 
   const getProjectBySlug = useWorkspaceStore((s) => s.getProjectBySlug);
@@ -56,6 +60,21 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
   const [upsellAccepted, setUpsellAccepted] = useState(false);
   const lastLeadPhoneRef = useRef<string>('');
   const maxScrollRef = useRef<number>(0);
+
+  // Phase 20: Multi-Page Funnel Context & Auto-Redirect Banner
+  const [funnelContext, setFunnelContext] = useState<{
+    funnelId: string;
+    funnelName: string;
+    stepIndex: number;
+    totalSteps: number;
+    currentStep: FunnelStep;
+    nextStep: FunnelStep | null;
+  } | null>(null);
+  const [funnelRedirecting, setFunnelRedirecting] = useState<{
+    nextLabel: string;
+    nextSlug: string;
+    funnelId: string;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -126,6 +145,75 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
     }, 1000);
     return () => window.clearInterval(timer);
   }, [upsellOpen, upsellAccepted]);
+
+  // Phase 20: Resolve Multi-Page Funnel context & track step view
+  useEffect(() => {
+    const targetSlug = cloudPage?.slug || localPage?.slug || slug;
+    if (!targetSlug) return;
+    let active = true;
+
+    const resolveLocalFunnel = () => {
+      try {
+        const raw = localStorage.getItem('landing-studio-funnels-v1');
+        if (!raw) return null;
+        const list = JSON.parse(raw) as FunnelDefinition[];
+        const candidates = funnelQuery
+          ? list.filter((f) => f.id === funnelQuery && f.status === 'active')
+          : list.filter((f) => f.status === 'active');
+        for (const f of candidates) {
+          const idx = f.steps.findIndex((s) => s.pageSlug === targetSlug);
+          if (idx >= 0) {
+            return {
+              funnelId: f.id,
+              funnelName: f.name,
+              stepIndex: idx,
+              totalSteps: f.steps.length,
+              currentStep: f.steps[idx],
+              nextStep: idx + 1 < f.steps.length ? f.steps[idx + 1] : null,
+            };
+          }
+        }
+      } catch {
+        // ignore
+      }
+      return null;
+    };
+
+    saasApi
+      .getPublicFunnelNext(targetSlug, funnelQuery)
+      .then((res) => {
+        if (!active) return;
+        if (res.active && res.funnelId && res.currentStep) {
+          setFunnelContext({
+            funnelId: res.funnelId,
+            funnelName: res.funnelName || 'Funnel',
+            stepIndex: res.stepIndex || 0,
+            totalSteps: res.totalSteps || 1,
+            currentStep: res.currentStep,
+            nextStep: res.nextStep || null,
+          });
+          saasApi
+            .trackFunnelEvent(targetSlug, {
+              funnelId: res.funnelId,
+              stepId: res.currentStep.id,
+              eventType: 'view',
+            })
+            .catch(() => {});
+        } else {
+          const localCtx = resolveLocalFunnel();
+          if (localCtx) setFunnelContext(localCtx);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        const localCtx = resolveLocalFunnel();
+        if (localCtx) setFunnelContext(localCtx);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [cloudPage?.slug, localPage?.slug, slug, funnelQuery]);
 
   // Phase 8 & 14: Track real-time pageview, CTA click & Click Heatmap + Scroll Depth
   useEffect(() => {
@@ -243,6 +331,33 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
     }
     if (localPage) {
       addLead(page.id, page.name, data, { utmSource, utmCampaign, device: dev });
+    }
+
+    // Phase 20: Multi-Page Funnel Auto-Transition to Next Step
+    if (!data._isUpsell && funnelContext) {
+      if (targetSlug) {
+        saasApi
+          .trackFunnelEvent(targetSlug, {
+            funnelId: funnelContext.funnelId,
+            stepId: funnelContext.currentStep.id,
+            eventType: 'conversion',
+          })
+          .catch(() => {});
+      }
+      if (funnelContext.nextStep) {
+        const next = funnelContext.nextStep;
+        setFunnelRedirecting({
+          nextLabel: next.label || next.pageName,
+          nextSlug: next.pageSlug,
+          funnelId: funnelContext.funnelId,
+        });
+        window.setTimeout(() => {
+          setFunnelRedirecting(null);
+          navigate(`/p/${next.pageSlug}?funnel=${encodeURIComponent(funnelContext.funnelId)}`);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 1800);
+        return;
+      }
     }
 
     // Phase 12: Multi-Step Funnel Upsell or Thank-You Redirect
@@ -390,6 +505,27 @@ export const LivePage: React.FC<LivePageProps> = ({ customDomainHost }) => {
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Phase 20: Multi-Page Funnel Step Transition Banner */}
+      {funnelRedirecting && (
+        <div
+          data-ls-badge="true"
+          className="fixed inset-x-4 bottom-6 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-emerald-400/50 bg-slate-950/95 px-4 py-3.5 text-white shadow-2xl backdrop-blur"
+        >
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
+            <div>
+              <div className="text-xs font-black text-emerald-300">
+                Đã ghi nhận thành công! Đang chuyển bước tiếp theo...
+              </div>
+              <div className="text-[11px] text-slate-300">
+                Đi tới: <strong>{funnelRedirecting.nextLabel}</strong>
+              </div>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 shrink-0 animate-pulse text-indigo-400" />
         </div>
       )}
 

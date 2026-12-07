@@ -7,5 +7,6 @@ export * from './tree';
 export * from './templates';
 export * from './phase6Templates';
 export * from './aiHydrator';
+export * from './copilotEngine';
 export * from './editorStore';
 export * from './workspaceStore';

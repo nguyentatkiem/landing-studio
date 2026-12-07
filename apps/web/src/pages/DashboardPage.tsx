@@ -12,6 +12,7 @@ import {
   FlaskConical,
   Folder,
   Gift,
+  GitBranch,
   Globe,
   Images,
   Layers,
@@ -50,6 +51,7 @@ import { AccountSettingsModal } from '../components/dashboard/AccountSettingsMod
 import { AffiliatePanel } from '../components/dashboard/AffiliatePanel';
 import { AnalyticsPanel } from '../components/dashboard/AnalyticsPanel';
 import { CampaignsPanel } from '../components/dashboard/CampaignsPanel';
+import { FunnelsPanel } from '../components/dashboard/FunnelsPanel';
 import { LeadCrmPanel } from '../components/dashboard/LeadCrmPanel';
 import { TeamWorkspacePanel } from '../components/dashboard/TeamWorkspacePanel';
 import { WorkflowsPanel } from '../components/dashboard/WorkflowsPanel';
@@ -59,7 +61,7 @@ import { ThemeToggleButton } from '../lib/uiTheme';
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<
-    'pages' | 'campaigns' | 'workflows' | 'analytics' | 'leads' | 'assets' | 'ab' | 'team' | 'affiliate'
+    'pages' | 'funnels' | 'campaigns' | 'workflows' | 'analytics' | 'leads' | 'assets' | 'ab' | 'team' | 'affiliate'
   >('pages');
   const [search, setSearch] = useState('');
   const [projectFilter, setProjectFilter] = useState<'all' | 'live' | 'draft' | 'favorite'>('all');
@@ -234,7 +236,7 @@ export const DashboardPage: React.FC = () => {
                 </span>
               </div>
               <p className="hidden text-[11px] text-slate-400 md:block">
-                Chiến dịch • Workflows Tự Động • Light/Dark • 104 Template (10 Kiến trúc) • 37 Block • Workers AI
+                100% Miễn phí • AI Copilot • Phễu Đa Trang • 104 Template (10 Kiến trúc) • 38 Block • Workers AI
               </p>
             </div>
           </Link>
@@ -256,8 +258,8 @@ export const DashboardPage: React.FC = () => {
                 <div className="hidden text-left sm:block">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-white">
                     <span>{user.name}</span>
-                    <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[9px] font-black text-indigo-300 uppercase">
-                      {user.plan || 'free'}
+                    <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-black text-emerald-300 uppercase">
+                      FREE ∞
                     </span>
                   </div>
                   <div className="text-[10px] text-emerald-400">
@@ -395,6 +397,15 @@ export const DashboardPage: React.FC = () => {
               }`}
             >
               <Layers className="h-4 w-4" /> Dự án ({projects.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('funnels')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
+                activeTab === 'funnels' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <GitBranch className="h-4 w-4" /> Phễu Đa Trang
             </button>
             <button
               type="button"
@@ -683,6 +694,9 @@ export const DashboardPage: React.FC = () => {
             </div>
           </>
         )}
+
+        {/* Phase 20: Visual Multi-Page Funnel Builder */}
+        {activeTab === 'funnels' && <FunnelsPanel />}
 
         {/* Phase 17: Multi-Channel Campaigns Command Center */}
         {activeTab === 'campaigns' && <CampaignsPanel />}

@@ -224,6 +224,9 @@ ${pad}</div>`;
 
     case 'quiz-funnel':
       return `${pad}<LeadForm title=${jsxText(node.props.heading || 'Khảo sát nhanh')} subtitle=${jsxText(node.props.finalTitle || '')} submitText=${jsxText(node.props.submitText || 'Nhận kết quả')} successMessage=${jsxText(node.props.successMessage || 'Cảm ơn bạn!')} primaryColor=${jsxText(doc.theme.primaryColor)} fields={[{"name":"fullName","label":"Họ tên","type":"text","required":true},{"name":"phone","label":"Số điện thoại Zalo","type":"tel","required":true}]} style={${styleExpr}} />`;
+
+    case 'booking-calendar':
+      return `${pad}<LeadForm title=${jsxText(node.props.heading || 'Đặt lịch hẹn trực tuyến')} subtitle=${jsxText(node.props.subtitle || '')} submitText=${jsxText(node.props.submitText || 'Xác nhận đặt lịch')} successMessage=${jsxText(node.props.successMessage || 'Đặt lịch thành công!')} primaryColor=${jsxText(doc.theme.primaryColor)} fields={[{"name":"bookingDate","label":"Ngày hẹn","type":"date","required":true},{"name":"fullName","label":"Họ tên","type":"text","required":true},{"name":"phone","label":"Số điện thoại / Zalo","type":"tel","required":true}]} style={${styleExpr}} />`;
   }
 }
 

@@ -621,5 +621,123 @@ export const Phase10InspectorFields: React.FC<Phase10InspectorFieldsProps> = ({
     );
   }
 
+  if (node.type === 'booking-calendar') {
+    const services: Array<{ name: string; duration: string; price?: string }> = Array.isArray(node.props.services)
+      ? node.props.services
+      : [];
+    const timeSlots: string[] = Array.isArray(node.props.timeSlots) ? node.props.timeSlots : [];
+
+    return (
+      <div className="space-y-3 text-xs">
+        <div>
+          <label className="mb-1 block text-slate-400">Nhãn đầu khối (Badge)</label>
+          <input
+            type="text"
+            value={node.props.badge || ''}
+            onChange={(e) => updateBlockProps(node.id, { badge: e.target.value })}
+            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-white outline-none focus:border-indigo-500"
+          />
+        </div>
+        <div>
+          <label className="mb-1 block text-slate-400">Tiêu đề Lịch đặt hẹn</label>
+          <input
+            type="text"
+            value={node.props.heading || ''}
+            onChange={(e) => updateBlockProps(node.id, { heading: e.target.value })}
+            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-white outline-none focus:border-indigo-500"
+          />
+        </div>
+        <div>
+          <label className="mb-1 block text-slate-400">Địa điểm / Hình thức hẹn</label>
+          <input
+            type="text"
+            value={node.props.location || ''}
+            onChange={(e) => updateBlockProps(node.id, { location: e.target.value })}
+            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-white outline-none focus:border-indigo-500"
+          />
+        </div>
+        <div>
+          <label className="mb-1 block text-slate-400">Khung giờ trống (ngăn cách dấu phẩy)</label>
+          <input
+            type="text"
+            value={timeSlots.join(', ')}
+            onChange={(e) =>
+              updateBlockProps(node.id, {
+                timeSlots: e.target.value
+                  .split(',')
+                  .map((s) => s.trim())
+                  .filter(Boolean),
+              })
+            }
+            className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 font-mono text-white outline-none focus:border-indigo-500"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-slate-300">Danh sách dịch vụ đặt hẹn</span>
+            <button
+              type="button"
+              onClick={() =>
+                updateBlockProps(node.id, {
+                  services: [...services, { name: `Dịch vụ ${services.length + 1}`, duration: '45 phút', price: 'Miễn phí' }],
+                })
+              }
+              className="rounded bg-indigo-600/20 px-2 py-0.5 text-[10px] font-bold text-indigo-300"
+            >
+              + Thêm
+            </button>
+          </div>
+          {services.map((sv, idx) => (
+            <div key={idx} className="space-y-1 rounded-lg border border-slate-800 bg-slate-900 p-2">
+              <div className="flex gap-1">
+                <input
+                  type="text"
+                  value={sv.name}
+                  onChange={(e) => {
+                    const next = [...services];
+                    next[idx] = { ...next[idx], name: e.target.value };
+                    updateBlockProps(node.id, { services: next });
+                  }}
+                  className="min-w-0 flex-1 bg-transparent font-bold text-white outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => updateBlockProps(node.id, { services: services.filter((_, i) => i !== idx) })}
+                  className="text-slate-500 hover:text-rose-400"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-1">
+                <input
+                  type="text"
+                  value={sv.duration}
+                  onChange={(e) => {
+                    const next = [...services];
+                    next[idx] = { ...next[idx], duration: e.target.value };
+                    updateBlockProps(node.id, { services: next });
+                  }}
+                  placeholder="30 phút"
+                  className="rounded border border-slate-800 bg-slate-950 px-1.5 py-1 text-[11px] text-slate-300"
+                />
+                <input
+                  type="text"
+                  value={sv.price || ''}
+                  onChange={(e) => {
+                    const next = [...services];
+                    next[idx] = { ...next[idx], price: e.target.value };
+                    updateBlockProps(node.id, { services: next });
+                  }}
+                  placeholder="Miễn phí"
+                  className="rounded border border-slate-800 bg-slate-950 px-1.5 py-1 text-[11px] text-emerald-300"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return null;
 };

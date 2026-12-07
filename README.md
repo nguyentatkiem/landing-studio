@@ -134,7 +134,24 @@ Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engin
 - **Nâng cấp AI Multi-Architecture Hydrator (`aiHydrator.ts`)**: Trang do AI tự tạo giờ tự suy luận kiến trúc & bảng màu phù hợp ngành (Clinic / Luxury / F&B / Education / E-Com / Dark Cyber SaaS) với đầy đủ **13 section**.
 - **Marketplace UI nâng cấp**: Bộ lọc 10 kiến trúc thiết kế, bộ lọc 14 ngành, chấm tròn bảng màu 3 tông (`Surface / Primary / Accent`) & huy hiệu số phần (`12–13 phần`) trên từng thẻ mẫu.
 
-## Cấu hình Secret Vận Hành Thực Tế (Tùy chọn khi mở bán)
+### Miễn Phí 100% Trọn Đời & Tên Miền Chính Thức `landing.takiuni.com`
+- **100% Miễn phí Không Giới Hạn (`0đ`)**: Gỡ bỏ toàn bộ paywall, giới hạn 3 trang, bảng giá thu phí & cổng VietQR nâng gói. Toàn bộ 104 Template, 38 Block, Workers AI, Custom Domain, Workflows, Phễu đa trang & Export Code đều mở khóa hoàn toàn.
+- **Custom Domain `landing.takiuni.com`**: Đã gắn trực tiếp vào dự án Cloudflare Pages `landing-studio` và loại trừ khỏi custom-domain tenant router để vận hành làm ứng dụng SaaS chính thức.
+
+### Giai đoạn 19 — AI Copilot Trực Tiếp Trong Visual Editor
+- **Slide-Over AI Copilot Panel (`AiCopilotModal.tsx` + `/api/ai/copilot` + `copilotEngine.ts`)**:
+  - **1-Click Đổi Phong Cách Toàn Trang**: 6 bộ Style Preset hoàn chỉnh (Luxury Kem Vàng, Dark Cyber Neon, Clinic Y Khoa, F&B Terracotta, Swiss Tối Giản, Thảo Mộc Organic) giữ nguyên 100% nội dung & hình ảnh.
+  - **Ra Lệnh AI Tự Nhiên**: Gõ lệnh tiếng Việt tự nhiên để đổi style, chèn khối mới hoặc dịch trang.
+  - **Chèn Section Cá Nhân Hóa Bằng AI**: Sinh nội dung khớp thương hiệu & chèn thẳng vào đúng vị trí trước Footer.
+  - **Dịch Toàn Trang (`EN/VI/JP/KR`) & Viết Lại Văn Phong (`FOMO/Luxury/B2B`)** giữ nguyên bố cục + **AI CRO Audit & 1-Click Fix** (hỗ trợ Undo/Redo `Cmd+Z`).
+
+### Giai đoạn 20 — Visual Multi-Page Funnel Builder & Block #38 `booking-calendar`
+- **Block #38 `booking-calendar` (Lịch Đặt Hẹn chuẩn Calendly)**: Chọn dịch vụ/thời lượng, chọn ngày (10 ngày tới), chọn khung giờ, xác thực SĐT VN, lưu Lead vào CRM & xuất link **Thêm vào Google Calendar** 1 chạm (đầy đủ Inspector + HTML/React/Next.js Exporters).
+- **Visual Multi-Page Funnel Builder (`FunnelsPanel.tsx` + `/api/funnels` + `/api/public/:slug/funnel` + `0009_phase20_funnels.sql`)**:
+  - Thiết kế chuỗi phễu bán hàng đa trang trực quan (`Opt-in / Sales → Đặt Đơn / Booking → 1-Click Upsell → Downsell → Cảm Ơn`) với **3 Kịch Bản Phễu 1-Click**.
+  - Tự động chuyển trang sang bước kế tiếp sau khi khách gửi form/booking trên `LivePage.tsx` và đo **Lượt vào → Chốt bước → Tỷ lệ CR% / Rơi rụng%** theo thời gian thực trên Cloudflare D1.
+
+## Cấu hình Secret Vận Hành Thực Tế (Tùy chọn)
 
 ```bash
 # 1. Ngân hàng nhận tiền VietQR thật & khóa webhook SePay/Casso

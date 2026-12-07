@@ -25,6 +25,7 @@ import {
   VideoReelsWidget,
 } from './ConversionBlocks';
 import {
+  BookingCalendarWidget,
   GoogleMapWidget,
   MarqueeTickerWidget,
   OrderBumpWidget,
@@ -939,6 +940,18 @@ export const BlockContent: React.FC<BlockContentProps> = ({
     case 'quiz-funnel':
       return (
         <QuizFunnelWidget
+          node={node}
+          css={css}
+          theme={theme}
+          viewport={viewport}
+          isEditor={isEditor}
+          onFormSubmit={onFormSubmit}
+        />
+      );
+
+    case 'booking-calendar':
+      return (
+        <BookingCalendarWidget
           node={node}
           css={css}
           theme={theme}

@@ -1137,6 +1137,45 @@ export function createDefaultBlock(type: BlockType): BlockNode {
           },
         },
       };
+
+    case 'booking-calendar':
+      return {
+        id,
+        type: 'booking-calendar',
+        name: 'Lịch Đặt Hẹn (Calendly)',
+        props: {
+          badge: '📅 ĐẶT LỊCH HẸN TRỰC TUYẾN 1-1',
+          heading: 'Chọn Ngày & Khung Giờ Thuận Tiện Nhất Cho Bạn',
+          subtitle: 'Xác nhận lịch ngay qua Zalo/SĐT • Hỗ trợ thêm tự động vào Google Calendar',
+          services: [
+            { name: 'Tư vấn chuyên sâu 1-1 (Miễn phí)', duration: '30 phút', price: 'Miễn phí' },
+            { name: 'Trải nghiệm / Khám trực tiếp tại cơ sở', duration: '60 phút', price: 'Ưu đãi 0đ' },
+            { name: 'Demo giải pháp riêng cho Doanh nghiệp', duration: '45 phút', price: 'VIP 1-1' },
+          ],
+          timeSlots: ['09:00', '10:00', '11:00', '14:00', '15:30', '17:00', '19:00'],
+          location: 'Online Zoom / Trực tiếp tại Showroom',
+          submitText: 'Xác nhận đặt lịch hẹn ngay',
+          successMessage: 'Đặt lịch hẹn thành công! Chuyên viên sẽ gửi xác nhận & nhắc lịch trước 30 phút.',
+        },
+        styles: {
+          base: {
+            width: '100%',
+            maxWidth: '860px',
+            marginLeft: 'auto',
+            marginRight: 'auto',
+            backgroundColor: '#ffffff',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            borderColor: '#e2e8f0',
+            borderRadius: '22px',
+            paddingTop: '28px',
+            paddingBottom: '28px',
+            paddingLeft: '24px',
+            paddingRight: '24px',
+            boxShadow: '0 20px 40px -15px rgba(15,23,42,0.1)',
+          },
+        },
+      };
   }
 }
 
@@ -2167,6 +2206,39 @@ export function buildFreeformHeroSection(): BlockNode {
   };
 }
 
+export function buildBookingCalendarSection(): BlockNode {
+  return {
+    id: createNodeId('section'),
+    type: 'section',
+    name: 'Lịch Đặt Hẹn Trực Tuyến (Booking)',
+    props: { tag: 'section', anchorId: 'booking' },
+    styles: {
+      base: {
+        width: '100%',
+        paddingTop: '56px',
+        paddingBottom: '56px',
+        paddingLeft: '24px',
+        paddingRight: '24px',
+        backgroundColor: '#f8fafc',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+      },
+      mobile: { paddingTop: '36px', paddingBottom: '36px', paddingLeft: '14px', paddingRight: '14px' },
+    },
+    children: [
+      {
+        id: createNodeId('container'),
+        type: 'container',
+        name: 'Booking Container',
+        props: {},
+        styles: { base: { width: '100%', maxWidth: '920px', display: 'flex', flexDirection: 'column', gap: '16px' } },
+        children: [createDefaultBlock('booking-calendar')],
+      },
+    ],
+  };
+}
+
 export const STARTER_SECTIONS: StarterSectionPreset[] = [
   // Freeform LadiPage Flagship
   {
@@ -2207,6 +2279,14 @@ export const STARTER_SECTIONS: StarterSectionPreset[] = [
   { id: 'footer-light', label: 'Footer Sáng Tối Giản', description: 'Chân trang trắng gọn gàng', category: 'footer', build: buildFooterLightSection },
   // Phase 6 Conversion Arsenal Sections
   ...PHASE6_STARTER_SECTIONS,
+  // Phase 20 Booking Calendar Section (#38)
+  {
+    id: 'booking-calendar-section',
+    label: '📅 Lịch Đặt Hẹn Trực Tuyến (Calendly)',
+    description: 'Chọn dịch vụ, ngày & khung giờ trống + Thêm vào Google Calendar',
+    category: 'conversion',
+    build: buildBookingCalendarSection,
+  },
 ];
 
 export const SECTION_CATEGORY_LABELS: Record<StarterSectionPreset['category'], string> = {

@@ -74,6 +74,7 @@ export interface EditorState {
 
   undo: () => void;
   redo: () => void;
+  applyDocumentTransform: (updater: (doc: PageDocument) => void) => void;
   importJson: (jsonString: string) => { ok: boolean; error?: string };
   markSaved: () => void;
 }
@@ -540,6 +541,12 @@ export const useEditorStore = create<EditorState>()(
         state.past.push(structuredClone(state.doc.root));
         state.doc.root = next;
         state.isDirty = true;
+      }),
+
+    applyDocumentTransform: (updater) =>
+      set((state) => {
+        pushHistory(state);
+        updater(state.doc);
       }),
 
     importJson: (jsonString) => {

@@ -33,6 +33,7 @@ function RouteFallback() {
 function isCustomDomainHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
   if (!host || host === 'localhost' || host === '127.0.0.1') return false;
+  if (host === 'landing.takiuni.com' || host === 'www.landing.takiuni.com') return false;
   if (host.endsWith('.pages.dev') || host.endsWith('.workers.dev')) return false;
   return true;
 }

@@ -16,6 +16,7 @@ import {
   Save,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Tablet,
   Undo2,
   Upload,
@@ -27,6 +28,7 @@ import { ThemeToggleButton } from '../../lib/uiTheme';
 interface TopToolbarProps {
   lastAutoSavedAt: string | null;
   onOpenCommandPalette: () => void;
+  onOpenCopilot: () => void;
   onOpenAudit: () => void;
   onOpenBrandKit: () => void;
   onOpenShare: () => void;
@@ -41,6 +43,7 @@ interface TopToolbarProps {
 export const TopToolbar: React.FC<TopToolbarProps> = ({
   lastAutoSavedAt,
   onOpenCommandPalette,
+  onOpenCopilot,
   onOpenAudit,
   onOpenBrandKit,
   onOpenShare,
@@ -177,6 +180,16 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
       {/* Right: Audit, Brand Kit, Marketing, A/B, Preview, Export, QR, Save, Publish */}
       <div className="flex items-center gap-1.5">
         <ThemeToggleButton compact />
+
+        <button
+          type="button"
+          onClick={onOpenCopilot}
+          title="AI Copilot trực tiếp trong Editor (Đổi Style, Chèn Section, Dịch & CRO)"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-purple-600 px-2.5 py-1.5 text-xs font-extrabold text-white shadow-md shadow-fuchsia-500/25 transition hover:brightness-110"
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          <span className="hidden md:inline">AI Copilot</span>
+        </button>
 
         <button
           type="button"

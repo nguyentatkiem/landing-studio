@@ -189,7 +189,6 @@ export const HomePage: React.FC = () => {
   const [selectedCat, setSelectedCat] = useState<'all' | TemplateCategoryId>('all');
   const [previewId, setPreviewId] = useState<TemplateId | null>(null);
   const [previewVp, setPreviewVp] = useState<ViewportMode>('desktop');
-  const [yearlyBilling, setYearlyBilling] = useState(true);
   const [openFaq, setOpenFaq] = useState<number>(0);
 
   const activeFeature = HERO_FEATURES.find((f) => f.id === activeFeatureId) || HERO_FEATURES[0];
@@ -767,135 +766,76 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* SAAS PRICING SECTION */}
+      {/* 100% FREE FOREVER SECTION */}
       <section id="pricing" className="border-y border-slate-800/80 bg-slate-900/30 px-4 py-20 sm:px-6">
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-5xl">
           <div className="text-center">
-            <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
-              BẢNG GIÁ LINH HOẠT
+            <span className="rounded-full bg-emerald-500/15 px-3.5 py-1 text-xs font-extrabold text-emerald-300 ring-1 ring-emerald-500/30">
+              🎉 100% MIỄN PHÍ TOÀN DIỆN • KHÔNG GIỚI HẠN • 0Đ TRỌN ĐỜI
             </span>
             <h2 className="mt-3 text-3xl font-black text-white sm:text-4xl">
-              Bắt Đầu Miễn Phí — Mở Rộng Không Giới Hạn
+              Toàn Bộ Hệ Thống Đều Miễn Phí 100% Cho Cộng Đồng
             </h2>
-
-            {/* Billing Toggle */}
-            <div className="mt-6 inline-flex items-center gap-2 rounded-2xl border border-slate-800 bg-slate-950 p-1.5">
-              <button
-                type="button"
-                onClick={() => setYearlyBilling(false)}
-                className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
-                  !yearlyBilling ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Thanh toán tháng
-              </button>
-              <button
-                type="button"
-                onClick={() => setYearlyBilling(true)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
-                  yearlyBilling ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Thanh toán năm
-                <span className="rounded-full bg-emerald-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
-                  -30%
-                </span>
-              </button>
-            </div>
+            <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-400">
+              Không thu phí tháng, không giới hạn trang xuất bản, không khóa tính năng AI hay Custom Domain. Chỉ cần tạo tài khoản là mở khóa trọn vẹn toàn bộ sức mạnh nền tảng.
+            </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {[
-              {
-                name: 'Starter',
-                subtitle: 'Dành cho cá nhân & người mới bắt đầu',
-                price: '0đ',
-                period: '/ mãi mãi',
-                featured: false,
-                cta: 'Bắt đầu miễn phí',
-                features: [
-                  'Tối đa 3 Landing Page Live (/p/slug)',
-                  'Toàn bộ 104 Template đa ngành (12–13 phần)',
-                  'Đủ 30 Block & 30 Section chuyển đổi',
-                  'Thu tối đa 300 Leads/tháng trên Cloud D1',
-                  'Xuất file HTML/CSS/JS độc lập',
-                ],
-              },
-              {
-                name: 'Pro Growth',
-                subtitle: 'Lựa chọn số 1 cho Shop, Clinic & Performance Ads',
-                price: yearlyBilling ? '209.000đ' : '299.000đ',
-                period: '/ tháng',
-                featured: true,
-                cta: 'Dùng thử Pro miễn phí 14 ngày',
-                features: [
-                  'Không giới hạn Landing Page & Lượt truy cập',
-                  'Gắn Tên miền riêng (Custom Domain CNAME)',
-                  'A/B Testing 50/50 & Tracking Pixel đầy đủ',
-                  'Cloudflare Workers AI sinh trang & viết Copy',
-                  'Webhook Google Sheets, Telegram, Zalo tự động',
-                  'Xuất code React TSX + Next.js App Router',
-                ],
-              },
-              {
-                name: 'Agency & Enterprise',
-                subtitle: 'Dành cho Marketing Agency & Doanh nghiệp lớn',
-                price: yearlyBilling ? '629.000đ' : '899.000đ',
-                period: '/ tháng',
-                featured: false,
-                cta: 'Kích hoạt gói Agency',
-                features: [
-                  'Mọi tính năng gói Pro Growth',
-                  'Quản lý đa Workspace & 15+ thành viên Team',
-                  'White-label xóa toàn bộ thương hiệu hệ thống',
-                  'Không giới hạn Custom Domain & Kho ảnh WebP',
-                  'Hỗ trợ kỹ thuật ưu tiên 1-1 qua Zalo/Telegram',
-                ],
-              },
-            ].map((tier) => (
-              <div
-                key={tier.name}
-                className={`relative flex flex-col justify-between rounded-3xl border p-7 ${
-                  tier.featured
-                    ? 'border-indigo-500 bg-gradient-to-b from-indigo-950/80 to-slate-900 shadow-2xl shadow-indigo-600/20 ring-2 ring-indigo-500/40'
-                    : 'border-slate-800 bg-slate-900/70'
-                }`}
-              >
-                {tier.featured && (
-                  <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 px-3.5 py-1 text-[10px] font-black tracking-wider text-white uppercase shadow-lg">
-                    PHỔ BIẾN NHẤT
-                  </span>
-                )}
-                <div>
-                  <h3 className="text-lg font-extrabold text-white">{tier.name}</h3>
-                  <p className="mt-1 text-xs text-slate-400">{tier.subtitle}</p>
-                  <div className="mt-5 flex items-baseline gap-1">
-                    <span className="text-4xl font-black text-white">{tier.price}</span>
-                    <span className="text-xs text-slate-400">{tier.period}</span>
-                  </div>
-
-                  <ul className="mt-6 space-y-3">
-                    {tier.features.map((feat) => (
-                      <li key={feat} className="flex items-start gap-2.5 text-xs text-slate-200">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Link
-                  to={user ? '/dashboard' : '/register'}
-                  className={`mt-8 block rounded-xl py-3 text-center text-xs font-extrabold transition ${
-                    tier.featured
-                      ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500'
-                      : 'border border-slate-700 bg-slate-950 text-white hover:border-indigo-500'
-                  }`}
-                >
-                  {tier.cta} →
-                </Link>
+          <div className="mt-10 rounded-3xl border border-emerald-500/40 bg-gradient-to-b from-emerald-950/40 via-slate-900 to-slate-950 p-7 shadow-2xl shadow-emerald-900/20 sm:p-10">
+            <div className="flex flex-col items-start justify-between gap-6 border-b border-slate-800 pb-7 md:flex-row md:items-center">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-[11px] font-black text-emerald-300 uppercase">
+                  ALL-IN-ONE FREE EDITION
+                </span>
+                <h3 className="mt-2 text-2xl font-black text-white sm:text-3xl">
+                  Mở Khóa 100% Tính Năng Pro & Enterprise
+                </h3>
+                <p className="mt-1 text-xs text-slate-400">
+                  Dành cho Cá nhân, Chủ Shop, Doanh nghiệp & Marketing Agency tại landing.takiuni.com
+                </p>
               </div>
-            ))}
+              <div className="text-left md:text-right">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-5xl font-black text-emerald-400">0đ</span>
+                  <span className="text-sm font-bold text-slate-400">/ trọn đời</span>
+                </div>
+                <div className="mt-1 text-xs text-slate-500">Không cần thẻ tín dụng • Không phí ẩn</div>
+              </div>
+            </div>
+
+            <div className="mt-7 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                'Không giới hạn Landing Page xuất bản (/p/slug)',
+                'Toàn bộ 104 Template 14 ngành (10 kiến trúc, 12–13 phần)',
+                '38 Block & 38 Section (gồm Lịch Đặt Hẹn & VN Checkout)',
+                'AI Copilot trực tiếp trong Editor + Workers AI sinh trang',
+                'Visual Multi-Page Funnel Builder & Đo rớt phễu từng bước',
+                'Trung tâm Chiến dịch & Automation Workflows tự động',
+                'Không giới hạn Leads CRM Kanban & Webhook Google Sheets',
+                'A/B Testing 50/50, Click Heatmap & Tracking Pixels',
+                'Gắn Tên miền riêng (Custom Domain) & Xuất code HTML/React/Next.js',
+              ].map((feat) => (
+                <div key={feat} className="flex items-start gap-2.5 text-xs text-slate-200">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <span>{feat}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to={user ? '/dashboard' : '/register'}
+                className="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-8 py-3.5 text-sm font-black text-white shadow-xl shadow-emerald-600/25 transition hover:bg-emerald-500"
+              >
+                {user ? 'Vào Workspace Miễn Phí Ngay' : 'Tạo Tài Khoản Miễn Phí 100%'} →
+              </Link>
+              <Link
+                to="/templates"
+                className="inline-flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 px-6 py-3.5 text-sm font-bold text-slate-200 transition hover:border-indigo-500 hover:text-white"
+              >
+                Khám phá 104 Template 0đ
+              </Link>
+            </div>
           </div>
         </div>
       </section>

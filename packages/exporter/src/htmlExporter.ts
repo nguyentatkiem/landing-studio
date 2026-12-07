@@ -557,6 +557,23 @@ function renderNodeHtml(node: BlockNode, doc: PageDocument, buckets: CompileBuck
   </form>
 </div>`;
     }
+
+    case 'booking-calendar': {
+      const slots: string[] = Array.isArray(node.props.timeSlots) ? node.props.timeSlots : ['09:00', '14:00', '17:00'];
+      const slotOpts = slots.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      return `<div class="${cls}" style="text-align:left">
+  <h3 style="margin:0 0 8px;font-size:22px;font-weight:900;text-align:center">${escapeHtml(node.props.heading || 'Đặt lịch hẹn trực tuyến')}</h3>
+  <p style="margin:0 0 16px;font-size:13px;opacity:.75;text-align:center">${escapeHtml(node.props.subtitle || '')}</p>
+  <form class="ls-lead-form" data-success="${escapeHtml(node.props.successMessage || 'Đặt lịch hẹn thành công!')}">
+    <input name="bookingDate" type="date" required class="ls-input" style="margin-bottom:10px" />
+    <select name="bookingTime" class="ls-input" style="margin-bottom:10px">${slotOpts}</select>
+    <input name="fullName" required placeholder="Họ và tên *" class="ls-input" style="margin-bottom:10px" />
+    <input name="phone" type="tel" required placeholder="Số điện thoại / Zalo *" class="ls-input" style="margin-bottom:14px" />
+    <button type="submit" class="ls-submit" style="background:${escapeHtml(doc.theme.primaryColor)}">${escapeHtml(node.props.submitText || 'Xác nhận đặt lịch hẹn')}</button>
+    <div class="ls-form-msg" style="display:none"></div>
+  </form>
+</div>`;
+    }
   }
 }
 

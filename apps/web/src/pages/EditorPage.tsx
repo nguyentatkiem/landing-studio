@@ -36,6 +36,7 @@ import { CanvasContextMenu } from '../components/editor/CanvasContextMenu';
 import { CommandPaletteModal } from '../components/editor/CommandPaletteModal';
 import { PageAuditModal } from '../components/editor/PageAuditModal';
 import { BrandKitModal } from '../components/editor/BrandKitModal';
+import { AiCopilotModal } from '../components/editor/AiCopilotModal';
 import { QrShareModal } from '../components/QrShareModal';
 import { AssetManagerModal } from '../components/AssetManagerModal';
 import { saasApi } from '../lib/api';
@@ -63,8 +64,8 @@ function RootCanvasDropZone({ children, isEmpty }: { children: React.ReactNode; 
             Bắt đầu thiết kế Landing Page của bạn
           </h3>
           <p className="mt-1.5 max-w-md text-sm text-slate-500">
-            Kéo thả bất kỳ trong số <strong>21 Khối dựng sẵn</strong> hoặc{' '}
-            <strong>20 Block lõi</strong> từ thanh bên trái vào đây.
+            Kéo thả bất kỳ trong số <strong>38 Khối dựng sẵn</strong> hoặc{' '}
+            <strong>38 Block lõi</strong> (bao gồm Lịch Đặt Hẹn, VietQR, AI Copilot) từ thanh bên trái vào đây.
           </p>
         </div>
       )}
@@ -85,6 +86,7 @@ export const EditorPage: React.FC = () => {
   const [commandOpen, setCommandOpen] = useState(false);
   const [auditOpen, setAuditOpen] = useState(false);
   const [brandKitOpen, setBrandKitOpen] = useState(false);
+  const [copilotOpen, setCopilotOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [lastAutoSavedAt, setLastAutoSavedAt] = useState<string | null>(null);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; nodeId: string } | null>(null);
@@ -408,6 +410,7 @@ export const EditorPage: React.FC = () => {
       <TopToolbar
         lastAutoSavedAt={lastAutoSavedAt}
         onOpenCommandPalette={() => setCommandOpen(true)}
+        onOpenCopilot={() => setCopilotOpen(true)}
         onOpenAudit={() => setAuditOpen(true)}
         onOpenBrandKit={() => setBrandKitOpen(true)}
         onOpenShare={() => setShareOpen(true)}
@@ -578,6 +581,12 @@ export const EditorPage: React.FC = () => {
         open={brandKitOpen}
         onClose={() => setBrandKitOpen(false)}
         onNotify={(msg) => showToast(msg)}
+      />
+
+      <AiCopilotModal
+        open={copilotOpen}
+        onClose={() => setCopilotOpen(false)}
+        onToast={(msg) => showToast(msg)}
       />
 
       <QrShareModal page={shareOpen ? doc : null} onClose={() => setShareOpen(false)} />

@@ -53,6 +53,7 @@ export const BLOCK_DEFINITIONS: BlockDefinition[] = [
   { type: 'quiz-funnel', label: 'Quiz Funnel', category: 'conversion', description: 'Form khảo sát nhiều bước tăng 2x CR', icon: 'ClipboardList' },
   { type: 'google-map', label: 'Bản Đồ Showroom', category: 'media', description: 'Nhúng Google Maps + Giờ mở cửa', icon: 'MapPin' },
   { type: 'marquee-ticker', label: 'Chữ Chạy Marquee', category: 'content', description: 'Thanh ưu đãi chạy vô hạn bắt mắt', icon: 'Sparkles' },
+  { type: 'booking-calendar', label: 'Lịch Đặt Hẹn', category: 'conversion', description: 'Chọn dịch vụ, ngày & khung giờ kiểu Calendly + Google Calendar', icon: 'ClipboardList' },
 ];
 
 export const BLOCK_CATEGORY_LABELS: Record<BlockDefinition['category'], string> = {

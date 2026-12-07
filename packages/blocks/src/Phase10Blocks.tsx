@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Calendar,
   Check,
   Clock,
   ExternalLink,
@@ -1047,6 +1048,342 @@ export const QuizFunnelWidget: React.FC<Phase10WidgetProps> = ({
             </button>
           </div>
         </form>
+      )}
+    </div>
+  );
+};
+
+export const BookingCalendarWidget: React.FC<Phase10WidgetProps> = ({
+  node,
+  css,
+  theme,
+  viewport = 'desktop',
+  isEditor,
+  onFormSubmit,
+}) => {
+  const isMobile = viewport === 'mobile';
+  const dark = isDarkColor(theme.backgroundColor);
+
+  const services: Array<{ name: string; duration: string; price?: string }> =
+    Array.isArray(node.props.services) && node.props.services.length > 0
+      ? node.props.services
+      : [{ name: 'Tư vấn 1-1 chuyên sâu', duration: '30 phút', price: 'Miễn phí' }];
+
+  const timeSlots: string[] =
+    Array.isArray(node.props.timeSlots) && node.props.timeSlots.length > 0
+      ? node.props.timeSlots
+      : ['09:00', '10:00', '11:00', '14:00', '15:30', '17:00'];
+
+  const upcomingDays = React.useMemo(() => {
+    const dayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    const list: Array<{ iso: string; dayName: string; dateLabel: string }> = [];
+    const base = new Date();
+    for (let i = 0; i < 10; i++) {
+      const d = new Date(base);
+      d.setDate(base.getDate() + i);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      list.push({
+        iso: `${d.getFullYear()}-${mm}-${dd}`,
+        dayName: i === 0 ? 'Hôm nay' : dayNames[d.getDay()],
+        dateLabel: `${dd}/${mm}`,
+      });
+    }
+    return list;
+  }, []);
+
+  const [serviceIdx, setServiceIdx] = useState(0);
+  const [dayIdx, setDayIdx] = useState(1);
+  const [slot, setSlot] = useState(timeSlots[0] || '09:00');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [note, setNote] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [booked, setBooked] = useState(false);
+
+  const chosenService = services[serviceIdx] || services[0];
+  const chosenDay = upcomingDays[dayIdx] || upcomingDays[0];
+
+  const handleBook = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isEditor) return;
+    setError(null);
+    if (!isValidVnPhone(phone)) {
+      setError('Vui lòng nhập số điện thoại Việt Nam hợp lệ (10 số).');
+      return;
+    }
+    onFormSubmit?.({
+      fullName: fullName.trim(),
+      phone: phone.trim(),
+      bookingService: `${chosenService.name} (${chosenService.duration})`,
+      bookingDate: `${chosenDay.dayName} ${chosenDay.dateLabel} (${chosenDay.iso})`,
+      bookingTime: slot,
+      note: note.trim(),
+      source: 'Booking Calendar',
+    });
+    setBooked(true);
+  };
+
+  const gcalUrl = (() => {
+    const cleanDate = chosenDay.iso.replace(/-/g, '');
+    const [hh, mm] = slot.split(':');
+    const start = `${cleanDate}T${(hh || '09').padStart(2, '0')}${(mm || '00').padStart(2, '0')}00`;
+    const endHour = String(Math.min(23, Number(hh || 9) + 1)).padStart(2, '0');
+    const end = `${cleanDate}T${endHour}${(mm || '00').padStart(2, '0')}00`;
+    const qs = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: `${chosenService.name} — ${node.props.heading || 'Lịch hẹn'}`,
+      dates: `${start}/${end}`,
+      details: `Khách hàng: ${fullName} (${phone}). ${note}`,
+      location: String(node.props.location || 'Online / Showroom'),
+    });
+    return `https://calendar.google.com/calendar/render?${qs.toString()}`;
+  })();
+
+  return (
+    <div
+      style={{
+        ...css,
+        backgroundColor: dark ? 'rgba(255,255,255,0.04)' : css.backgroundColor || '#ffffff',
+        borderColor: dark ? 'rgba(255,255,255,0.14)' : css.borderColor || '#e2e8f0',
+      }}
+      className="text-left"
+    >
+      <div className="text-center">
+        {node.props.badge && (
+          <span
+            style={{ backgroundColor: `${theme.primaryColor}20`, color: dark ? '#ffffff' : theme.primaryColor }}
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold"
+          >
+            <Calendar className="h-3.5 w-3.5" /> {node.props.badge}
+          </span>
+        )}
+        <h3 className={`mt-2.5 text-xl font-black sm:text-2xl ${dark ? 'text-white' : 'text-slate-900'}`}>
+          {node.props.heading || 'Chọn Ngày & Khung Giờ Hẹn Trực Tuyến'}
+        </h3>
+        {node.props.subtitle && (
+          <p className={`mt-1 text-xs ${dark ? 'text-slate-300' : 'text-slate-500'}`}>{node.props.subtitle}</p>
+        )}
+      </div>
+
+      {booked ? (
+        <div className="mt-6 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-6 text-center">
+          <div className="text-lg font-black text-emerald-500">🎉 Đã Xác Nhận Lịch Hẹn Thành Công!</div>
+          <p className={`mt-2 text-xs ${dark ? 'text-slate-200' : 'text-slate-700'}`}>
+            <strong>{chosenService.name}</strong> • <strong>{slot}</strong> ngày{' '}
+            <strong>
+              {chosenDay.dayName} ({chosenDay.dateLabel})
+            </strong>
+          </p>
+          <p className={`mt-1 text-xs ${dark ? 'text-slate-400' : 'text-slate-500'}`}>
+            {node.props.successMessage || 'Chúng tôi sẽ liên hệ xác nhận qua Zalo/SĐT trong ít phút.'}
+          </p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+            <a
+              href={gcalUrl}
+              target="_blank"
+              rel="noreferrer"
+              style={{ backgroundColor: theme.primaryColor }}
+              className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold text-white shadow-md hover:opacity-95"
+            >
+              <Calendar className="h-3.5 w-3.5" /> Thêm vào Google Calendar
+            </a>
+            <button
+              type="button"
+              onClick={() => setBooked(false)}
+              className={`rounded-xl border px-4 py-2.5 text-xs font-bold ${
+                dark ? 'border-white/20 text-slate-200' : 'border-slate-300 text-slate-600'
+              }`}
+            >
+              Đổi lịch khác
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className={`mt-6 grid grid-cols-1 gap-6 ${isMobile ? '' : 'md:grid-cols-12'}`}>
+          {/* Left: Service + Date + Time Slots */}
+          <div className={`space-y-4 ${isMobile ? '' : 'md:col-span-7'}`}>
+            <div>
+              <div className={`mb-2 text-xs font-extrabold ${dark ? 'text-slate-200' : 'text-slate-800'}`}>
+                1. Chọn dịch vụ / buổi hẹn:
+              </div>
+              <div className="space-y-2">
+                {services.map((sv, idx) => (
+                  <button
+                    key={sv.name}
+                    type="button"
+                    onClick={() => setServiceIdx(idx)}
+                    style={idx === serviceIdx ? { borderColor: theme.primaryColor } : undefined}
+                    className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
+                      idx === serviceIdx
+                        ? dark
+                          ? 'bg-white/10 font-bold text-white ring-1 ring-white/20'
+                          : 'bg-indigo-50/70 font-bold text-slate-900'
+                        : dark
+                        ? 'border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/[0.06]'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-white'
+                    }`}
+                  >
+                    <div>
+                      <div>{sv.name}</div>
+                      <div className="mt-0.5 flex items-center gap-1 text-[10px] opacity-70">
+                        <Clock className="h-3 w-3" /> {sv.duration}
+                      </div>
+                    </div>
+                    {sv.price && (
+                      <span style={{ color: theme.primaryColor }} className="shrink-0 font-extrabold">
+                        {sv.price}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className={`mb-2 text-xs font-extrabold ${dark ? 'text-slate-200' : 'text-slate-800'}`}>
+                2. Chọn ngày hẹn:
+              </div>
+              <div className="grid grid-cols-5 gap-2">
+                {upcomingDays.slice(0, 10).map((d, idx) => (
+                  <button
+                    key={d.iso}
+                    type="button"
+                    onClick={() => setDayIdx(idx)}
+                    style={
+                      idx === dayIdx
+                        ? { backgroundColor: theme.primaryColor, borderColor: theme.primaryColor, color: '#ffffff' }
+                        : undefined
+                    }
+                    className={`rounded-xl border px-2 py-2 text-center transition ${
+                      idx === dayIdx
+                        ? 'font-extrabold shadow-md'
+                        : dark
+                        ? 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
+                    }`}
+                  >
+                    <div className="text-[10px] opacity-80">{d.dayName}</div>
+                    <div className="mt-0.5 text-xs font-black">{d.dateLabel}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className={`mb-2 text-xs font-extrabold ${dark ? 'text-slate-200' : 'text-slate-800'}`}>
+                3. Chọn khung giờ trống:
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {timeSlots.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setSlot(t)}
+                    style={
+                      slot === t
+                        ? { backgroundColor: theme.primaryColor, borderColor: theme.primaryColor, color: '#ffffff' }
+                        : undefined
+                    }
+                    className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition ${
+                      slot === t
+                        ? 'shadow-sm'
+                        : dark
+                        ? 'border-white/15 bg-white/[0.04] text-slate-200 hover:border-white/30'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-400'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Customer Info & Confirm */}
+          <form
+            onSubmit={handleBook}
+            className={`flex flex-col justify-between space-y-3 rounded-2xl border p-4 ${
+              isMobile ? '' : 'md:col-span-5'
+            } ${dark ? 'border-white/10 bg-white/[0.03]' : 'border-slate-200 bg-slate-50/70'}`}
+          >
+            <div className="space-y-3">
+              <div className={`rounded-xl p-3 text-xs ${dark ? 'bg-white/[0.06] text-slate-200' : 'bg-white text-slate-700 shadow-xs'}`}>
+                <div className="font-extrabold">{chosenService.name}</div>
+                <div className="mt-1 flex items-center gap-2 text-[11px] opacity-80">
+                  <Calendar className="h-3.5 w-3.5" />
+                  <span>
+                    {slot} • {chosenDay.dayName} ({chosenDay.dateLabel})
+                  </span>
+                </div>
+                {node.props.location && (
+                  <div className="mt-1 flex items-center gap-2 text-[11px] opacity-75">
+                    <MapPin className="h-3.5 w-3.5" />
+                    <span>{node.props.location}</span>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className={`mb-1 block text-xs font-bold ${dark ? 'text-slate-300' : 'text-slate-700'}`}>
+                  Họ và tên *
+                </label>
+                <input
+                  type="text"
+                  required={!isEditor}
+                  disabled={isEditor}
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Nguyễn Minh Anh"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className={`mb-1 block text-xs font-bold ${dark ? 'text-slate-300' : 'text-slate-700'}`}>
+                  Số điện thoại / Zalo *
+                </label>
+                <input
+                  type="tel"
+                  required={!isEditor}
+                  disabled={isEditor}
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="09xx xxx xxx"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className={`mb-1 block text-xs font-bold ${dark ? 'text-slate-300' : 'text-slate-700'}`}>
+                  Ghi chú thêm
+                </label>
+                <input
+                  type="text"
+                  disabled={isEditor}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Nhu cầu cụ thể (nếu có)..."
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              {error && (
+                <div className="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                  {error}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              style={{ backgroundColor: theme.primaryColor }}
+              className="w-full rounded-xl py-3 text-sm font-black text-white shadow-lg transition hover:opacity-95"
+            >
+              {node.props.submitText || 'Xác nhận đặt lịch hẹn ngay'}
+            </button>
+          </form>
+        </div>
       )}
     </div>
   );
