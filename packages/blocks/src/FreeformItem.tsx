@@ -290,6 +290,7 @@ export const FreeformItem: React.FC<FreeformItemProps> = ({
 
   return (
     <div
+      data-ls-node-id={node.id}
       data-freeform-id={node.id}
       style={containerStyle}
       onPointerDown={startMove}

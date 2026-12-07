@@ -9,6 +9,13 @@ import type {
   ViewportMode,
 } from './types';
 
+export function deepClone<T>(value: T): T {
+  if (value === null || value === undefined || typeof value !== 'object') {
+    return value;
+  }
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
 export function createNodeId(prefix = 'blk'): string {
   return `${prefix}_${nanoid(8)}`;
 }
@@ -21,11 +28,11 @@ export function cloneNodeWithNewIds(node: BlockNode): BlockNode {
   const cloned: BlockNode = {
     ...node,
     id: createNodeId(node.type),
-    props: structuredClone(node.props),
-    styles: structuredClone(node.styles),
-    freeform: node.freeform ? structuredClone(node.freeform) : undefined,
-    animation: node.animation ? { ...node.animation } : undefined,
-    hidden: node.hidden ? { ...node.hidden } : undefined,
+    props: deepClone(node.props),
+    styles: deepClone(node.styles),
+    freeform: node.freeform ? deepClone(node.freeform) : undefined,
+    animation: node.animation ? deepClone(node.animation) : undefined,
+    hidden: node.hidden ? deepClone(node.hidden) : undefined,
   };
   if (node.children) {
     cloned.children = node.children.map(cloneNodeWithNewIds);

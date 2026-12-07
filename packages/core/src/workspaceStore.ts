@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { cloneNodeWithNewIds, createNodeId, slugify } from './tree';
+import { cloneNodeWithNewIds, createNodeId, deepClone, slugify } from './tree';
 import { createPageFromTemplate } from './templates';
 import type {
   AuthUser,
@@ -126,7 +126,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       saveProject: (doc) =>
         set((state) => {
           const updated: PageDocument = {
-            ...structuredClone(doc),
+            ...deepClone(doc),
             updatedAt: new Date().toISOString(),
           };
           const exists = state.projects.some((p) => p.id === doc.id);
@@ -166,7 +166,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         const now = new Date().toISOString();
         const copyName = `${original.name} (Bản sao)`;
         const copy: PageDocument = {
-          ...structuredClone(original),
+          ...deepClone(original),
           id: createNodeId('page'),
           name: copyName,
           slug: `${slugify(copyName)}-${createNodeId('').slice(-4).toLowerCase()}`,

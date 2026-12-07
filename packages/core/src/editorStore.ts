@@ -3,6 +3,7 @@ import { immer } from 'zustand/middleware/immer';
 import {
   canAcceptChildren,
   cloneNodeWithNewIds,
+  deepClone,
   findNodeById,
   findParentAndIndex,
   insertNodeAt,
@@ -80,7 +81,7 @@ export interface EditorState {
 }
 
 function pushHistory(state: EditorState) {
-  const snapshot = structuredClone(state.doc.root);
+  const snapshot = deepClone(state.doc.root);
   state.past.push(snapshot);
   if (state.past.length > MAX_HISTORY) {
     state.past.shift();
@@ -104,7 +105,7 @@ export const useEditorStore = create<EditorState>()(
 
     loadDocument: (doc) =>
       set((state) => {
-        state.doc = structuredClone(doc);
+        state.doc = deepClone(doc);
         state.selectedId = doc.root[0]?.id ?? null;
         state.hoveredId = null;
         state.past = [];
@@ -461,8 +462,8 @@ export const useEditorStore = create<EditorState>()(
         const node = findNodeById(state.doc.root, id);
         if (!node) return;
         state.copiedStyle = {
-          styles: structuredClone(node.styles),
-          animation: node.animation ? { ...node.animation } : undefined,
+          styles: deepClone(node.styles),
+          animation: node.animation ? deepClone(node.animation) : undefined,
         };
       }),
 
@@ -472,9 +473,9 @@ export const useEditorStore = create<EditorState>()(
         const node = findNodeById(state.doc.root, id);
         if (!node || node.locked) return;
         pushHistory(state);
-        node.styles = structuredClone(state.copiedStyle.styles);
+        node.styles = deepClone(state.copiedStyle.styles);
         if (state.copiedStyle.animation) {
-          node.animation = { ...state.copiedStyle.animation };
+          node.animation = deepClone(state.copiedStyle.animation);
         }
       }),
 
@@ -529,7 +530,7 @@ export const useEditorStore = create<EditorState>()(
       set((state) => {
         if (state.past.length === 0) return;
         const previous = state.past.pop()!;
-        state.future.unshift(structuredClone(state.doc.root));
+        state.future.unshift(deepClone(state.doc.root));
         state.doc.root = previous;
         state.isDirty = true;
       }),
@@ -538,7 +539,7 @@ export const useEditorStore = create<EditorState>()(
       set((state) => {
         if (state.future.length === 0) return;
         const next = state.future.shift()!;
-        state.past.push(structuredClone(state.doc.root));
+        state.past.push(deepClone(state.doc.root));
         state.doc.root = next;
         state.isDirty = true;
       }),
