@@ -22,6 +22,7 @@ interface FreeformItemProps {
   siblings: BlockNode[];
   sectionWidth: number;
   sectionHeight: number;
+  scale?: number;
   viewport: ViewportMode;
   theme: ThemeConfig;
   isEditor: boolean;
@@ -61,6 +62,7 @@ export const FreeformItem: React.FC<FreeformItemProps> = ({
   siblings,
   sectionWidth,
   sectionHeight,
+  scale = 1,
   viewport,
   theme,
   isEditor,
@@ -148,8 +150,8 @@ export const FreeformItem: React.FC<FreeformItemProps> = ({
     let latest = orig;
 
     const onMove = (ev: PointerEvent) => {
-      const dx = ev.clientX - startX;
-      const dy = ev.clientY - startY;
+      const dx = (ev.clientX - startX) / (scale || 1);
+      const dy = (ev.clientY - startY) / (scale || 1);
       if (!moved && Math.hypot(dx, dy) < 4) return;
       moved = true;
       const snapped = computeSnappedPosition(orig.x + dx, orig.y + dy, orig.w, orig.h);
@@ -186,8 +188,8 @@ export const FreeformItem: React.FC<FreeformItemProps> = ({
     let latest = orig;
 
     const onMove = (ev: PointerEvent) => {
-      const dx = ev.clientX - startX;
-      const dy = ev.clientY - startY;
+      const dx = (ev.clientX - startX) / (scale || 1);
+      const dy = (ev.clientY - startY) / (scale || 1);
       let { x, y, w, h } = orig;
 
       if (dir.includes('e')) w = Math.max(40, orig.w + dx);

@@ -148,74 +148,111 @@ const EditorNodeWrapper: React.FC<BlockNodeRendererProps> = ({
   };
 
   const childIds = (node.children ?? []).map((c) => c.id);
-  const measuredW = sectionHostRef.current?.clientWidth || (viewport === 'mobile' ? 390 : viewport === 'tablet' ? 768 : 1140);
-  const measuredH = sectionHostRef.current?.clientHeight || parseInt(resolvedStyles.minHeight || '520', 10) || 520;
+  const designW = viewport === 'mobile' ? 390 : 1140;
+  const designH = parseInt(resolvedStyles.minHeight || '540', 10) || 540;
+  const [editorScale, setEditorScale] = useState(1);
+
+  useEffect(() => {
+    if (!isFreeformSection) return;
+    const el = sectionHostRef.current;
+    if (!el) return;
+    const update = () => {
+      const w = el.clientWidth;
+      if (w > 0 && w < designW) {
+        setEditorScale(Math.max(0.45, w / designW));
+      } else {
+        setEditorScale(1);
+      }
+    };
+    update();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(update);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [isFreeformSection, designW]);
 
   let childrenSlot: React.ReactNode = undefined;
   if (isFreeformSection) {
     childrenSlot = (
       <div
-        className="relative w-full"
-        style={{ minHeight: resolvedStyles.minHeight || '520px' }}
+        className="relative mx-auto w-full overflow-hidden"
+        style={{
+          maxWidth: `${designW}px`,
+          height: `${Math.round(designH * editorScale)}px`,
+        }}
       >
-        {/* Subtle Freeform Grid Overlay in Editor */}
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-20"
+          className="relative"
           style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(255,255,255,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.18) 1px, transparent 1px)',
-            backgroundSize: '32px 32px',
+            width: `${designW}px`,
+            height: `${designH}px`,
+            transform: editorScale < 1 ? `scale(${editorScale})` : undefined,
+            transformOrigin: 'top left',
           }}
-        />
-
-        {/* Smart Guides (Pink/Cyan snap lines) */}
-        {guides.vLines.map((x, i) => (
+        >
+          {/* Subtle Freeform Grid Overlay in Editor */}
           <div
-            key={`v-${i}`}
-            style={{ left: `${x}px` }}
-            className="pointer-events-none absolute top-0 bottom-0 z-50 w-px bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.9)]"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-20"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(255,255,255,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.18) 1px, transparent 1px)',
+              backgroundSize: '32px 32px',
+            }}
           />
-        ))}
-        {guides.hLines.map((y, i) => (
-          <div
-            key={`h-${i}`}
-            style={{ top: `${y}px` }}
-            className="pointer-events-none absolute right-0 left-0 z-50 h-px bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]"
-          />
-        ))}
 
-        {(node.children ?? []).length === 0 ? (
-          <div className="p-8">
-            <EmptyDropZone parentId={node.id} />
-          </div>
-        ) : (
-          (node.children ?? []).map((child, idx) => (
-            <FreeformItem
-              key={child.id}
-              node={child}
-              index={idx}
-              siblings={node.children ?? []}
-              sectionWidth={measuredW}
-              sectionHeight={measuredH}
-              viewport={viewport}
-              theme={theme}
-              isEditor={true}
-              isSelected={callbacks?.selectedId === child.id}
-              isHovered={callbacks?.hoveredId === child.id}
-              onSelect={(cid) => callbacks?.onSelect(cid)}
-              onHover={(cid) => callbacks?.onHover(cid)}
-              onUpdateFreeform={(cid, patch, rec) =>
-                callbacks?.onUpdateFreeform?.(cid, patch, rec)
-              }
-              onInlineTextChange={(cid, k, v) => callbacks?.onInlineTextChange(cid, k, v)}
-              onDuplicate={(cid) => callbacks?.onDuplicate(cid)}
-              onDelete={(cid) => callbacks?.onDelete(cid)}
-              onContextMenu={callbacks?.onContextMenu}
-              onGuidesChange={setGuides}
+          {/* Smart Guides (Pink/Cyan snap lines) */}
+          {guides.vLines.map((x, i) => (
+            <div
+              key={`v-${i}`}
+              style={{ left: `${x}px` }}
+              className="pointer-events-none absolute top-0 bottom-0 z-50 w-px bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.9)]"
             />
-          ))
-        )}
+          ))}
+          {guides.hLines.map((y, i) => (
+            <div
+              key={`h-${i}`}
+              style={{ top: `${y}px` }}
+              className="pointer-events-none absolute right-0 left-0 z-50 h-px bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]"
+            />
+          ))}
+
+          {(node.children ?? []).length === 0 ? (
+            <div className="p-8">
+              <EmptyDropZone parentId={node.id} />
+            </div>
+          ) : (
+            (node.children ?? []).map((child, idx) => (
+              <FreeformItem
+                key={child.id}
+                node={child}
+                index={idx}
+                siblings={node.children ?? []}
+                sectionWidth={designW}
+                sectionHeight={designH}
+                scale={editorScale}
+                viewport={viewport}
+                theme={theme}
+                isEditor={true}
+                isSelected={callbacks?.selectedId === child.id}
+                isHovered={callbacks?.hoveredId === child.id}
+                onSelect={(cid) => callbacks?.onSelect(cid)}
+                onHover={(cid) => callbacks?.onHover(cid)}
+                onUpdateFreeform={(cid, patch, rec) =>
+                  callbacks?.onUpdateFreeform?.(cid, patch, rec)
+                }
+                onInlineTextChange={(cid, k, v) => callbacks?.onInlineTextChange(cid, k, v)}
+                onDuplicate={(cid) => callbacks?.onDuplicate(cid)}
+                onDelete={(cid) => callbacks?.onDelete(cid)}
+                onContextMenu={callbacks?.onContextMenu}
+                onGuidesChange={setGuides}
+              />
+            ))
+          )}
+        </div>
       </div>
     );
   } else if (acceptsChildren) {

@@ -48,6 +48,33 @@ for (const tpl of core.TEMPLATE_CATALOG) {
   } else if (tpl.id !== 'blank') {
     assert.ok(doc.root.length >= 8, `Template ${tpl.id} should have >= 8 sections`);
   }
+  // Geometry & mobile-collapse invariant check across all sections
+  const checkNode = (n) => {
+    if (n.type === 'section' && n.props.layoutMode === 'freeform') {
+      const deskH = parseInt(n.styles.base.minHeight || '520', 10);
+      const mobH = parseInt(n.styles.mobile?.minHeight || '760', 10);
+      for (const ch of n.children || []) {
+        const d = ch.freeform?.desktop;
+        const m = ch.freeform?.mobile;
+        if (d) {
+          assert.ok(d.x + d.w <= 1140, `Freeform desktop X overflow in ${tpl.id}: ${ch.type}`);
+          assert.ok(d.y + d.h <= deskH, `Freeform desktop Y overflow in ${tpl.id}: ${ch.type}`);
+        }
+        if (m) {
+          assert.ok(m.x + m.w <= 390, `Freeform mobile X overflow in ${tpl.id}: ${ch.type}`);
+          assert.ok(m.y + m.h <= mobH, `Freeform mobile Y overflow in ${tpl.id}: ${ch.type}`);
+        }
+      }
+    }
+    if (n.type === 'columns' && String(n.styles.base.gridTemplateColumns || '').includes('repeat')) {
+      assert.ok(
+        String(n.styles.mobile?.gridTemplateColumns || '').includes('repeat(1'),
+        `Columns mobile collapse missing in ${tpl.id}: ${n.name}`
+      );
+    }
+    for (const c of n.children || []) checkNode(c);
+  };
+  for (const r of doc.root) checkNode(r);
 }
 assert.equal(archTemplateCount, 50, 'Expected exactly 50 Phase 18 architectural 12+ section templates');
 assert.equal(archSet.size, 10, 'All 10 distinct design architectures must be represented');
