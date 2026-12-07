@@ -88,9 +88,9 @@ const FUNNEL_BLUEPRINTS: BlueprintSpec[] = [
     desc: 'Bán hàng → Chốt đơn VN/VietQR → Chào thêm Combo VIP (Upsell) → Cảm ơn & Zalo CSKH',
     badge: 'Tăng +38% AOV',
     steps: [
-      { role: 'sales', label: 'Trang Sales Chính', pageTitle: 'Phễu TMĐT — Trang Bán Hàng', templateId: 'flash-sale' },
-      { role: 'checkout', label: 'Đặt Đơn & VietQR', pageTitle: 'Phễu TMĐT — Form Chốt Đơn', templateId: 'cosmetic-serum' },
-      { role: 'upsell', label: 'Ưu Đãi Upsell -50%', pageTitle: 'Phễu TMĐT — 1-Click Upsell VIP', templateId: 'fashion-luxury' },
+      { role: 'sales', label: 'Trang Sales Chính', pageTitle: 'Phễu TMĐT — Trang Bán Hàng', templateId: 'ecommerce-sale' },
+      { role: 'checkout', label: 'Đặt Đơn & VietQR', pageTitle: 'Phễu TMĐT — Form Chốt Đơn', templateId: 'skincare-beauty' },
+      { role: 'upsell', label: 'Ưu Đãi Upsell -50%', pageTitle: 'Phễu TMĐT — 1-Click Upsell VIP', templateId: 'fashion-brand' },
       { role: 'thankyou', label: 'Cảm Ơn & Xác Nhận', pageTitle: 'Phễu TMĐT — Trang Cảm Ơn', templateId: 'saas-launch' },
     ],
   },
@@ -100,9 +100,9 @@ const FUNNEL_BLUEPRINTS: BlueprintSpec[] = [
     desc: 'Đăng ký giữ chỗ miễn phí → Trang Ưu Đãi OTO học thử → Xác nhận vào nhóm Zoom',
     badge: 'CR 28–42%',
     steps: [
-      { role: 'optin', label: 'Đăng Ký Webinar', pageTitle: 'Phễu Khóa Học — Đăng Ký Miễn Phí', templateId: 'course-academy' },
-      { role: 'upsell', label: 'Ưu Đãi Đặc Biệt OTO', pageTitle: 'Phễu Khóa Học — Gói VIP OTO', templateId: 'ai-agency' },
-      { role: 'thankyou', label: 'Vào Nhóm & Nhận Quà', pageTitle: 'Phễu Khóa Học — Xác Nhận Zoom', templateId: 'event-webinar' },
+      { role: 'optin', label: 'Đăng Ký Webinar', pageTitle: 'Phễu Khóa Học — Đăng Ký Miễn Phí', templateId: 'graphic-uiux-course' },
+      { role: 'upsell', label: 'Ưu Đãi Đặc Biệt OTO', pageTitle: 'Phễu Khóa Học — Gói VIP OTO', templateId: 'ai-saas-agent' },
+      { role: 'thankyou', label: 'Vào Nhóm & Nhận Quà', pageTitle: 'Phễu Khóa Học — Xác Nhận Zoom', templateId: 'stock-crypto-academy' },
     ],
   },
   {
@@ -111,9 +111,9 @@ const FUNNEL_BLUEPRINTS: BlueprintSpec[] = [
     desc: 'Trang dịch vụ & bằng chứng → Chọn giờ trên Lịch Booking → Xác nhận lịch hẹn & chỉ đường',
     badge: 'Auto Booking',
     steps: [
-      { role: 'sales', label: 'Dịch Vụ & Ưu Đãi', pageTitle: 'Phễu Spa — Giới Thiệu Liệu Trình', templateId: 'spa-clinic' },
-      { role: 'checkout', label: 'Đặt Lịch Booking', pageTitle: 'Phễu Spa — Lịch Đặt Hẹn Trực Tuyến', templateId: 'dental-care' },
-      { role: 'thankyou', label: 'Xác Nhận Lịch Hẹn', pageTitle: 'Phễu Spa — Xác Nhận & Chỉ Đường', templateId: 'clinic-lab-pro' },
+      { role: 'sales', label: 'Dịch Vụ & Ưu Đãi', pageTitle: 'Phễu Spa — Giới Thiệu Liệu Trình', templateId: 'spa-aesthetic' },
+      { role: 'checkout', label: 'Đặt Lịch Booking', pageTitle: 'Phễu Spa — Lịch Đặt Hẹn Trực Tuyến', templateId: 'dental-clinic' },
+      { role: 'thankyou', label: 'Xác Nhận Lịch Hẹn', pageTitle: 'Phễu Spa — Xác Nhận & Chỉ Đường', templateId: 'general-clinic' },
     ],
   },
 ];

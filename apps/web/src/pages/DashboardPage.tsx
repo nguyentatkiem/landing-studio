@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
+  Building2,
   Calendar,
   Cloud,
   CloudOff,
@@ -45,9 +46,11 @@ import {
 import {
   useWorkspaceStore,
   type AbTestRecord,
+  type AgencySubAccount,
   type PageDocument,
   type TemplateId,
   type WebhookLogItem,
+  type WhiteLabelSettings,
 } from '@landing-studio/core';
 import { downloadTextFile, exportPageToHtml } from '@landing-studio/exporter';
 import { AiGeneratorModal } from '../components/AiGeneratorModal';
@@ -57,6 +60,7 @@ import { QrShareModal } from '../components/QrShareModal';
 import { TemplateMarketplaceModal } from '../components/TemplateMarketplaceModal';
 import { AccountSettingsModal } from '../components/dashboard/AccountSettingsModal';
 import { AffiliatePanel } from '../components/dashboard/AffiliatePanel';
+import { AgencyWhiteLabelPanel } from '../components/dashboard/AgencyWhiteLabelPanel';
 import { AnalyticsPanel } from '../components/dashboard/AnalyticsPanel';
 import { CalendarSuitePanel } from '../components/dashboard/CalendarSuitePanel';
 import { CampaignsPanel } from '../components/dashboard/CampaignsPanel';
@@ -67,6 +71,7 @@ import { FunnelsPanel } from '../components/dashboard/FunnelsPanel';
 import { InboxContactsPanel } from '../components/dashboard/InboxContactsPanel';
 import { LeadCrmPanel } from '../components/dashboard/LeadCrmPanel';
 import { PipelinesPanel } from '../components/dashboard/PipelinesPanel';
+import { ReputationSocialPanel } from '../components/dashboard/ReputationSocialPanel';
 import { TeamWorkspacePanel } from '../components/dashboard/TeamWorkspacePanel';
 import { WorkflowsPanel } from '../components/dashboard/WorkflowsPanel';
 import { saasApi, syncWorkspaceFromCloud } from '../lib/api';
@@ -83,6 +88,8 @@ export const DashboardPage: React.FC = () => {
     | 'courses'
     | 'calendar'
     | 'store'
+    | 'reputation'
+    | 'agency'
     | 'campaigns'
     | 'workflows'
     | 'analytics'
@@ -93,6 +100,15 @@ export const DashboardPage: React.FC = () => {
     | 'affiliate';
   const [activeTab, setActiveTab] = useState<DashboardTab>('pages');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [activeSubAccount, setActiveSubAccount] = useState<AgencySubAccount | null>(null);
+  const [whiteLabel, setWhiteLabel] = useState<WhiteLabelSettings | null>(() => {
+    try {
+      const raw = localStorage.getItem('landing-studio-whitelabel-v1');
+      return raw ? (JSON.parse(raw) as WhiteLabelSettings) : null;
+    } catch {
+      return null;
+    }
+  });
   const [search, setSearch] = useState('');
   const [projectFilter, setProjectFilter] = useState<'all' | 'live' | 'draft' | 'favorite'>('all');
   const [folderFilter, setFolderFilter] = useState<string>('all');
@@ -262,20 +278,33 @@ export const DashboardPage: React.FC = () => {
               {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
             <Link to="/" className="group flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/25 transition group-hover:scale-105">
+            <div
+              style={
+                whiteLabel?.primaryColor
+                  ? { background: `linear-gradient(135deg, ${whiteLabel.primaryColor}, ${whiteLabel.accentColor || '#06b6d4'})` }
+                  : undefined
+              }
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/25 transition group-hover:scale-105"
+            >
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-base font-extrabold tracking-tight text-white">
-                  LandingStudio
+                  {whiteLabel?.brandName || 'LandingStudio'}
                 </span>
-                <span className="hidden rounded-full bg-gradient-to-r from-indigo-500/25 to-emerald-500/25 px-2 py-0.5 text-[10px] font-bold text-emerald-200 ring-1 ring-emerald-400/30 sm:inline-flex">
-                  ALL-IN-ONE CRM & FUNNELS • FREE 100%
-                </span>
+                {activeSubAccount ? (
+                  <span className="hidden rounded-full bg-cyan-500/20 px-2 py-0.5 text-[10px] font-bold text-cyan-200 ring-1 ring-cyan-400/40 sm:inline-flex">
+                    🏢 {activeSubAccount.name}
+                  </span>
+                ) : (
+                  <span className="hidden rounded-full bg-gradient-to-r from-indigo-500/25 to-emerald-500/25 px-2 py-0.5 text-[10px] font-bold text-emerald-200 ring-1 ring-emerald-400/30 sm:inline-flex">
+                    ALL-IN-ONE CRM & FUNNELS • FREE 100%
+                  </span>
+                )}
               </div>
               <p className="hidden text-[11px] text-slate-400 md:block">
-                Unified Inbox • Multi-Pipelines • Email & Drip • Phễu Đa Trang • 104 Template • 38 Block • AI Copilot
+                Full GoHighLevel + ClickFunnels 2.0 Suite (Phase 1–28) • Miễn phí 100% Trọn đời
               </p>
             </div>
           </Link>
@@ -399,13 +428,15 @@ export const DashboardPage: React.FC = () => {
                 group: 'Marketing & Tự Động',
                 items: [
                   { id: 'email', label: 'Email & Drip Builder', icon: Mail },
+                  { id: 'reputation', label: 'Review 5★ & Social AI', icon: Star, badge: 'MỚI' },
                   { id: 'campaigns', label: 'Chiến dịch UTM', icon: Rocket },
                   { id: 'workflows', label: 'Workflows Tự Động', icon: Workflow },
                 ],
               },
               {
-                group: 'Phân Tích & Đội Nhóm',
+                group: 'Agency & Phân Tích',
                 items: [
+                  { id: 'agency', label: 'Agency, Snapshots & WL', icon: Building2, badge: 'MỚI' },
                   { id: 'analytics', label: 'Analytics & Heatmap', icon: BarChart3 },
                   { id: 'ab', label: 'A/B Testing', icon: FlaskConical, count: abTests.length },
                   { id: 'team', label: 'Team & Nhật ký', icon: Shield },
@@ -785,6 +816,24 @@ export const DashboardPage: React.FC = () => {
         {activeTab === 'store' && (
           <div className="mt-6">
             <CommerceStorePanel />
+          </div>
+        )}
+
+        {/* Phase 27: Reputation 5★ & AI Social Content Planner */}
+        {activeTab === 'reputation' && (
+          <div className="mt-6">
+            <ReputationSocialPanel />
+          </div>
+        )}
+
+        {/* Phase 28: Agency Sub-Accounts, Snapshots & White-Label */}
+        {activeTab === 'agency' && (
+          <div className="mt-6">
+            <AgencyWhiteLabelPanel
+              activeSubAccountName={activeSubAccount?.name || null}
+              onSelectSubAccount={(sub) => setActiveSubAccount(sub)}
+              onWhiteLabelChanged={(wlNext) => setWhiteLabel(wlNext)}
+            />
           </div>
         )}
 

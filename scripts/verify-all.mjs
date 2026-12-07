@@ -230,6 +230,23 @@ const couponTooSmall = core.evaluateCouponDiscount(
 assert.equal(couponTooSmall.valid, false);
 console.log('  ✓ Wave 2 (Phase 24-26) LMS Progress, Calendar Round-Robin & Coupon Evaluator verified');
 
+// 3e. Verify Wave 3 (Phase 27-28): 5-Star Reputation Smart Gate & Agency Industry Snapshots
+const route5 = core.evaluateReviewRoute(5, core.DEFAULT_REPUTATION_SETTINGS);
+assert.equal(route5.routedTo, 'google');
+assert.ok(route5.redirectUrl && route5.redirectUrl.startsWith('https://'));
+const route2 = core.evaluateReviewRoute(2, core.DEFAULT_REPUTATION_SETTINGS);
+assert.equal(route2.routedTo, 'internal_feedback');
+assert.equal(route2.redirectUrl, undefined);
+
+assert.equal(core.INDUSTRY_SNAPSHOT_BLUEPRINTS.length, 5, 'Expected 5 Industry Snapshots');
+for (const snp of core.INDUSTRY_SNAPSHOT_BLUEPRINTS) {
+  assert.ok(snp.templateIds.length >= 2, `Snapshot ${snp.id} should include >= 2 templates`);
+  for (const tid of snp.templateIds) {
+    assert.ok(uniqueIds.has(tid), `Snapshot ${snp.id} references unknown template ${tid}`);
+  }
+}
+console.log('  ✓ Wave 3 (Phase 27-28) Reputation 5★ Smart Routing & 5 Industry Snapshots verified');
+
 // 4. Verify VN Locations, Phone Validator, DTR Ads Replacement & Plan Quotas
 assert.ok(core.VN_LOCATIONS.length >= 15, 'Expected >= 15 VN provinces');
 assert.equal(core.isValidVnPhone('0987654321'), true);

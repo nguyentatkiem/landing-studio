@@ -3,6 +3,8 @@ import {
   type AbTestRecord,
   type ActivityLogItem,
   type AffiliateDashboardData,
+  type AgencySnapshotRecord,
+  type AgencySubAccount,
   type AiGeneratedCopy,
   type AnalyticsSummary,
   type AppointmentRecord,
@@ -30,10 +32,14 @@ import {
   type PageDocument,
   type PageVersionItem,
   type PipelineDefinition,
+  type ReputationSettings,
+  type ReviewRecord,
   type SaaSLead,
   type SavedBlock,
+  type SocialPostRecord,
   type WebhookLogItem,
   type WebhookSettings,
+  type WhiteLabelSettings,
   type WorkflowDefinition,
   type WorkflowRunLog,
   type WorkspaceMember,
@@ -818,6 +824,101 @@ export const saasApi = {
   deleteOrder: (id: string) =>
     apiFetch<{ ok: boolean }>(`/api/commerce/orders/${encodeURIComponent(id)}`, {
       method: 'DELETE',
+    }),
+
+  // Phase 27: Reputation Management & AI Social Content Planner
+  getReputation: () =>
+    apiFetch<{ reviews: ReviewRecord[]; settings: ReputationSettings; reviewLinkUserId: string }>(
+      '/api/reputation'
+    ),
+
+  saveReputationSettings: (settings: ReputationSettings) =>
+    apiFetch<{ ok: boolean; settings: ReputationSettings }>('/api/reputation', {
+      method: 'PUT',
+      body: JSON.stringify(settings),
+    }),
+
+  updateReview: (payload: { id: string; status?: string; generateAiReply?: boolean }) =>
+    apiFetch<{ ok: boolean; aiReplyDraft?: string }>('/api/reputation', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  getPublicReviewSettings: (userId: string) =>
+    apiFetch<{ settings: ReputationSettings }>(`/api/public/review/${encodeURIComponent(userId)}`),
+
+  submitPublicReview: (
+    userId: string,
+    payload: { customerName: string; customerPhone?: string; rating: number; comment: string }
+  ) =>
+    apiFetch<{
+      ok: boolean;
+      routedTo: 'google' | 'facebook' | 'internal_feedback';
+      redirectUrl?: string;
+      thankYouMessage: string;
+    }>(`/api/public/review/${encodeURIComponent(userId)}`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  listSocialPosts: () => apiFetch<{ posts: SocialPostRecord[] }>('/api/social'),
+
+  saveSocialPost: (payload: Partial<SocialPostRecord>) =>
+    apiFetch<{ post: SocialPostRecord }>('/api/social', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteSocialPost: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/social/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  aiGenerateSocialPlan: (payload: { pageId?: string; pageName: string; pageSlug?: string }) =>
+    apiFetch<{ posts: SocialPostRecord[]; engine: string }>('/api/social/generate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  // Phase 28: Agency Sub-Accounts, Snapshots & White-Label
+  listSubAccounts: () => apiFetch<{ subAccounts: AgencySubAccount[] }>('/api/agency/subaccounts'),
+
+  createSubAccount: (payload: Partial<AgencySubAccount>) =>
+    apiFetch<{ subAccount: AgencySubAccount }>('/api/agency/subaccounts', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateSubAccount: (id: string, payload: Partial<AgencySubAccount>) =>
+    apiFetch<{ ok: boolean }>(`/api/agency/subaccounts/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteSubAccount: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/agency/subaccounts/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  getWhiteLabel: () => apiFetch<{ settings: WhiteLabelSettings }>('/api/agency/whitelabel'),
+
+  saveWhiteLabel: (settings: WhiteLabelSettings) =>
+    apiFetch<{ ok: boolean; settings: WhiteLabelSettings }>('/api/agency/whitelabel', {
+      method: 'PUT',
+      body: JSON.stringify(settings),
+    }),
+
+  listSnapshots: () => apiFetch<{ snapshots: AgencySnapshotRecord[] }>('/api/agency/snapshots'),
+
+  createSnapshot: (payload: {
+    name: string;
+    industry: string;
+    bundleSummary: string;
+    subAccountId?: string;
+  }) =>
+    apiFetch<{ snapshot: AgencySnapshotRecord }>('/api/agency/snapshots', {
+      method: 'POST',
+      body: JSON.stringify(payload),
     }),
 };
 

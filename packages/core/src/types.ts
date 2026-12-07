@@ -867,4 +867,90 @@ export interface CommerceOrder {
   updatedAt: string;
 }
 
+// Phase 27: Reputation Management (5★ Smart Gate) & AI Social Content Planner
+export interface ReviewRecord {
+  id: string;
+  pageSlug?: string;
+  customerName: string;
+  customerPhone?: string;
+  rating: number; // 1..5
+  comment: string;
+  routedTo: 'google' | 'facebook' | 'internal_feedback';
+  status: 'published' | 'internal' | 'resolved';
+  aiReplyDraft?: string;
+  createdAt: string;
+}
+
+export interface ReputationSettings {
+  brandName: string;
+  googleReviewUrl: string;
+  facebookReviewUrl: string;
+  minPublicRating: number; // 4 or 5
+  thankYouMessage: string;
+}
+
+export type SocialPlatform = 'facebook' | 'tiktok' | 'zalo' | 'linkedin';
+
+export interface SocialPostRecord {
+  id: string;
+  platform: SocialPlatform;
+  title: string;
+  content: string;
+  hashtags: string;
+  scheduledDate: string;
+  scheduledTime: string;
+  status: 'draft' | 'scheduled' | 'published';
+  sourcePageId?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Phase 28: Agency Sub-Accounts, 1-Click Industry Snapshots & White-Label
+export interface AgencySubAccount {
+  id: string;
+  name: string;
+  industry: string;
+  ownerEmail: string;
+  customDomain?: string;
+  logoUrl?: string;
+  primaryColor: string;
+  status: 'active' | 'paused';
+  snapshotApplied?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WhiteLabelSettings {
+  brandName: string;
+  logoUrl?: string;
+  primaryColor: string;
+  accentColor: string;
+  customDashboardDomain?: string;
+  supportEmail?: string;
+  hideLandingStudioBadge: boolean;
+}
+
+export interface IndustrySnapshotBlueprint {
+  id: string;
+  name: string;
+  industry: string;
+  tagline: string;
+  badge: string;
+  templateIds: string[];
+  funnelStepsCount: number;
+  pipelineName: string;
+  emailTemplatesCount: number;
+  workflowName: string;
+}
+
+export interface AgencySnapshotRecord {
+  id: string;
+  shareCode: string;
+  name: string;
+  industry: string;
+  installsCount: number;
+  bundleSummary: string;
+  createdAt: string;
+}
+
 export type TemplateId = string;

@@ -167,6 +167,15 @@ Nền tảng thiết kế Landing Page **All-in-One Full SaaS** tự build engin
 - **Phase 25 — Appointment Calendar Suite & Round-Robin** (`CalendarSuitePanel.tsx`, `/api/calendar/*`): Lịch hẹn 7 ngày + Danh sách đồng bộ tự động từ Block #38, **chặn trùng slot trên D1**, xoay vòng **Round-Robin** cho nhiều chuyên viên/bác sĩ, cấu hình Buffer Time & nhắc lịch hẹn 1 chạm.
 - **Phase 26 — Product Catalog, Coupons, Orders & Cart Recovery** (`CommerceStorePanel.tsx`, `/api/commerce/*`, `/api/public/coupons/validate`): Kho Sản Phẩm trung tâm, Mã giảm giá (`%` / VNĐ, đơn tối thiểu, giới hạn lượt), quản lý Đơn hàng đồng bộ từ VN Checkout, xuất mã **VietQR hóa đơn** & nút **Thu hồi giỏ hàng bỏ quên (-5%)**.
 
+### Siêu Nâng Cấp Đợt 3 — Reputation 5★, AI Social Planner & Agency White-Label (Phase 27 → 28)
+- **Phase 27 — Reputation Management & AI Social Content Planner** (`ReputationSocialPanel.tsx`, `ReviewFunnelPage.tsx`, `/review/:userId`, `/api/reputation`, `/api/social/generate`):
+  - Cổng xin đánh giá 5★ thông minh: khách chấm `4–5★` tự động mời sang Google Maps / Facebook Review; khách chấm `1–3★` giữ lại góp ý nội bộ cho CSKH + **Workers AI soạn phản hồi CSKH 1 chạm**.
+  - **AI Social Planner**: 1-click biến bất kỳ Landing Page nào thành **6 bài viết Facebook / kịch bản TikTok Reels 45s / Zalo OA / LinkedIn** lên lịch sẵn cho cả tuần.
+- **Phase 28 — Agency Sub-Accounts, 1-Click Industry Snapshots & Full White-Label** (`AgencyWhiteLabelPanel.tsx`, `/api/agency/*`):
+  - Quản lý không giới hạn **Sub-Account** cho từng khách hàng/chi nhánh với bộ chuyển không gian làm việc ngay trên Header.
+  - **5 Bộ Industry Snapshots 1-Click** (*Spa/Clinic, Nha khoa, TMĐT VietQR, Khóa học LMS, BĐS Luxury*) + phát hành mã Snapshot chia sẻ (`SNP-XXXX`).
+  - **Full White-Label Branding**: Đổi tên nền tảng, màu nhận diện, tên miền quản trị riêng & ẩn nhãn gốc trực tiếp trên Dashboard.
+
 ## Cấu hình Secret Vận Hành Thực Tế (Tùy chọn)
 
 ```bash

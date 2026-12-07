@@ -24,6 +24,9 @@ const ClonePage = lazy(() =>
 const PortalPage = lazy(() =>
   import('./pages/PortalPage').then((m) => ({ default: m.PortalPage }))
 );
+const ReviewFunnelPage = lazy(() =>
+  import('./pages/ReviewFunnelPage').then((m) => ({ default: m.ReviewFunnelPage }))
+);
 
 function RouteFallback() {
   return (
@@ -63,6 +66,7 @@ export const App: React.FC = () => {
             <Route path="/editor/:id" element={<EditorPage />} />
             <Route path="/p/:slug" element={<LivePage />} />
             <Route path="/portal/:slug" element={<PortalPage />} />
+            <Route path="/review/:userId" element={<ReviewFunnelPage />} />
             <Route path="/clone/:slug" element={<ClonePage />} />
             <Route path="/preview/:id" element={<LivePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />

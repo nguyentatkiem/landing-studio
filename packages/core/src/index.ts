@@ -10,5 +10,6 @@ export * from './aiHydrator';
 export * from './copilotEngine';
 export * from './emailEngine';
 export * from './commerceEngine';
+export * from './agencyEngine';
 export * from './editorStore';
 export * from './workspaceStore';
